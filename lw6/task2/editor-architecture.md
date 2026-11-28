@@ -36,16 +36,15 @@ Timeline. EditorState хранит выделение и превью состо
 [Timeline shapes](../../Editor/Model/Timeline/Timeline.cpp),
 [EditorState](../../Editor/Model/EditorState/EditorState.h),
 [Move](../../Editor/Controller/EditorController.cpp),
-[Завершение жеста](../../Editor/Controller/EditorController.cpp)
 
-## Команды
+## Commands
 
 Отдельная команда изменяет документ и сохраняет данные для отмены. MacroCommand объединяет несколько
 команд, выполняет их по порядку и отменяет в обратном
-[DeleteShapeCommand](../../Editor/Command/DeleteShapeCommand/DeleteShapeCommand.cpp),
+[ShapeCommand](../../Editor/Command/DeleteShapeCommand/DeleteShapeCommand.cpp),
 [MacroCommand](../../Editor/Command/MacroCommand/MacroCommand.cpp)
 
-## История команд
+## Command history
 
 CommandHistory после успешного выполнения сохраняет одиночную команду или макрокоманду одной
 записью. Undo отменяет последную выполненную команду, а Redo выполняет следующую. Если после Undo

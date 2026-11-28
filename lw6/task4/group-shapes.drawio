@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="group-undo" name="Группировка и Undo">
-    <mxGraphModel dx="1172" dy="504" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1060" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="1053" dy="427" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1060" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -82,7 +82,7 @@
         <mxCell id="p18b" parent="actor3" style="ellipse;opacity=0;" vertex="1">
           <mxGeometry height="2" width="2" x="98" y="851" as="geometry" />
         </mxCell>
-        <mxCell id="actor4" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="CommandHistory" vertex="1">
+        <mxCell id="actor4" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="CommandHistory" vertex="1">
           <mxGeometry height="42" width="198" x="891" y="100" as="geometry" />
         </mxCell>
         <mxCell id="line4" edge="1" parent="actor4" style="endArrow=none;dashed=1;strokeColor=#000000;">
@@ -133,7 +133,7 @@
         <mxCell id="p16a" parent="actor5" style="ellipse;opacity=0;" vertex="1">
           <mxGeometry height="2" width="2" x="98" y="771" as="geometry" />
         </mxCell>
-        <mxCell id="actor6" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="Document" vertex="1">
+        <mxCell id="actor6" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="Document" vertex="1">
           <mxGeometry height="42" width="198" x="1331" y="100" as="geometry" />
         </mxCell>
         <mxCell id="line6" edge="1" parent="actor6" style="endArrow=none;dashed=1;strokeColor=#000000;">
@@ -156,6 +156,9 @@
         </mxCell>
         <mxCell id="p16b" parent="actor6" style="ellipse;opacity=0;" vertex="1">
           <mxGeometry height="2" width="2" x="98" y="771" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--67" edge="1" parent="1" source="before" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="actor3" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="before" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=10;" value="Группировка B и D из A, B, C, D(E, F), H" vertex="1">
           <mxGeometry height="30" width="1508" x="16" y="156" as="geometry" />
@@ -279,7 +282,7 @@
         <mxCell id="GsDXcSo0_B3IkIVkT1l--32" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--31" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="10" vertex="1">
           <mxGeometry relative="1" x="-1" as="geometry" />
         </mxCell>
-        <mxCell id="GsDXcSo0_B3IkIVkT1l--33" edge="1" parent="1" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;align=right;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" value="Вернуть индексы">
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--33" edge="1" parent="1" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;align=right;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" value="Вернуть id">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
               <mxPoint x="1211" y="478" />
@@ -398,6 +401,42 @@
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--53" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--52" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="12" vertex="1">
           <mxGeometry relative="1" x="-1" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--60" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&amp;nbsp;&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;EditorWindow&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="227" y="44" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--61" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&amp;nbsp;&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;EditorWindow&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="227" y="1004" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--62" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;EditorController&lt;/span&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="451" y="1004" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--63" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;EditorState&lt;/span&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="671" y="1004" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--64" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;CommandHistory&lt;/span&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="891" y="1004" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--65" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;GroupShapesCommand&lt;/span&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="1111" y="1004" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--66" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;Document&lt;/span&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="1331" y="1002" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--68" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#ffe6cc;strokeColor=#d79b00;" value="" vertex="1">
+          <mxGeometry height="44.5" width="10" x="1425" y="439.75" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--74" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#ffe6cc;strokeColor=#d79b00;" value="" vertex="1">
+          <mxGeometry height="44.5" width="10" x="1425" y="506" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--75" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#ffe6cc;strokeColor=#d79b00;" value="" vertex="1">
+          <mxGeometry height="44.5" width="10" x="1199" y="506" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--76" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#ffe6cc;strokeColor=#d79b00;" value="" vertex="1">
+          <mxGeometry height="44.5" width="10" x="1199" y="439.75" as="geometry" />
+        </mxCell>
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--77" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#d5e8d4;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="189" width="10" x="979" y="382" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

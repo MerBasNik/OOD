@@ -20,7 +20,7 @@
    оставшихся фигур. Команда получает id созданной группы
    [Выполнение команды](../../Editor/Command/GroupShapesCommand/GroupShapesCommand.cpp),
    [Сохранение индексов](../../Editor/Command/GroupShapesCommand/GroupShapesCommand.cpp),
-   [Изменение дерева](../../Editor/Model/Document/Document.cpp)
+   [Изменение](../../Editor/Model/Document/Document.cpp)
 3. После Execute в историю добавляется команда. Выделяется G
    [Запись в историю](../../Editor/Command/CommandHistory/CommandHistory.cpp),
    [Обновление документа](../../Editor/Controller/EditorController.cpp),
@@ -29,5 +29,5 @@
    между A и C, а D между C и H. История сдвигает позицию Undo и возвращает id освобожденных фигур,
    а контроллер выделяет B и D. Отдельный вызов пользователем
    [Отмена группировки](../../Editor/Command/GroupShapesCommand/GroupShapesCommand.cpp),
-   [Вставка по индексам](../../Editor/Model/Document/Document.cpp),
-   [Undo контроллера](../../Editor/Controller/EditorController.cpp)
+   [Вставка](../../Editor/Model/Document/Document.cpp),
+   [Undo](../../Editor/Controller/EditorController.cpp)
