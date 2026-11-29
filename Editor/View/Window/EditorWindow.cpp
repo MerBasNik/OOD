@@ -73,9 +73,7 @@ void EditorWindow::InitToolbar()
 	const std::list<ShapeType> types = { ShapeType::Rectangle, ShapeType::Ellipse, ShapeType::Triangle };
 	for (const auto type : types)
 	{
-		m_toolbar.AddIconButton(ShapeIcons::Load(type), [this, type] {
-			m_controller.SelectShapeTool(m_state.GetShapeTool() == type ? std::nullopt : std::optional(type));
-		}, [this, type] { return m_state.GetShapeTool() == type; });
+		m_toolbar.AddIconButton(ShapeIcons::Load(type), [this, type] { m_controller.SelectShapeTool(m_state.GetShapeTool() == type ? std::nullopt : std::optional(type)); }, [this, type] { return m_state.GetShapeTool() == type; });
 	}
 	m_toolbar.AddButton("Новое окно", [this] {
 		NewWindow();
@@ -91,18 +89,13 @@ void EditorWindow::InitToolbar()
 	});
 
 	const auto hasSelection = [this] { return HasSelectedShapes(); };
-	m_fillButtonRect = m_toolbar.AddButton("Заливка", [this] {
-		OpenColorPicker("Цвет заливки", m_fillButtonRect, true);
-	}, hasSelection);
-	m_borderButtonRect = m_toolbar.AddButton("Контур", [this] {
-		OpenColorPicker("Цвет контура", m_borderButtonRect, false);
-	}, hasSelection);
+	m_fillButtonRect = m_toolbar.AddButton("Заливка", [this] { OpenColorPicker("Цвет заливки", m_fillButtonRect, true); }, hasSelection);
+	m_borderButtonRect = m_toolbar.AddButton("Контур", [this] { OpenColorPicker("Цвет контура", m_borderButtonRect, false); }, hasSelection);
 	m_toolbar.AddIconButton(ShapeIcons::Load(ShapeType::Group), [this] { GroupShapes(); }, [] { return false; }, hasSelection);
 	m_toolbar.AddIconButton(ShapeIcons::LoadUngroup(), [this] { UngroupShape(); }, [] { return false; }, hasSelection);
 	m_toolbar.AddButton("Удалить", [this] {
 		CancelColorPicker();
-		m_controller.DeleteSelectedShapes();
-	}, hasSelection);
+		m_controller.DeleteSelectedShapes(); }, hasSelection);
 }
 
 bool EditorWindow::HasSelectedShapes() const

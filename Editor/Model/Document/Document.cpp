@@ -520,7 +520,7 @@ void Document::CheckUngrouping(const IShape* group, const std::vector<size_t>& c
 	}
 	if (childIndices.size() != composite->GetChildCount())
 	{
-		throw std::invalid_argument("Для каждого ребёнка должна быть задана позиция");
+		throw std::invalid_argument("Для каждого ребенка должна быть задана позиция");
 	}
 	for (size_t i = 0; i < childIndices.size(); ++i)
 	{

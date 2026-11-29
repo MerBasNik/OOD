@@ -70,8 +70,10 @@ void Toolbar::Draw(sf::RenderTarget& target) const
 		const bool isHovered = &button == hoveredButton;
 		sf::RectangleShape rect(button.m_rect.size);
 		rect.setPosition(button.m_rect.position);
-		rect.setFillColor(isActive ? ACTIVE_BUTTON_COLOR : isHovered ? HOVER_BUTTON_COLOR : BUTTON_COLOR);
-		rect.setOutlineColor(isActive ? ACTIVE_BUTTON_BORDER_COLOR : isHovered ? HOVER_BUTTON_BORDER_COLOR : BUTTON_BORDER_COLOR);
+		rect.setFillColor(isActive ? ACTIVE_BUTTON_COLOR : isHovered ? HOVER_BUTTON_COLOR
+																	 : BUTTON_COLOR);
+		rect.setOutlineColor(isActive ? ACTIVE_BUTTON_BORDER_COLOR : isHovered ? HOVER_BUTTON_BORDER_COLOR
+																			   : BUTTON_BORDER_COLOR);
 		rect.setOutlineThickness(-1.f);
 		target.draw(rect);
 

@@ -68,7 +68,8 @@ bool CanvasZoomControls::SetHoverPoint(const std::optional<sf::Vector2f> point)
 
 sf::FloatRect CanvasZoomControls::GetButtonRect(const size_t index) const
 {
-	const float left = index == 0 ? 0 : index == 1 ? 40 : 128;
+	const float left = index == 0 ? 0 : index == 1 ? 40
+												   : 128;
 	const float width = index == 1 ? 80 : 32;
 	return { m_position + sf::Vector2f(left, 0), { width, HEIGHT } };
 }
