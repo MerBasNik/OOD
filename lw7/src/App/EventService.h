@@ -24,7 +24,7 @@ public:
 	void SetWishes(int id, std::vector<std::string> wishes) const;
 
 private:
-	bool CanView(EventInfo event, int actor) const;
+	bool CanView(const Event& event, int actor) const;
 
 	const Session& m_session;
 	EventRepository& m_eventRepository;

@@ -15,14 +15,14 @@ ParticipationService::ParticipationService(const Session& session, const EventRe
 
 Participation ParticipationService::LoadParticipation(const int id) const
 {
-	const auto eventInfo = m_eventRepository.GetEventInfo(id);
+	const auto event = m_eventRepository.Load(id);
 
 	auto participation = m_participationRepository.Find(id);
 	if (participation)
 	{
 		return *participation;
 	}
-	return Participation(eventInfo);
+	return Participation(event.GetId(), event.GetOwnerId());
 }
 
 bool ParticipationService::HasAccess(const int id, const int person) const

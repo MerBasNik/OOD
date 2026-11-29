@@ -6,14 +6,18 @@
 #include <stdexcept>
 #include <utility>
 
-Participation::Participation(const EventInfo event)
-	: m_event(event)
+Participation::Participation(int eventId, int ownerId)
+	: m_eventId(eventId)
+	, m_ownerId(ownerId)
 {
 }
 
 void Participation::Invite(const int actor, std::string address)
 {
-	m_event.RequireOwner(actor);
+	if (actor != m_ownerId)
+	{
+		throw std::runtime_error("Управлять этим праздником может только именинник");
+	}
 
 	m_invitations.insert({ std::move(address), std::nullopt });
 }
@@ -39,8 +43,7 @@ void Participation::Accept(const Account& actor, const std::string& address)
 
 bool Participation::HasGuestAccess(const int actor) const
 {
-
-	if (m_event.IsOwner(actor))
+	if (actor == m_ownerId)
 	{
 		return false;
 	}
@@ -56,7 +59,7 @@ bool Participation::HasGuestAccess(const int actor) const
 
 void Participation::RequireParticipationAccess(const int actor) const
 {
-	if (m_event.IsOwner(actor))
+	if (actor == m_ownerId)
 	{
 		throw std::runtime_error("Обсуждение этого праздника закрыто для именинника");
 	}
@@ -80,5 +83,5 @@ std::vector<Message> Participation::GetParticipationMessages(const int actor) co
 
 int Participation::GetId() const
 {
-	return m_event.GetId();
+	return m_eventId;
 }

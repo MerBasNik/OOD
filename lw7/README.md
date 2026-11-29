@@ -62,11 +62,10 @@ classDiagram
         string m_text
     }
     Participation "1" *-- "*" Message
-    Participation *-- EventInfo
-    Event *-- EventInfo
-    class EventInfo {
-        int m_eventId
-        int m_userId
+    Participation ..> Event : получает номер и владельца
+    Event {
+        int m_id
+        int m_ownerId
     }
     ParticipationService ..> Session
     ParticipationService ..> EventRepository

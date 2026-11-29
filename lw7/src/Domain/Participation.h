@@ -5,7 +5,6 @@
 #ifndef OOD_PARTICIPATION_H
 #define OOD_PARTICIPATION_H
 
-#include "EventInfo.h"
 #include "Types/Account.h"
 #include "Types/Message.h"
 #include <map>
@@ -15,7 +14,7 @@
 class Participation
 {
 public:
-	explicit Participation(EventInfo event);
+	Participation(int eventId, int ownerId);
 	int GetId() const;
 	void Invite(int actor, std::string address);
 	void Accept(const Account& actor, const std::string& address);
@@ -24,11 +23,12 @@ public:
 	std::vector<Message> GetParticipationMessages(int actor) const;
 
 private:
-	void RequireParticipationAccess(int actor) const;
-
-	EventInfo m_event;
+	int m_eventId;
+	int m_ownerId;
 	std::map<std::string, std::optional<int>> m_invitations;
 	std::vector<Message> m_messages;
+
+	void RequireParticipationAccess(int actor) const;
 };
 
 #endif // OOD_PARTICIPATION_H

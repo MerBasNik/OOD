@@ -20,14 +20,9 @@ Event EventRepository::Load(const int id) const
 	return Get(id);
 }
 
-EventInfo EventRepository::GetEventInfo(const int id) const
-{
-	return Get(id).GetInfo();
-}
-
 void EventRepository::Add(const Event& event)
 {
-	const auto result = m_events.insert({ event.GetInfo().GetId(), event });
+	const auto result = m_events.insert({ event.GetId(), event });
 	if (!result.second)
 	{
 		throw std::runtime_error("Праздник с таким номером уже существует");
@@ -36,11 +31,11 @@ void EventRepository::Add(const Event& event)
 
 void EventRepository::Save(const Event& event)
 {
-	const int id = event.GetInfo().GetId();
-	auto found = m_events.find(id);
+	const int eventId = event.GetId();
+	auto found = m_events.find(eventId);
 	if (found == m_events.end())
 	{
-		m_events.insert({ id, event });
+		m_events.insert({ eventId, event });
 	}
 	else
 	{

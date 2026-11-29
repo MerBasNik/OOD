@@ -18,9 +18,9 @@ const std::map<std::string, Account>& MockAccounts()
 
 void LoadMockEvents(const EventService& eventService, const SessionService& sessionService)
 {
-	sessionService.SwitchUser("anna");
-	eventService.Create(1, "Праздник Анны", { "Атлас" });
-
 	sessionService.SwitchUser("boris");
 	eventService.Create(2, "Праздник Бориса", { "Велосипед" });
+
+	sessionService.SwitchUser("anna");
+	eventService.Create(1, "Праздник Анны", { "Атлас" });
 }

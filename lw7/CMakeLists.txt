@@ -5,7 +5,6 @@ enable_testing()
 find_package(GTest CONFIG REQUIRED)
 add_library(birthday 
     src/Domain/Event.cpp
-    src/Domain/EventInfo.cpp
     src/Infrastructure/EventRepository.cpp
     src/Infrastructure/ParticipationRepository.cpp
     src/Infrastructure/Session.cpp

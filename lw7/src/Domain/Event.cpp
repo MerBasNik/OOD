@@ -3,29 +3,49 @@
 //
 
 #include "Event.h"
+#include <stdexcept>
 #include <utility>
 
-Event::Event(const EventInfo info, std::string name)
-	: m_info(info)
+Event::Event(int id, int ownerId, std::string name)
+	: m_id(id)
+	, m_ownerId(ownerId)
 	, m_name(std::move(name))
 {
 }
 
 void Event::Rename(const int actor, std::string name)
 {
-	m_info.RequireOwner(actor);
+	RequireOwner(actor);
 	m_name = std::move(name);
 }
 
 void Event::SetWishes(const int actor, std::vector<std::string> wishes)
 {
-	m_info.RequireOwner(actor);
+	RequireOwner(actor);
 	m_wishes = std::move(wishes);
 }
 
-EventInfo Event::GetInfo() const
+int Event::GetId() const
 {
-	return m_info;
+	return m_id;
+}
+
+int Event::GetOwnerId() const
+{
+	return m_ownerId;
+}
+
+bool Event::IsOwner(int actor) const
+{
+	return m_ownerId == actor;
+}
+
+void Event::RequireOwner(int actor) const
+{
+	if (!IsOwner(actor))
+	{
+		throw std::runtime_error("Управлять этим праздником может только именинник");
+	}
 }
 
 std::string Event::GetName() const

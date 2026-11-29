@@ -16,7 +16,7 @@ const Account vera{ 3, "vera@example.com" };
 
 TEST(ParticipationDomain, RepeatedInvite)
 {
-	Participation participation({ firstId, anna.m_userId });
+	Participation participation(firstId, anna.m_userId);
 	participation.Invite(anna.m_userId, *boris.m_confirmedEmail);
 	EXPECT_FALSE(participation.HasGuestAccess(boris.m_userId));
 	participation.Accept(boris, *boris.m_confirmedEmail);
@@ -30,7 +30,7 @@ TEST(ParticipationDomain, RepeatedInvite)
 
 TEST(ParticipationDomain, RepeatedPostsStaySeparate)
 {
-	Participation participation({ firstId, anna.m_userId });
+	Participation participation(firstId, anna.m_userId);
 	participation.Invite(anna.m_userId, *boris.m_confirmedEmail);
 	participation.Accept(boris, *boris.m_confirmedEmail);
 	participation.Create(boris.m_userId, "торт");

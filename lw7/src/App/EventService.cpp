@@ -18,12 +18,12 @@ void EventService::Create(int eventId, std::string name, std::vector<std::string
 {
 	const auto actor = m_session.Current();
 
-	Event event({ eventId, actor.m_userId }, std::move(name));
+	Event event(eventId, actor.m_userId, std::move(name));
 	event.SetWishes(actor.m_userId, std::move(wishes));
 	m_eventRepository.Add(event);
 }
 
-bool EventService::CanView(const EventInfo event, const int actor) const
+bool EventService::CanView(const Event& event, const int actor) const
 {
 	return event.IsOwner(actor) || m_participationService.HasAccess(event.GetId(), actor);
 }
@@ -35,7 +35,7 @@ std::vector<EventSummary> EventService::GetVisibleEvents() const
 	for (const auto id : m_eventRepository.GetIds())
 	{
 		auto event = m_eventRepository.Load(id);
-		if (CanView(event.GetInfo(), actor.m_userId))
+		if (CanView(event, actor.m_userId))
 		{
 			result.push_back({ id, event.GetName() });
 		}
@@ -47,7 +47,7 @@ std::vector<std::string> EventService::GetWishes(const int id) const
 {
 	const auto actor = m_session.Current();
 	const auto event = m_eventRepository.Load(id);
-	if (!CanView(event.GetInfo(), actor.m_userId))
+	if (!CanView(event, actor.m_userId))
 	{
 		throw std::runtime_error("Список пожеланий доступен имениннику и гостям, принявшим приглашение на этот праздник");
 	}

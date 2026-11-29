@@ -12,7 +12,6 @@ class EventRepository
 {
 public:
 	Event Load(int id) const;
-	EventInfo GetEventInfo(int id) const;
 	void Add(const Event& event);
 	void Save(const Event& event);
 	std::vector<int> GetIds() const;
