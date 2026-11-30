@@ -14,16 +14,13 @@ Participation::Participation(int eventId, int ownerId)
 
 void Participation::Invite(const int actorId, std::string email)
 {
-	if (actorId != m_ownerId)
-	{
-		throw std::runtime_error("Управлять этим праздником может только именинник");
-	}
-
+	VerifyEventOwner(actorId);
 	m_invitations.insert({ std::move(email), std::nullopt });
 }
 
 void Participation::Accept(const Account& actor, const std::string& email)
 {
+	VerifyAccountAccept(actor.m_userId);
 	if (actor.m_confirmedEmail != email)
 	{
 		throw std::runtime_error("Подтвердите адрес электронной почты, на который отправлено приглашение");
@@ -59,10 +56,7 @@ bool Participation::HasGuestAccess(const int actorId) const
 
 void Participation::RequireParticipationAccess(const int actorId) const
 {
-	if (actorId == m_ownerId)
-	{
-		throw std::runtime_error("Обсуждение этого праздника закрыто для именинника");
-	}
+	VerifyAccountAccept(actorId);
 	if (!HasGuestAccess(actorId))
 	{
 		throw std::runtime_error("Сначала примите приглашение на этот праздник");
@@ -84,4 +78,20 @@ const std::vector<Message>& Participation::GetParticipationMessages(const int ac
 int Participation::GetEventId() const
 {
 	return m_eventId;
+}
+
+void Participation::VerifyEventOwner(const int actorId) const
+{
+	if (actorId != m_ownerId)
+	{
+		throw std::runtime_error("Управлять этим праздником может только именинник");
+	}
+}
+
+void Participation::VerifyAccountAccept(const int actorId) const
+{
+	if (actorId == m_ownerId)
+	{
+		throw std::runtime_error("Просматривать обсуждение именинник не может");
+	}
 }

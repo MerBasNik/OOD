@@ -54,7 +54,7 @@ void ParticipationService::Create(const int id, std::string text) const
 	m_participationRepository.Save(participation);
 }
 
-const std::vector<Message>& ParticipationService::GetParticipationMessages(const int id) const
+std::vector<Message> ParticipationService::GetParticipationMessages(const int id) const
 {
 	const auto actor = m_session.Current();
 	return LoadParticipation(id).GetParticipationMessages(actor.m_userId);

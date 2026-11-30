@@ -18,7 +18,7 @@ public:
 	void Invite(int id, std::string email) const;
 	void Accept(int id, const std::string& email) const;
 	void Create(int id, std::string text) const;
-	const std::vector<Message>& GetParticipationMessages(int id) const;
+	std::vector<Message> GetParticipationMessages(int id) const;
 	bool HasAccess(int id, int actorId) const;
 
 private:

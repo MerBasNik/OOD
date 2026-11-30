@@ -19,7 +19,7 @@ find_package(GTest REQUIRED)
 enable_testing()
 
 find_program(CLANG_FORMAT clang-format)
-file(GLOB_RECURSE ALL_SOURCE_FILES
+file(GLOB_RECURSE ALL_SOURCE_FILES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/*.hpp"

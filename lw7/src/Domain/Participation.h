@@ -29,6 +29,8 @@ private:
 	std::vector<Message> m_messages;
 
 	void RequireParticipationAccess(int actorId) const;
+	void VerifyEventOwner(int actorId) const;
+	void VerifyAccountAccept(int actorId) const;
 };
 
 #endif // OOD_PARTICIPATION_H
