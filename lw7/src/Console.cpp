@@ -10,14 +10,15 @@
 void Help()
 {
 	std::cout << "user <anna|boris|vera> - сменить аккаунт\n"
-		"events - доступные праздники\n"
-		"invite <праздник> <почта> - пригласить\n"
-		"accept <праздник> - принять приглашение на свою почту\n"
-		"wishes <праздник> - открыть пожелания\n"
-		"post <праздник> <текст> - написать сообщение\n"
-		"chat <праздник> - открыть переписку\n"
-		"read <праздник> <номер> - открыть сообщение\n"
-		"help - команды" << std::endl;
+				 "events - доступные праздники\n"
+				 "invite <праздник> <почта> - пригласить\n"
+				 "accept <праздник> - принять приглашение на свою почту\n"
+				 "wishes <праздник> - открыть пожелания\n"
+				 "post <праздник> <текст> - написать сообщение\n"
+				 "chat <праздник> - открыть переписку\n"
+				 "read <праздник> <номер> - открыть сообщение\n"
+				 "help - команды"
+			  << std::endl;
 }
 
 static void RequireArgument(const std::istream& input)
@@ -98,7 +99,7 @@ static void PostMessage(std::istream& args, const ParticipationService& particip
 static void ShowParticipationMessages(std::istream& args, const ParticipationService& participationService)
 {
 	const int id = ReadEventId(args);
-	const auto messages = participationService.GetParticipationMessages(id);
+	const auto& messages = participationService.GetParticipationMessages(id);
 	if (messages.empty())
 	{
 		std::cout << "В обсуждении пока нет сообщений" << std::endl;

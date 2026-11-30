@@ -29,7 +29,8 @@ cmake --build build/lw7
 
 ## Причины отказа
 
-Сервис сообщает о нарушении предметного правила через `std::runtime_error`. Консоль выводит текст исключения.
+Сервис сообщает о нарушении предметного правила через `std::runtime_error`. Консоль выводит текст
+исключения.
 
 - Для операции нужна текущая учетная запись, а сеанс пуст.
 - Праздник с указанным номером отсутствует.
@@ -46,10 +47,18 @@ cmake --build build/lw7
 ```mermaid
 classDiagram
     class Event {
+        int m_eventId
+        int m_ownerId
+        string m_name
+        vector~string~ m_wishes
         Rename(actor, name)
         SetWishes(actor, wishes)
     }
     class Participation {
+        int m_eventId
+        int m_ownerId
+        map~string, optional<int>~ m_invitations
+        vector~Message~ m_messages
         Invite(actor, address)
         Accept(account, address)
         HasGuestAccess(actor)
@@ -57,23 +66,64 @@ classDiagram
         GetParticipationMessages(actor)
     }
     class Message {
-        int m_id
+        int m_eventId
         int m_author
         string m_text
     }
-    Participation "1" *-- "*" Message
-    Participation ..> Event : получает номер и владельца
-    Event {
-        int m_id
-        int m_ownerId
+    class Account {
+        int m_userId
+        optional~string~ m_confirmedEmail
     }
+    class EventData {
+        int m_eventId
+        string m_name
+    }
+    class EventService {
+        Create(eventId, name, wishes)
+        GetVisibleEvents()
+        GetWishes(id)
+        Rename(id, name)
+        SetWishes(id, wishes)
+    }
+    class ParticipationService {
+        Invite(id, email)
+        Accept(id, email)
+        Create(id, text)
+        GetParticipationMessages(id)
+        HasAccess(id, actorId)
+    }
+    class SessionService {
+        SwitchUser(name)
+        ConfirmedEmail()
+    }
+    class Session {
+        optional~Account~ m_account
+        SetAccount(account)
+        Current()
+    }
+    class EventRepository {
+        map~int, Event~ m_events
+        Load(eventId)
+        Add(event)
+        Save(event)
+        GetIds()
+    }
+    class ParticipationRepository {
+        map~int, Participation~ m_participation
+        Find(eventId)
+        Save(participation)
+    }
+    Participation "1" *-- "*" Message
+    Participation ..> Account
+    EventService ..> Session
+    EventService ..> EventRepository
+    EventService ..> ParticipationService
+    EventService ..> EventData
     ParticipationService ..> Session
     ParticipationService ..> EventRepository
     ParticipationService ..> ParticipationRepository
-    ParticipationRepository ..> Participation
-    EventService ..> Session
-    EventService ..> EventRepository
-    EventRepository ..> Event
-    EventService ..> ParticipationService
     SessionService ..> Session
+    SessionService ..> Account
+    EventRepository ..> Event
+    ParticipationRepository ..> Participation
 ```

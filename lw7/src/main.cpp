@@ -24,7 +24,8 @@ int main()
 	LoadMockEvents(eventService, sessionService);
 
 	std::cout << "Праздник Анны - 1, Бориса - 2.\n"
-		"Учебные адреса: anna@example.com, boris@example.com, vera@example.com" << std::endl;
+				 "Учебные адреса: anna@example.com, boris@example.com, vera@example.com"
+			  << std::endl;
 	Help();
 
 	std::string line;
