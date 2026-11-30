@@ -71,6 +71,13 @@ protected:
 		participationService.Invite(firstId, *boris.m_confirmedEmail);
 	}
 
+	std::vector<Message> GetMessages(int id)
+	{
+		const auto participation = participationRepository.Find(id);
+		EXPECT_TRUE(participation.has_value());
+		return participation->GetParticipationMessages(session.Current().m_userId);
+	}
+
 	void SetUp() override
 	{
 		session.SetAccount(anna);
@@ -136,7 +143,7 @@ TEST_F(Birthday, AcceptInviteGrantsAccess)
 	const auto wishes = eventService.GetWishes(firstId);
 	ASSERT_EQ(wishes.size(), 1);
 	EXPECT_EQ(wishes[0], "атлас");
-	const auto& firstMessages = participationService.GetParticipationMessages(firstId);
+	const auto firstMessages = GetMessages(firstId);
 	EXPECT_EQ(firstMessages[0].m_eventId, firstId);
 	EXPECT_EQ(firstMessages[0].m_author, vera.m_userId);
 }
@@ -150,7 +157,7 @@ TEST_F(Birthday, GuestAccessIsPerEvent)
 	Admit(secondId, boris, anna);
 	participationService.Create(secondId, "hello");
 	session.SetAccount(vera);
-	const auto& firstMessages = participationService.GetParticipationMessages(firstId);
+	const auto firstMessages = GetMessages(firstId);
 	EXPECT_EQ(firstMessages[0].m_eventId, firstId);
 	EXPECT_EQ(firstMessages[0].m_author, boris.m_userId);
 	const auto visible = eventService.GetVisibleEvents();
@@ -164,7 +171,7 @@ TEST_F(Birthday, GuestAccessIsPerEvent)
 	EXPECT_THROW(participationService.GetParticipationMessages(secondId), std::runtime_error);
 	EXPECT_THROW(participationService.Create(secondId, "aaabbb"), std::runtime_error);
 	session.SetAccount(anna);
-	const auto& secondMessages = participationService.GetParticipationMessages(secondId);
+	const auto secondMessages = GetMessages(secondId);
 	EXPECT_EQ(secondMessages[0].m_eventId, secondId);
 	EXPECT_EQ(secondMessages[0].m_author, anna.m_userId);
 }
@@ -178,7 +185,7 @@ TEST_F(Birthday, OwnerCannotJoinOwnChat)
 	Admit(firstId, anna, anna);
 	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
 	EXPECT_THROW(participationService.Create(firstId, "Hello"), std::runtime_error);
-	const auto& secondMessages = participationService.GetParticipationMessages(secondId);
+	const auto secondMessages = GetMessages(secondId);
 	EXPECT_EQ(secondMessages[0].m_eventId, secondId);
 	EXPECT_EQ(secondMessages[0].m_author, anna.m_userId);
 	eventService.Rename(firstId, "праздник ани");
@@ -188,7 +195,7 @@ TEST_F(Birthday, OwnerCannotJoinOwnChat)
 	ASSERT_FALSE(visible.empty());
 	EXPECT_EQ(visible[0].m_name, "праздник ани");
 	session.SetAccount(vera);
-	const auto& firstMessages = participationService.GetParticipationMessages(firstId);
+	const auto firstMessages = GetMessages(firstId);
 	EXPECT_EQ(firstMessages[0].m_eventId, firstId);
 	EXPECT_EQ(firstMessages[0].m_author, vera.m_userId);
 }
@@ -205,7 +212,7 @@ TEST_F(Birthday, GuestCannotManageEvent)
 	ASSERT_FALSE(visible.empty());
 	EXPECT_EQ(visible[0].m_name, "праздник ани");
 	participationService.Create(firstId, "привет");
-	const auto& firstMessages = participationService.GetParticipationMessages(firstId);
+	const auto firstMessages = GetMessages(firstId);
 	EXPECT_EQ(firstMessages[0].m_eventId, firstId);
 	EXPECT_EQ(firstMessages[0].m_author, boris.m_userId);
 	session.SetAccount(vera);
@@ -226,7 +233,7 @@ TEST_F(Birthday, SignInRequired)
 	EXPECT_THROW(eventService.Rename(firstId, "пока"), std::runtime_error);
 	EXPECT_THROW(eventService.SetWishes(firstId, {}), std::runtime_error);
 	session.SetAccount(vera);
-	const auto& firstMessages = participationService.GetParticipationMessages(firstId);
+	const auto firstMessages = GetMessages(firstId);
 	EXPECT_EQ(firstMessages[0].m_eventId, firstId);
 	EXPECT_EQ(firstMessages[0].m_author, vera.m_userId);
 }
