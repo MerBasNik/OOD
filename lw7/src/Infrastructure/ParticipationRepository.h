@@ -11,10 +11,10 @@ class ParticipationRepository
 {
 public:
 	std::optional<Participation> Find(int id) const;
-	void Save(const Participation& group);
+	void Save(const Participation& participation);
 
 private:
-	std::map<int, Participation> m_groups;
+	std::map<int, Participation> m_participation;
 };
 
 #endif // OOD_PARTICIPATIONREPOSITORY_H

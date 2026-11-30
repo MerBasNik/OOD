@@ -10,15 +10,14 @@
 void Help()
 {
 	std::cout << "user <anna|boris|vera> - сменить аккаунт\n"
-				 "events - доступные праздники\n"
-				 "invite <праздник> <почта> - пригласить\n"
-				 "accept <праздник> - принять приглашение на свою почту\n"
-				 "wishes <праздник> - открыть пожелания\n"
-				 "post <праздник> <текст> - написать сообщение\n"
-				 "chat <праздник> - открыть переписку\n"
-				 "read <праздник> <номер> - открыть сообщение\n"
-				 "help - команды"
-			  << std::endl;
+		"events - доступные праздники\n"
+		"invite <праздник> <почта> - пригласить\n"
+		"accept <праздник> - принять приглашение на свою почту\n"
+		"wishes <праздник> - открыть пожелания\n"
+		"post <праздник> <текст> - написать сообщение\n"
+		"chat <праздник> - открыть переписку\n"
+		"read <праздник> <номер> - открыть сообщение\n"
+		"help - команды" << std::endl;
 }
 
 static void RequireArgument(const std::istream& input)
@@ -53,7 +52,7 @@ static void ListEvents(const EventService& eventService)
 	}
 	for (const auto& event : events)
 	{
-		std::cout << event.m_id << " - " << event.m_name << std::endl;
+		std::cout << event.m_eventId << " - " << event.m_name << std::endl;
 	}
 }
 
@@ -69,7 +68,7 @@ static void InviteGuest(std::istream& args, const ParticipationService& particip
 static void AcceptInvitation(std::istream& args, const SessionService& sessionService, const ParticipationService& participationService)
 {
 	const int id = ReadEventId(args);
-	participationService.Accept(id, sessionService.ConfirmedAddress());
+	participationService.Accept(id, sessionService.ConfirmedEmail());
 	std::cout << "Приглашение принято" << std::endl;
 }
 
@@ -106,7 +105,7 @@ static void ShowParticipationMessages(std::istream& args, const ParticipationSer
 	}
 	for (const auto& message : messages)
 	{
-		std::cout << " < " << message.m_author << "> " << message.m_text << std::endl;
+		std::cout << "<" << message.m_author << ">" << message.m_text << std::endl;
 	}
 }
 

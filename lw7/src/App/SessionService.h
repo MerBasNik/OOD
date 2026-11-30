@@ -14,7 +14,7 @@ class SessionService
 public:
 	SessionService(Session& session, const std::map<std::string, Account>& accounts);
 	void SwitchUser(const std::string& name) const;
-	std::string ConfirmedAddress() const;
+	std::string ConfirmedEmail() const;
 
 private:
 	Session& m_session;

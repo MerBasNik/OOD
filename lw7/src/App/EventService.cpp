@@ -23,15 +23,15 @@ void EventService::Create(int eventId, std::string name, std::vector<std::string
 	m_eventRepository.Add(event);
 }
 
-bool EventService::CanView(const Event& event, const int actor) const
+bool EventService::CanView(const Event& event, const int actorId) const
 {
-	return event.IsOwner(actor) || m_participationService.HasAccess(event.GetId(), actor);
+	return event.IsOwner(actorId) || m_participationService.HasAccess(event.GetId(), actorId);
 }
 
-std::vector<EventSummary> EventService::GetVisibleEvents() const
+std::vector<EventData> EventService::GetVisibleEvents() const
 {
 	const auto actor = m_session.Current();
-	std::vector<EventSummary> result;
+	std::vector<EventData> result;
 	for (const auto id : m_eventRepository.GetIds())
 	{
 		auto event = m_eventRepository.Load(id);

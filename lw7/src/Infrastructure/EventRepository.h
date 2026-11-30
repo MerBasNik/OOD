@@ -11,13 +11,13 @@
 class EventRepository
 {
 public:
-	Event Load(int id) const;
+	Event Load(int eventId) const;
 	void Add(const Event& event);
 	void Save(const Event& event);
 	std::vector<int> GetIds() const;
 
 private:
-	const Event& Get(int id) const;
+	const Event& Get(int eventId) const;
 
 	std::map<int, Event> m_events;
 };

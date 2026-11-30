@@ -6,25 +6,25 @@
 
 std::optional<Participation> ParticipationRepository::Find(const int id) const
 {
-	const auto found = m_groups.find(id);
-	if (found == m_groups.end())
+	const auto found = m_participation.find(id);
+	if (found == m_participation.end())
 	{
 		return std::nullopt;
 	}
 	return found->second;
 }
 
-void ParticipationRepository::Save(const Participation& group)
+void ParticipationRepository::Save(const Participation& participation)
 {
 
-	const int id = group.GetId();
-	auto found = m_groups.find(id);
-	if (found == m_groups.end())
+	const int id = participation.GetEventId();
+	auto found = m_participation.find(id);
+	if (found == m_participation.end())
 	{
-		m_groups.insert({ id, group });
+		m_participation.insert({ id, participation });
 	}
 	else
 	{
-		found->second = group;
+		found->second = participation;
 	}
 }

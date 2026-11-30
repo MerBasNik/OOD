@@ -5,9 +5,9 @@
 #include "EventRepository.h"
 #include <stdexcept>
 
-const Event& EventRepository::Get(const int id) const
+const Event& EventRepository::Get(const int eventId) const
 {
-	auto found = m_events.find(id);
+	auto found = m_events.find(eventId);
 	if (found == m_events.end())
 	{
 		throw std::runtime_error("Праздник с таким номером не найден");
@@ -15,9 +15,9 @@ const Event& EventRepository::Get(const int id) const
 	return found->second;
 }
 
-Event EventRepository::Load(const int id) const
+Event EventRepository::Load(const int eventId) const
 {
-	return Get(id);
+	return Get(eventId);
 }
 
 void EventRepository::Add(const Event& event)

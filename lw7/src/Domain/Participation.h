@@ -15,12 +15,12 @@ class Participation
 {
 public:
 	Participation(int eventId, int ownerId);
-	int GetId() const;
-	void Invite(int actor, std::string address);
-	void Accept(const Account& actor, const std::string& address);
-	bool HasGuestAccess(int actor) const;
-	void Create(int actor, std::string text);
-	std::vector<Message> GetParticipationMessages(int actor) const;
+	int GetEventId() const;
+	void Invite(int actorId, std::string email);
+	void Accept(const Account& actor, const std::string& email);
+	bool HasGuestAccess(int actorId) const;
+	void Create(int actorId, std::string text);
+	const std::vector<Message>& GetParticipationMessages(int actorId) const;
 
 private:
 	int m_eventId;
@@ -28,7 +28,7 @@ private:
 	std::map<std::string, std::optional<int>> m_invitations;
 	std::vector<Message> m_messages;
 
-	void RequireParticipationAccess(int actor) const;
+	void RequireParticipationAccess(int actorId) const;
 };
 
 #endif // OOD_PARTICIPATION_H

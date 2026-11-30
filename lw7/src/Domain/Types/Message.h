@@ -9,11 +9,9 @@
 
 struct Message
 {
-	int m_id;
+	int m_eventId;
 	int m_author;
 	std::string m_text;
-
-	bool operator==(const Message&) const = default;
 };
 
 #endif // OOD_MESSAGE_H

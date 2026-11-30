@@ -11,18 +11,18 @@
 class Event
 {
 public:
-	Event(int id, int ownerId, std::string name);
+	Event(int eventId, int ownerId, std::string name);
 	int GetId() const;
 	int GetOwnerId() const;
-	bool IsOwner(int actor) const;
-	void RequireOwner(int actor) const;
+	bool IsOwner(int actorId) const;
+	void RequireOwner(int actorId) const;
 	std::string GetName() const;
 	std::vector<std::string> GetWishes() const;
-	void Rename(int actor, std::string name);
-	void SetWishes(int actor, std::vector<std::string> wishes);
+	void Rename(int actorId, std::string name);
+	void SetWishes(int actorId, std::vector<std::string> wishes);
 
 private:
-	int m_id;
+	int m_eventId;
 	int m_ownerId;
 	std::string m_name;
 	std::vector<std::string> m_wishes;

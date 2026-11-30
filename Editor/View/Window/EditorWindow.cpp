@@ -540,7 +540,7 @@ void EditorWindow::UpdateTitle()
 std::string EditorWindow::GetTitle() const
 {
 	const std::string title = m_appDocument->GetName();
-	return title + " — окно " + std::to_string(m_windowNumber);
+	return title + " - окно " + std::to_string(m_windowNumber);
 }
 
 void EditorWindow::GroupShapes()

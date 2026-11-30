@@ -12,23 +12,23 @@ Participation::Participation(int eventId, int ownerId)
 {
 }
 
-void Participation::Invite(const int actor, std::string address)
+void Participation::Invite(const int actorId, std::string email)
 {
-	if (actor != m_ownerId)
+	if (actorId != m_ownerId)
 	{
 		throw std::runtime_error("Управлять этим праздником может только именинник");
 	}
 
-	m_invitations.insert({ std::move(address), std::nullopt });
+	m_invitations.insert({ std::move(email), std::nullopt });
 }
 
-void Participation::Accept(const Account& actor, const std::string& address)
+void Participation::Accept(const Account& actor, const std::string& email)
 {
-	if (actor.m_confirmedEmail != address)
+	if (actor.m_confirmedEmail != email)
 	{
 		throw std::runtime_error("Подтвердите адрес электронной почты, на который отправлено приглашение");
 	}
-	auto invitation = m_invitations.find(address);
+	auto invitation = m_invitations.find(email);
 	if (invitation == m_invitations.end())
 	{
 		throw std::runtime_error("На этот адрес нет приглашения на выбранный праздник");
@@ -41,15 +41,15 @@ void Participation::Accept(const Account& actor, const std::string& address)
 	accepted = actor.m_userId;
 }
 
-bool Participation::HasGuestAccess(const int actor) const
+bool Participation::HasGuestAccess(const int actorId) const
 {
-	if (actor == m_ownerId)
+	if (actorId == m_ownerId)
 	{
 		return false;
 	}
 	for (const auto& invitation : m_invitations)
 	{
-		if (invitation.second == actor)
+		if (invitation.second == actorId)
 		{
 			return true;
 		}
@@ -57,31 +57,31 @@ bool Participation::HasGuestAccess(const int actor) const
 	return false;
 }
 
-void Participation::RequireParticipationAccess(const int actor) const
+void Participation::RequireParticipationAccess(const int actorId) const
 {
-	if (actor == m_ownerId)
+	if (actorId == m_ownerId)
 	{
 		throw std::runtime_error("Обсуждение этого праздника закрыто для именинника");
 	}
-	if (!HasGuestAccess(actor))
+	if (!HasGuestAccess(actorId))
 	{
 		throw std::runtime_error("Сначала примите приглашение на этот праздник");
 	}
 }
 
-void Participation::Create(const int actor, std::string text)
+void Participation::Create(const int actorId, std::string text)
 {
-	RequireParticipationAccess(actor);
-	m_messages.push_back({ GetId(), actor, std::move(text) });
+	RequireParticipationAccess(actorId);
+	m_messages.push_back({ GetEventId(), actorId, std::move(text) });
 }
 
-std::vector<Message> Participation::GetParticipationMessages(const int actor) const
+const std::vector<Message>& Participation::GetParticipationMessages(const int actorId) const
 {
-	RequireParticipationAccess(actor);
+	RequireParticipationAccess(actorId);
 	return m_messages;
 }
 
-int Participation::GetId() const
+int Participation::GetEventId() const
 {
 	return m_eventId;
 }

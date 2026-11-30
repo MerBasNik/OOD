@@ -15,11 +15,11 @@ class ParticipationService
 {
 public:
 	ParticipationService(const Session& session, const EventRepository& eventRepository, ParticipationRepository& participationRepository);
-	void Invite(int id, std::string address) const;
-	void Accept(int id, const std::string& address) const;
+	void Invite(int id, std::string email) const;
+	void Accept(int id, const std::string& email) const;
 	void Create(int id, std::string text) const;
-	std::vector<Message> GetParticipationMessages(int id) const;
-	bool HasAccess(int id, int person) const;
+	const std::vector<Message>& GetParticipationMessages(int id) const;
+	bool HasAccess(int id, int actorId) const;
 
 private:
 	Participation LoadParticipation(int id) const;

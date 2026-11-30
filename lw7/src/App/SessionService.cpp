@@ -21,7 +21,7 @@ void SessionService::SwitchUser(const std::string& name) const
 	m_session.SetAccount(found->second);
 }
 
-std::string SessionService::ConfirmedAddress() const
+std::string SessionService::ConfirmedEmail() const
 {
 	auto account = m_session.Current();
 	if (!account.m_confirmedEmail)
