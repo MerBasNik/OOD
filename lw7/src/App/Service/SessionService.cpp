@@ -2,7 +2,7 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "SessionService.h"
+#include "../SessionService.h"
 #include <stdexcept>
 
 SessionService::SessionService(Session& session, const std::map<std::string, Account>& accounts)

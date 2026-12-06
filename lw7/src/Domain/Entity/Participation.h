@@ -5,8 +5,8 @@
 #ifndef OOD_PARTICIPATION_H
 #define OOD_PARTICIPATION_H
 
-#include "Types/Account.h"
-#include "Types/Message.h"
+#include "../Types/Account.h"
+#include "../Types/Message.h"
 #include <map>
 #include <string>
 #include <vector>

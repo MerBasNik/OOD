@@ -2,8 +2,8 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "App/EventService.h"
-#include "App/ParticipationService.h"
+#include "../src/App/Service/EventService.h"
+#include "../src/App/Service/ParticipationService.h"
 #include "Domain/Types/Account.h"
 #include <gtest/gtest.h>
 #include <stdexcept>
@@ -42,7 +42,7 @@ public:
 	}
 
 	Session session;
-	EventRepository eventRepository;
+	EventReadRepositoryInterface eventRepository;
 	ParticipationRepository participationRepository;
 	ParticipationService participationService{ session, eventRepository, participationRepository };
 	EventService eventService{ session, eventRepository, participationService };

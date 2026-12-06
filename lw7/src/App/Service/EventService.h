@@ -5,9 +5,11 @@
 #ifndef OOD_EVENTSERVICE_H
 #define OOD_EVENTSERVICE_H
 
-#include "../Infrastructure/EventRepository.h"
-#include "../Infrastructure/Session.h"
-#include "Types/EventData.h"
+#include "../../Infrastructure/Repository/EventRepository.h"
+#include "../../Infrastructure/Repository/Session.h"
+#include "../Types/EventData.h"
+#include "App/Input/CreateEventInput.h"
+
 #include <string>
 
 class ParticipationService;
@@ -15,8 +17,8 @@ class ParticipationService;
 class EventService
 {
 public:
-	EventService(const Session& session, EventRepository& eventRepository, const ParticipationService& participationService);
-	void Create(int eventId, std::string name, std::vector<std::string> wishes) const;
+	EventService(const Session& session, EventReadRepositoryInterface& eventRepository, const ParticipationService& participationService);
+	void Create(CreateEventInput input) const;
 	std::vector<EventData> GetVisibleEvents() const;
 	std::vector<std::string> GetWishes(int id) const;
 	void Rename(int id, std::string name) const;
@@ -26,7 +28,7 @@ private:
 	bool CanView(const Event& event, int actorId) const;
 
 	const Session& m_session;
-	EventRepository& m_eventRepository;
+	EventReadRepositoryInterface& m_eventRepository;
 	const ParticipationService& m_participationService;
 };
 

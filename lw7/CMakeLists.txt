@@ -3,23 +3,23 @@ project(BirthdayService LANGUAGES CXX)
 
 enable_testing()
 find_package(GTest CONFIG REQUIRED)
-add_library(birthday 
-    src/Domain/Event.cpp
-    src/Infrastructure/EventRepository.cpp
-    src/Infrastructure/ParticipationRepository.cpp
-    src/Infrastructure/Session.cpp
-    src/Domain/Participation.cpp
-    src/App/SessionService.cpp
-    src/App/EventService.cpp
-    src/App/ParticipationService.cpp
+add_library(birthday
+        src/Domain/Entity/Event.cpp
+        src/Infrastructure/Repository/EventRepository.cpp
+        src/Infrastructure/Repository/ParticipationRepository.cpp
+        src/Infrastructure/Repository/SessionRepository.cpp
+        src/Domain/Entity/Participation.cpp
+        src/App/Service/SessionService.cpp
+        src/App/Service/EventService.cpp
+        src/App/Service/ParticipationService.cpp
 )
 target_compile_features(birthday PUBLIC cxx_std_20)
 target_include_directories(birthday PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_executable(birthday_service
-    src/main.cpp
-    src/Console.cpp
-    src/MockData.cpp
+        src/main.cpp
+        src/Console.cpp
+        src/MockData.cpp
 )
 target_link_libraries(birthday_service PRIVATE birthday)
 

@@ -2,7 +2,7 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "Participation.h"
+#include "../Participation.h"
 #include <stdexcept>
 #include <utility>
 

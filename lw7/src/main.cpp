@@ -2,13 +2,13 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "App/EventService.h"
+#include "App/Service/EventService.h"
 #include "App/ParticipationService.h"
-#include "App/SessionService.h"
+#include "App/Service/SessionService.h"
 #include "Console.h"
-#include "Infrastructure/EventRepository.h"
-#include "Infrastructure/ParticipationRepository.h"
-#include "Infrastructure/Session.h"
+#include "Infrastructure/Repository/EventRepository.h"
+#include "Infrastructure/Repository/ParticipationRepository.h"
+#include "Infrastructure/Repository/Session.h"
 #include "MockData.h"
 #include <iostream>
 
@@ -16,7 +16,7 @@ int main()
 {
 	Session session;
 	SessionService sessionService(session, MockAccounts());
-	EventRepository eventRepository;
+	EventReadRepositoryInterface eventRepository;
 	ParticipationRepository participationRepository;
 	ParticipationService participationService{ session, eventRepository, participationRepository };
 	EventService eventService{ session, eventRepository, participationService };

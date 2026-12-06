@@ -5,7 +5,7 @@
 #ifndef OOD_SESSIONSERVICE_H
 #define OOD_SESSIONSERVICE_H
 
-#include "../Infrastructure/Session.h"
+#include "../../Infrastructure/Repository/Session.h"
 #include <map>
 #include <string>
 

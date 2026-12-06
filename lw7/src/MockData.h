@@ -5,7 +5,7 @@
 #ifndef OOD_MOCKDATA_H
 #define OOD_MOCKDATA_H
 
-#include "App/SessionService.h"
+#include "App/Service/SessionService.h"
 #include "Domain/Types/Account.h"
 #include <map>
 #include <string>

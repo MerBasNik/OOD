@@ -3,8 +3,8 @@
 //
 
 #include "MockData.h"
-#include "App/EventService.h"
-#include "App/SessionService.h"
+#include "App/Service/EventService.h"
+#include "App/Service/SessionService.h"
 
 const std::map<std::string, Account>& MockAccounts()
 {

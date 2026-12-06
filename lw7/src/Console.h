@@ -5,8 +5,8 @@
 #ifndef OOD_CONSOLE_H
 #define OOD_CONSOLE_H
 
-#include "App/EventService.h"
-#include "App/ParticipationService.h"
+#include "App/Service/EventService.h"
+#include "App/Service/ParticipationService.h"
 #include <sstream>
 
 class SessionService;

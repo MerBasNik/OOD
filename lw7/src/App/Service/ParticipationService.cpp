@@ -2,11 +2,11 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "ParticipationService.h"
-#include "../Infrastructure/EventRepository.h"
+#include "../ParticipationService.h"
+#include "../../Infrastructure/Repository/EventRepository.h"
 #include <utility>
 
-ParticipationService::ParticipationService(const Session& session, const EventRepository& eventRepository, ParticipationRepository& participationRepository)
+ParticipationService::ParticipationService(const Session& session, const EventReadRepositoryInterface& eventRepository, ParticipationRepository& participationRepository)
 	: m_session(session)
 	, m_eventRepository(eventRepository)
 	, m_participationRepository(participationRepository)

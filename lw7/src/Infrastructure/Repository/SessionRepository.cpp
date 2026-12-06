@@ -2,17 +2,16 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "Session.h"
+#include "./SessionRepository.h"
 #include <stdexcept>
-
 #include <utility>
 
-void Session::SetAccount(std::optional<Account> account)
+void SessionRepository::SetAccount(std::optional<Account> account)
 {
 	m_account = std::move(account);
 }
 
-Account Session::Current() const
+Account SessionRepository::GetCurrent() const
 {
 	if (!m_account)
 	{

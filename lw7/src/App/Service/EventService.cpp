@@ -2,30 +2,28 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "EventService.h"
-#include "ParticipationService.h"
+#include "./EventService.h"
+#include "./ParticipationService.h"
+#include "App/Input/CreateEventInput.h"
+#include "Infrastructure/Repository/SessionRepository.h"
+
 #include <stdexcept>
 #include <utility>
 
-EventService::EventService(const Session& session, EventRepository& eventRepository, const ParticipationService& participationService)
+EventService::EventService(const SessionRepositoryInterface& session, EventRepository& eventRepository, const ParticipationService& participationService)
 	: m_session(session)
 	, m_eventRepository(eventRepository)
 	, m_participationService(participationService)
 {
 }
 
-void EventService::Create(int eventId, std::string name, std::vector<std::string> wishes) const
+void EventService::Create(CreateEventInput input) const
 {
-	const auto actor = m_session.Current();
+	const auto account = input.GetAccountData();
 
-	Event event(eventId, actor.m_userId, std::move(name));
-	event.SetWishes(actor.m_userId, std::move(wishes));
+	Event event(input.GetEventId(), account.m_userId, std::move(input.GetEventName()));
+	event.SetWishes(account.m_userId, std::move(input.GetWishes()));
 	m_eventRepository.Add(event);
-}
-
-bool EventService::CanView(const Event& event, const int actorId) const
-{
-	return event.IsOwner(actorId) || m_participationService.HasAccess(event.GetId(), actorId);
 }
 
 std::vector<EventData> EventService::GetVisibleEvents() const
@@ -68,4 +66,9 @@ void EventService::SetWishes(const int id, std::vector<std::string> wishes) cons
 	auto event = m_eventRepository.Load(id);
 	event.SetWishes(actor.m_userId, std::move(wishes));
 	m_eventRepository.Save(event);
+}
+
+bool EventService::CanView(const Event& event, const int actorId) const
+{
+	return event.IsOwner(actorId) || m_participationService.HasAccess(event.GetId(), actorId);
 }

@@ -2,10 +2,11 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "EventRepository.h"
+#include "./EventRepository.h"
+#include "Domain/Entity/Event.h"
 #include <stdexcept>
 
-const Event& EventRepository::Get(const int eventId) const
+Event EventRepository::GetById(const int eventId) const
 {
 	auto found = m_events.find(eventId);
 	if (found == m_events.end())
@@ -13,11 +14,6 @@ const Event& EventRepository::Get(const int eventId) const
 		throw std::runtime_error("Праздник с таким номером не найден");
 	}
 	return found->second;
-}
-
-Event EventRepository::Load(const int eventId) const
-{
-	return Get(eventId);
 }
 
 void EventRepository::Add(const Event& event)
@@ -43,7 +39,7 @@ void EventRepository::Save(const Event& event)
 	}
 }
 
-std::vector<int> EventRepository::GetIds() const
+std::vector<int> EventRepository::GetEventIds() const
 {
 	std::vector<int> ids;
 	ids.reserve(m_events.size());
