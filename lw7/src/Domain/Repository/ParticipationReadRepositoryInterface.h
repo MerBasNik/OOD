@@ -6,6 +6,7 @@
 #define OOD_PARTICIPATIONREADREPOSITORYINTERFACE_H
 
 #include "../../Domain/Entity/Participation.h"
+#include <optional>
 
 class ParticipationReadRepositoryInterface
 {

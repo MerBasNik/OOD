@@ -6,7 +6,6 @@
 #define OOD_EVENTREPOSITORYINTERFACE_H
 
 #include "EventReadRepositoryInterface.h"
-#include "Domain/Entity/Event.h"
 
 class EventRepositoryInterface : public EventReadRepositoryInterface
 {

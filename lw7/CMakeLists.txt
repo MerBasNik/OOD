@@ -4,6 +4,7 @@ project(BirthdayService LANGUAGES CXX)
 enable_testing()
 find_package(GTest CONFIG REQUIRED)
 add_library(birthday
+        src/App/Input/CreateEventInput.cpp
         src/Domain/Entity/Event.cpp
         src/Infrastructure/Repository/EventRepository.cpp
         src/Infrastructure/Repository/ParticipationRepository.cpp

@@ -4,7 +4,6 @@
 
 #include "./EventRepository.h"
 #include "Domain/Entity/Event.h"
-#include <stdexcept>
 
 Event EventRepository::GetById(const int eventId) const
 {

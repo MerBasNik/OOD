@@ -2,10 +2,10 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "../SessionService.h"
+#include "SessionService.h"
 #include <stdexcept>
 
-SessionService::SessionService(Session& session, const std::map<std::string, Account>& accounts)
+SessionService::SessionService(SessionRepositoryInterface& session, const std::map<std::string, Account>& accounts)
 	: m_session(session)
 	, m_accounts(accounts)
 {
@@ -23,7 +23,7 @@ void SessionService::SwitchUser(const std::string& name) const
 
 std::string SessionService::ConfirmedEmail() const
 {
-	auto account = m_session.Current();
+	auto account = m_session.GetCurrent();
 	if (!account.m_confirmedEmail)
 	{
 		throw std::runtime_error("Сначала подтвердите свой адрес электронной почты.");

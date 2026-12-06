@@ -3,20 +3,20 @@
 //
 
 #include "App/Service/EventService.h"
-#include "App/ParticipationService.h"
+#include "App/Service/ParticipationService.h"
 #include "App/Service/SessionService.h"
 #include "Console.h"
 #include "Infrastructure/Repository/EventRepository.h"
 #include "Infrastructure/Repository/ParticipationRepository.h"
-#include "Infrastructure/Repository/Session.h"
+#include "Infrastructure/Repository/SessionRepository.h"
 #include "MockData.h"
 #include <iostream>
 
 int main()
 {
-	Session session;
+	SessionRepository session;
 	SessionService sessionService(session, MockAccounts());
-	EventReadRepositoryInterface eventRepository;
+	EventRepository eventRepository;
 	ParticipationRepository participationRepository;
 	ParticipationService participationService{ session, eventRepository, participationRepository };
 	EventService eventService{ session, eventRepository, participationService };

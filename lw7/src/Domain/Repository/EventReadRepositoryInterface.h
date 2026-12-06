@@ -6,12 +6,12 @@
 #define OOD_EVENTREADREPOSITORYINTERFACE_H
 
 #include "../../Domain/Entity/Event.h"
-#include <map>
+#include <vector>
 
 class EventReadRepositoryInterface
 {
 public:
-	virtual ~EventReadRepositoryInterface() {}
+	virtual ~EventReadRepositoryInterface() = default;
 	virtual Event GetById(int eventId) const = 0;
 	virtual std::vector<int> GetEventIds() const = 0;
 };

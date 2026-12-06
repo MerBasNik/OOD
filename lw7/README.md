@@ -64,8 +64,13 @@ classDiagram
         int m_eventId
         string m_name
     }
+    class CreateEventInput {
+        int m_eventId
+        string m_name
+        vector~string~ m_wishes
+    }
     class EventService {
-        Create(eventId, name, wishes)
+        Create(input)
         GetVisibleEvents()
         GetWishes(id)
         Rename(id, name)
@@ -82,34 +87,39 @@ classDiagram
         SwitchUser(name)
         ConfirmedEmail()
     }
-    class Session {
-        optional~Account~ m_account
-        SetAccount(account)
-        Current()
-    }
-    class EventRepository {
-        map~int, Event~ m_events
-        Load(eventId)
+    class EventRepositoryInterface {
+        GetById(eventId)
+        GetEventIds()
         Add(event)
         Save(event)
-        GetIds()
     }
-    class ParticipationRepository {
-        map~int, Participation~ m_participation
+    class ParticipationRepositoryInterface {
         Find(eventId)
         Save(participation)
     }
+    class SessionRepositoryInterface {
+        GetCurrent()
+        SetAccount(account)
+    }
+    class EventReadRepositoryInterface {
+        GetById(eventId)
+        GetEventIds()
+    }
+    class EventRepository
+    class ParticipationRepository
+    class SessionRepository
     Participation "1" *-- "*" Message
     Participation ..> Account
-    EventService ..> Session
-    EventService ..> EventRepository
+    EventService ..> SessionRepositoryInterface
+    EventService ..> EventRepositoryInterface
     EventService ..> ParticipationService
     EventService ..> EventData
-    ParticipationService ..> Session
-    ParticipationService ..> EventRepository
-    ParticipationService ..> ParticipationRepository
-    SessionService ..> Session
-    SessionService ..> Account
-    EventRepository ..> Event
-    ParticipationRepository ..> Participation
+    EventService ..> CreateEventInput
+    ParticipationService ..> SessionRepositoryInterface
+    ParticipationService ..> EventReadRepositoryInterface
+    ParticipationService ..> ParticipationRepositoryInterface
+    SessionService ..> SessionRepositoryInterface
+    EventRepository ..|> EventRepositoryInterface
+    ParticipationRepository ..|> ParticipationRepositoryInterface
+    SessionRepository ..|> SessionRepositoryInterface
 ```

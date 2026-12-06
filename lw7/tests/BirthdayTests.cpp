@@ -2,9 +2,13 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "../src/App/Service/EventService.h"
-#include "../src/App/Service/ParticipationService.h"
+#include "App/Input/CreateEventInput.h"
+#include "App/Service/EventService.h"
+#include "App/Service/ParticipationService.h"
 #include "Domain/Types/Account.h"
+#include "Infrastructure/Repository/EventRepository.h"
+#include "Infrastructure/Repository/ParticipationRepository.h"
+#include "Infrastructure/Repository/SessionRepository.h"
 #include <gtest/gtest.h>
 #include <stdexcept>
 
@@ -36,13 +40,17 @@ public:
 	void SetUp() override
 	{
 		session.SetAccount(anna);
-		eventService.Create(firstId, "праздник ани", { "атлас" });
+		eventService.Create(CreateEventInput(firstId, "праздник ани", { "атлас" }));
 		session.SetAccount(boris);
-		eventService.Create(secondId, "праздник бориса", { "велосипед" });
+		eventService.Create(CreateEventInput(secondId, "праздник бориса", { "велосипед" }));
+	}
+	void CreateEvent(int id, std::string name, std::vector<std::string> wishes)
+	{
+		eventService.Create(CreateEventInput(id, std::move(name), std::move(wishes)));
 	}
 
-	Session session;
-	EventReadRepositoryInterface eventRepository;
+	SessionRepository session;
+	EventRepository eventRepository;
 	ParticipationRepository participationRepository;
 	ParticipationService participationService{ session, eventRepository, participationRepository };
 	EventService eventService{ session, eventRepository, participationService };
@@ -85,13 +93,13 @@ TEST(ParticipationDomain, RepeatedPostsStaySeparate)
 
 TEST_F(Birthday, ExistsEventCreation)
 {
-	EXPECT_THROW(eventService.Create(firstId, "abc", {}), std::runtime_error);
+	EXPECT_THROW(CreateEvent(firstId, "abc", {}), std::runtime_error);
 }
 
 TEST_F(Birthday, CreateEventFailed)
 {
 	session.SetAccount(std::nullopt);
-	EXPECT_THROW(eventService.Create(3, "праздник ивана", {}), std::runtime_error);
+	EXPECT_THROW(CreateEvent(3, "праздник ивана", {}), std::runtime_error);
 }
 
 TEST_F(Birthday, ClosedActionsWhenUnconfirmedEmail)

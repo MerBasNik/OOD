@@ -3,6 +3,7 @@
 //
 
 #include "MockData.h"
+#include "App/Input/CreateEventInput.h"
 #include "App/Service/EventService.h"
 #include "App/Service/SessionService.h"
 
@@ -19,8 +20,8 @@ const std::map<std::string, Account>& MockAccounts()
 void LoadMockEvents(const EventService& eventService, const SessionService& sessionService)
 {
 	sessionService.SwitchUser("boris");
-	eventService.Create(2, "Праздник Бориса", { "Велосипед" });
+	eventService.Create(CreateEventInput(2, "Праздник Бориса", { "Велосипед" }));
 
 	sessionService.SwitchUser("anna");
-	eventService.Create(1, "Праздник Анны", { "Атлас" });
+	eventService.Create(CreateEventInput(1, "Праздник Анны", { "Атлас" }));
 }

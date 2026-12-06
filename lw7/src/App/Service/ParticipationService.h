@@ -5,16 +5,16 @@
 #ifndef OOD_PARTICIPATIONSERVICE_H
 #define OOD_PARTICIPATIONSERVICE_H
 
-#include "../../Infrastructure/Repository/ParticipationRepository.h"
-#include "../../Infrastructure/Repository/Session.h"
+#include "../../Domain/Entity/Participation.h"
+#include "../../Domain/Repository/EventReadRepositoryInterface.h"
+#include "../../Domain/Repository/ParticipationRepositoryInterface.h"
+#include "../../Domain/Repository/SessionReadRepositoryInterface.h"
 #include <string>
-
-class EventReadRepositoryInterface;
 
 class ParticipationService
 {
 public:
-	ParticipationService(const Session& session, const EventReadRepositoryInterface& eventRepository, ParticipationRepository& participationRepository);
+	ParticipationService(const SessionReadRepositoryInterface& session, const EventReadRepositoryInterface& eventRepository, ParticipationRepositoryInterface& participationRepository);
 	void Invite(int id, std::string email) const;
 	void Accept(int id, const std::string& email) const;
 	void Create(int id, std::string text) const;
@@ -24,9 +24,9 @@ public:
 private:
 	Participation LoadParticipation(int id) const;
 
-	const Session& m_session;
+	const SessionReadRepositoryInterface& m_session;
 	const EventReadRepositoryInterface& m_eventRepository;
-	ParticipationRepository& m_participationRepository;
+	ParticipationRepositoryInterface& m_participationRepository;
 };
 
 #endif // OOD_PARTICIPATIONSERVICE_H

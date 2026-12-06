@@ -2,7 +2,7 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "../ParticipationRepository.h"
+#include "ParticipationRepository.h"
 
 std::optional<Participation> ParticipationRepository::Find(const int id) const
 {

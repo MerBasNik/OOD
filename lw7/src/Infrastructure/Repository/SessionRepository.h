@@ -2,8 +2,8 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#ifndef OOD_SESSION_H
-#define OOD_SESSION_H
+#ifndef OOD_SESSIONREPOSITORY_H
+#define OOD_SESSIONREPOSITORY_H
 
 #include "../../Domain/Types/Account.h"
 #include "Domain/Repository/SessionRepositoryInterface.h"
@@ -18,4 +18,4 @@ private:
 	std::optional<Account> m_account;
 };
 
-#endif // OOD_SESSION_H
+#endif // OOD_SESSIONREPOSITORY_H

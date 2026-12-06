@@ -2,7 +2,7 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "../Event.h"
+#include "Event.h"
 #include <stdexcept>
 #include <utility>
 

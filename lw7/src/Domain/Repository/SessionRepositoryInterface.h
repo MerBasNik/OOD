@@ -5,8 +5,8 @@
 #ifndef OOD_SESSIONREPOSITORYINTERFACE_H
 #define OOD_SESSIONREPOSITORYINTERFACE_H
 
-#include "SessionReadRepositoryInterface.h"
 #include "../../Domain/Types/Account.h"
+#include "SessionReadRepositoryInterface.h"
 
 class SessionRepositoryInterface : public SessionReadRepositoryInterface
 {

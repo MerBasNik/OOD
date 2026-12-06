@@ -4,23 +4,22 @@
 
 #ifndef OOD_CREATEEVENTINPUT_H
 #define OOD_CREATEEVENTINPUT_H
-#include "App/Data/AccountData.h"
+
 #include <string>
 #include <vector>
 
 class CreateEventInput
 {
 public:
-	AccountData GetAccountData();
-	int GetEventId();
-	std::string GetEventName();
-	std::vector<std::string> GetWishes();
+	CreateEventInput(int eventId, std::string name, std::vector<std::string> wishes);
+	int GetEventId() const;
+	const std::string& GetEventName() const;
+	const std::vector<std::string>& GetWishes() const;
 
 private:
-	AccountData m_account;
 	int m_eventId = 0;
 	std::string m_name;
-	std::vector<std::string> wishes;
+	std::vector<std::string> m_wishes;
 };
 
-#endif //OOD_CREATEEVENTINPUT_H
+#endif // OOD_CREATEEVENTINPUT_H
