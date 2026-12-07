@@ -38,13 +38,13 @@ void EventRepository::Save(const Event& event)
 	}
 }
 
-std::vector<int> EventRepository::GetEventIds() const
+std::vector<Event> EventRepository::GetAll() const
 {
-	std::vector<int> ids;
-	ids.reserve(m_events.size());
+	std::vector<Event> events;
+	events.reserve(m_events.size());
 	for (const auto& entry : m_events)
 	{
-		ids.push_back(entry.first);
+		events.push_back(entry.second);
 	}
-	return ids;
+	return events;
 }

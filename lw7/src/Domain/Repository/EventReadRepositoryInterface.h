@@ -13,7 +13,7 @@ class EventReadRepositoryInterface
 public:
 	virtual ~EventReadRepositoryInterface() = default;
 	virtual Event GetById(int eventId) const = 0;
-	virtual std::vector<int> GetEventIds() const = 0;
+	virtual std::vector<Event> GetAll() const = 0;
 };
 
 #endif // OOD_EVENTREADREPOSITORYINTERFACE_H

@@ -4,7 +4,6 @@
 
 #include "EventService.h"
 #include "ParticipationService.h"
-
 #include <stdexcept>
 #include <utility>
 
@@ -28,10 +27,10 @@ std::vector<EventData> EventService::GetVisibleEvents() const
 {
 	const auto actor = m_session.GetCurrent();
 	std::vector<EventData> result;
-	for (const auto id : m_eventRepository.GetEventIds())
+	const auto guestEventIds = m_participationService.GetGuestEventIds(actor.m_userId);
+	for (const auto& event : m_eventRepository.GetAll())
 	{
-		const auto event = m_eventRepository.GetById(id);
-		if (CanView(event, actor.m_userId))
+		if (event.IsOwner(actor.m_userId) || std::ranges::find(guestEventIds, event.GetId()) != guestEventIds.end())
 		{
 			result.push_back({ event.GetId(), event.GetName() });
 		}

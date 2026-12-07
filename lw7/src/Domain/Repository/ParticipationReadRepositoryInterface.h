@@ -7,11 +7,13 @@
 
 #include "../../Domain/Entity/Participation.h"
 #include <optional>
+#include <vector>
 
 class ParticipationReadRepositoryInterface
 {
 public:
 	virtual ~ParticipationReadRepositoryInterface() = default;
+	virtual std::vector<int> GetGuestEventIds(int actorId) const = 0;
 	virtual std::optional<Participation> Find(int id) const = 0;
 };
 

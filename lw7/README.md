@@ -81,6 +81,7 @@ classDiagram
         Accept(id, email)
         Create(id, text)
         GetParticipationMessages(id)
+        GetGuestEventIds(actorId)
         HasAccess(id, actorId)
     }
     class SessionService {
@@ -89,7 +90,7 @@ classDiagram
     }
     class EventRepositoryInterface {
         GetById(eventId)
-        GetEventIds()
+        GetAll()
         Add(event)
         Save(event)
     }
@@ -103,7 +104,7 @@ classDiagram
     }
     class EventReadRepositoryInterface {
         GetById(eventId)
-        GetEventIds()
+        GetAll()
     }
     class EventRepository
     class ParticipationRepository

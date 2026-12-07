@@ -16,7 +16,7 @@ public:
 	Event GetById(int eventId) const override;
 	void Add(const Event& event) override;
 	void Save(const Event& event) override;
-	std::vector<int> GetEventIds() const override;
+	std::vector<Event> GetAll() const override;
 
 private:
 	std::map<int, Event> m_events;

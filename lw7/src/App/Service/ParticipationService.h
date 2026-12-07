@@ -14,6 +14,7 @@
 class ParticipationService
 {
 public:
+	std::vector<int> GetGuestEventIds(int actorId) const;
 	ParticipationService(const SessionReadRepositoryInterface& session, const EventReadRepositoryInterface& eventRepository, ParticipationRepositoryInterface& participationRepository);
 	void Invite(int id, std::string email) const;
 	void Accept(int id, const std::string& email) const;

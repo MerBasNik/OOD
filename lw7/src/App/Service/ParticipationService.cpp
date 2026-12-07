@@ -58,3 +58,8 @@ std::vector<Message> ParticipationService::GetParticipationMessages(const int id
 	const auto actor = m_session.GetCurrent();
 	return LoadParticipation(id).GetParticipationMessages(actor.m_userId);
 }
+
+std::vector<int> ParticipationService::GetGuestEventIds(const int actorId) const
+{
+	return m_participationRepository.GetGuestEventIds(actorId);
+}

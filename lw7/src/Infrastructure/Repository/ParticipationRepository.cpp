@@ -28,3 +28,16 @@ void ParticipationRepository::Save(const Participation& participation)
 		found->second = participation;
 	}
 }
+
+std::vector<int> ParticipationRepository::GetGuestEventIds(const int actorId) const
+{
+	std::vector<int> ids;
+	for (const auto& [id, participation] : m_participation)
+	{
+		if (participation.HasGuestAccess(actorId))
+		{
+			ids.push_back(id);
+		}
+	}
+	return ids;
+}

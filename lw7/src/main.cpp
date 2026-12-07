@@ -5,7 +5,7 @@
 #include "App/Service/EventService.h"
 #include "App/Service/ParticipationService.h"
 #include "App/Service/SessionService.h"
-#include "Console.h"
+#include "Controller.h"
 #include "Infrastructure/Repository/EventRepository.h"
 #include "Infrastructure/Repository/ParticipationRepository.h"
 #include "Infrastructure/Repository/SessionRepository.h"
