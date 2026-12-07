@@ -19,7 +19,7 @@ target_include_directories(birthday PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_executable(birthday_service
         src/main.cpp
-        src/Console.cpp
+        src/Controller.cpp
         src/MockData.cpp
 )
 target_link_libraries(birthday_service PRIVATE birthday)

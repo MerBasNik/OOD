@@ -2,7 +2,7 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "Console.h"
+#include "Controller.h"
 #include "App/Service/SessionService.h"
 #include <iostream>
 #include <sstream>
