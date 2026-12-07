@@ -31,6 +31,8 @@ private:
 	void RequireParticipationAccess(int actorId) const;
 	void VerifyEventOwner(int actorId) const;
 	void VerifyAccountAccept(int actorId) const;
+	void VerifyConfirmedEmail(const Account& actor, const std::string& email);
+	void VerifyAccountAccess(int actorId) const;
 };
 
 #endif // OOD_PARTICIPATION_H

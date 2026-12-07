@@ -40,7 +40,7 @@ bool Event::IsOwner(const int actorId) const
 	return m_ownerId == actorId;
 }
 
-void Event::RequireOwner(int actorId) const
+void Event::RequireOwner(const int actorId) const
 {
 	if (!IsOwner(actorId))
 	{

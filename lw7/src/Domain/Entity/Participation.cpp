@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
-Participation::Participation(int eventId, int ownerId)
+Participation::Participation(const int eventId, const int ownerId)
 	: m_eventId(eventId)
 	, m_ownerId(ownerId)
 {
@@ -21,10 +21,7 @@ void Participation::Invite(const int actorId, std::string email)
 void Participation::Accept(const Account& actor, const std::string& email)
 {
 	VerifyAccountAccept(actor.m_userId);
-	if (actor.m_confirmedEmail != email)
-	{
-		throw std::runtime_error("Подтвердите адрес электронной почты, на который отправлено приглашение");
-	}
+	VerifyConfirmedEmail(actor, email);
 	auto invitation = m_invitations.find(email);
 	if (invitation == m_invitations.end())
 	{
@@ -57,10 +54,7 @@ bool Participation::HasGuestAccess(const int actorId) const
 void Participation::RequireParticipationAccess(const int actorId) const
 {
 	VerifyAccountAccept(actorId);
-	if (!HasGuestAccess(actorId))
-	{
-		throw std::runtime_error("Сначала примите приглашение на этот праздник");
-	}
+	VerifyAccountAccess(actorId);
 }
 
 void Participation::Create(const int actorId, std::string text)
@@ -93,5 +87,21 @@ void Participation::VerifyAccountAccept(const int actorId) const
 	if (actorId == m_ownerId)
 	{
 		throw std::runtime_error("Просматривать обсуждение именинник не может");
+	}
+}
+
+void Participation::VerifyConfirmedEmail(const Account& actor, const std::string& email)
+{
+	if (actor.m_confirmedEmail != email)
+	{
+		throw std::runtime_error("Подтвердите адрес почты, на который отправлено приглашение");
+	}
+}
+
+void Participation::VerifyAccountAccess(const int actorId) const
+{
+	if (!HasGuestAccess(actorId))
+	{
+		throw std::runtime_error("Сначала примите приглашение на этот праздник");
 	}
 }
