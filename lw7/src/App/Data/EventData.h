@@ -11,6 +11,7 @@ struct EventData
 {
 	int m_eventId;
 	std::string m_name;
+	std::string m_date;
 };
 
 #endif // OOD_EVENTDATA_H

@@ -5,7 +5,7 @@
 #ifndef OOD_EVENTREPOSITORY_H
 #define OOD_EVENTREPOSITORY_H
 
-#include "../../Domain/Entity/Event.h"
+#include "../../Domain/Entity/BirthdayParty.h"
 #include "Domain/Repository/EventRepositoryInterface.h"
 
 #include <map>
@@ -13,13 +13,13 @@
 class EventRepository : public EventRepositoryInterface
 {
 public:
-	Event GetById(int eventId) const override;
-	void Add(const Event& event) override;
-	void Save(const Event& event) override;
-	std::vector<Event> GetAll() const override;
+	std::optional<BirthdayParty> GetById(int eventId) const override;
+	[[nodiscard]] bool Add(const BirthdayParty& event) override;
+	void Save(const BirthdayParty& event) override;
+	std::vector<BirthdayParty> GetAll() const override;
 
 private:
-	std::map<int, Event> m_events;
+	std::map<int, BirthdayParty> m_events;
 };
 
 #endif // OOD_EVENTREPOSITORY_H

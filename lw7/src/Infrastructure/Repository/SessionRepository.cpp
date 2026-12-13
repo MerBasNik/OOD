@@ -3,7 +3,6 @@
 //
 
 #include "./SessionRepository.h"
-#include <stdexcept>
 #include <utility>
 
 void SessionRepository::SetAccount(std::optional<Account> account)
@@ -11,11 +10,7 @@ void SessionRepository::SetAccount(std::optional<Account> account)
 	m_account = std::move(account);
 }
 
-Account SessionRepository::GetCurrent() const
+std::optional<Account> SessionRepository::GetCurrent() const
 {
-	if (!m_account)
-	{
-		throw std::runtime_error("Сначала войдите в аккаунт");
-	}
-	return *m_account;
+	return m_account;
 }

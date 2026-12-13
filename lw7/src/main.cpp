@@ -3,6 +3,8 @@
 //
 
 #include "App/Service/EventService.h"
+#include "App/Service/EventQueryService.h"
+#include "Infrastructure/Repository/AccountRepository.h"
 #include "App/Service/ParticipationService.h"
 #include "App/Service/SessionService.h"
 #include "Controller.h"
@@ -15,11 +17,13 @@
 int main()
 {
 	SessionRepository session;
-	SessionService sessionService(session, MockAccounts());
+	AccountRepository accounts(MockAccounts());
+	SessionService sessionService(session, accounts);
 	EventRepository eventRepository;
 	ParticipationRepository participationRepository;
-	ParticipationService participationService{ session, eventRepository, participationRepository };
-	EventService eventService{ session, eventRepository, participationService };
+	ParticipationService participationService{ session, eventRepository, participationRepository, accounts };
+	EventService eventService{ session, eventRepository, accounts };
+	EventQueryService queries{ session, eventRepository, participationService };
 
 	LoadMockEvents(eventService, sessionService);
 
@@ -37,7 +41,7 @@ int main()
 		}
 		try
 		{
-			Run(command, args, sessionService, eventService, participationService);
+			Run(command, args, sessionService, eventService, queries, participationService);
 		}
 		catch (const std::exception& error)
 		{

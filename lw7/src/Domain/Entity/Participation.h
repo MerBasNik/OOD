@@ -14,25 +14,29 @@
 class Participation
 {
 public:
-	Participation(int eventId, int ownerId);
+	Participation(int eventId, UserId ownerId);
+	Participation(int eventId, UserId ownerId, UserId organizer);
+	const std::map<std::string, std::optional<UserId>>& GetInvitations(UserId actorId) const;
+	UserId GetOrganizer() const;
 	int GetEventId() const;
-	void Invite(int actorId, std::string email);
-	void Accept(const Account& actor, const std::string& email);
-	bool HasGuestAccess(int actorId) const;
-	void Create(int actorId, std::string text);
-	const std::vector<Message>& GetParticipationMessages(int actorId) const;
+	void Invite(UserId actorId, std::string email);
+	bool Accept(const Account& actor, const std::string& email);
+	bool HasGuestAccess(UserId actorId) const;
+	void Create(UserId actorId, std::string text);
+	const std::vector<Message>& GetParticipationMessages(UserId actorId) const;
 
 private:
 	int m_eventId;
-	int m_ownerId;
+	UserId m_organizer;
+	UserId m_ownerId;
 	std::map<std::string, std::optional<int>> m_invitations;
 	std::vector<Message> m_messages;
 
-	void RequireParticipationAccess(int actorId) const;
-	void VerifyEventOwner(int actorId) const;
-	void VerifyAccountAccept(int actorId) const;
+	void RequireParticipationAccess(UserId actorId) const;
+	void VerifyEventOwner(UserId actorId) const;
+	void VerifyAccountAccept(UserId actorId) const;
 	void VerifyConfirmedEmail(const Account& actor, const std::string& email);
-	void VerifyAccountAccess(int actorId) const;
+	void VerifyAccountAccess(UserId actorId) const;
 };
 
 #endif // OOD_PARTICIPATION_H

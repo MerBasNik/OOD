@@ -29,7 +29,7 @@ void ParticipationRepository::Save(const Participation& participation)
 	}
 }
 
-std::vector<int> ParticipationRepository::GetGuestEventIds(const int actorId) const
+std::vector<int> ParticipationRepository::GetGuestEventIds(const UserId actorId) const
 {
 	std::vector<int> ids;
 	for (const auto& [id, participation] : m_participation)

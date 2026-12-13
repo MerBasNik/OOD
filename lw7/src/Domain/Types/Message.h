@@ -5,12 +5,13 @@
 #ifndef OOD_MESSAGE_H
 #define OOD_MESSAGE_H
 
+#include "Domain/Types/UserId.h"
 #include <string>
 
 struct Message
 {
 	int m_eventId;
-	int m_author;
+	UserId m_author;
 	std::string m_text;
 };
 

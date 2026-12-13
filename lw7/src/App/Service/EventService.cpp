@@ -7,65 +7,93 @@
 #include <stdexcept>
 #include <utility>
 
-EventService::EventService(const SessionReadRepositoryInterface& session, EventRepositoryInterface& eventRepository, const ParticipationService& participationService)
+EventService::EventService(const SessionReadRepositoryInterface& session, EventRepositoryInterface& eventRepository, AccountRepositoryInterface& accounts)
 	: m_session(session)
 	, m_eventRepository(eventRepository)
-	, m_participationService(participationService)
+	, m_accounts(accounts)
 {
 }
 
 void EventService::Create(const CreateEventInput& input) const
 {
-	const auto account = m_session.GetCurrent();
-
-	Event event(input.GetEventId(), account.m_userId, input.GetEventName());
+	const auto accountOpt = m_session.GetCurrent();
+	const auto account = VerifyAccount(accountOpt);
+	Birthday event(input.GetEventId(), account.m_userId, input.GetEventName());
 	event.SetWishes(account.m_userId, input.GetWishes());
-	m_eventRepository.Add(event);
-}
-
-std::vector<EventData> EventService::GetVisibleEvents() const
-{
-	const auto actor = m_session.GetCurrent();
-	std::vector<EventData> result;
-	const auto guestEventIds = m_participationService.GetGuestEventIds(actor.m_userId);
-	for (const auto& event : m_eventRepository.GetAll())
-	{
-		if (event.IsOwner(actor.m_userId) || std::ranges::find(guestEventIds, event.GetId()) != guestEventIds.end())
-		{
-			result.push_back({ event.GetId(), event.GetName() });
-		}
-	}
-	return result;
-}
-
-std::vector<std::string> EventService::GetWishes(const int id) const
-{
-	const auto actor = m_session.GetCurrent();
-	const auto event = m_eventRepository.GetById(id);
-	if (!CanView(event, actor.m_userId))
-	{
-		throw std::runtime_error("Список пожеланий доступен имениннику и гостям, принявшим приглашение на этот праздник");
-	}
-	return event.GetWishes();
+	auto isAdd = m_eventRepository.Add(event);
+	VerifyAdding(isAdd);
 }
 
 void EventService::Rename(const int id, std::string name) const
 {
-	auto actor = m_session.GetCurrent();
-	auto event = m_eventRepository.GetById(id);
-	event.Rename(actor.m_userId, std::move(name));
-	m_eventRepository.Save(event);
+	const auto actorOpt = m_session.GetCurrent();
+	const auto actor = VerifyAccount(actorOpt);
+	auto birthdayOpt = m_eventRepository.GetById(id);
+	auto birthday = VerifyEvent(birthdayOpt);
+	birthday.Rename(actor.m_userId, std::move(name));
+	m_eventRepository.Save(birthday);
 }
 
 void EventService::SetWishes(const int id, std::vector<std::string> wishes) const
 {
-	const auto actor = m_session.GetCurrent();
-	auto event = m_eventRepository.GetById(id);
-	event.SetWishes(actor.m_userId, std::move(wishes));
-	m_eventRepository.Save(event);
+	const auto actorOpt = m_session.GetCurrent();
+	const auto actor = VerifyAccount(actorOpt);
+	auto birthdayOpt = m_eventRepository.GetById(id);
+	auto birthday = VerifyEvent(birthdayOpt);
+	birthday.SetWishes(actor.m_userId, std::move(wishes));
+	m_eventRepository.Save(birthday);
 }
 
-bool EventService::CanView(const Event& event, const int actorId) const
+void EventService::CreateFor(int id, const std::string& login, const std::string& name) const
 {
-	return event.IsOwner(actorId) || m_participationService.HasAccess(event.GetId(), actorId);
+	const auto organizerOpt = m_session.GetCurrent();
+	const auto organizer = VerifyAccount(organizerOpt);
+	const auto person = m_accounts.Find(login);
+	if (!person)
+	{
+		throw std::runtime_error("Аккаунт именинника не найден");
+	}
+	Birthday party(id, organizer.m_userId, person->m_userId, name);
+	auto isAdd = m_eventRepository.Add(party);
+	VerifyAdding(isAdd);
+	if (!party.IsOwner(organizer.m_userId))
+	{
+		m_accounts.Notify(person->m_userId, "Вас указали именинником: " + name);
+	}
+}
+
+void EventService::SetDate(int id, const std::string& date) const
+{
+	const auto actorOpt = m_session.GetCurrent();
+	const auto actor = VerifyAccount(actorOpt);
+	auto birthdayOpt = m_eventRepository.GetById(id);
+	auto birthday = VerifyEvent(birthdayOpt);
+	birthday.SetDate(actor.m_userId, date);
+	m_eventRepository.Save(birthday);
+}
+
+void EventService::VerifyAdding(const bool isAdd) const
+{
+	if (!isAdd)
+	{
+		throw std::runtime_error("Праздник с таким номером уже существует");
+	}
+}
+
+Account EventService::VerifyAccount(const std::optional<Account> &account) const
+{
+	if (!account)
+	{
+		throw std::runtime_error("Сначала войдите в аккаунт");
+	}
+	return *account;
+}
+
+Birthday EventService::VerifyEvent(const std::optional<Birthday> &event) const
+{
+	if (!event)
+	{
+		throw std::runtime_error("Праздник с таким номером не найден");
+	}
+	return *event;
 }

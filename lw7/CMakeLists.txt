@@ -5,13 +5,14 @@ enable_testing()
 find_package(GTest CONFIG REQUIRED)
 add_library(birthday
         src/App/Input/CreateEventInput.cpp
-        src/Domain/Entity/Event.cpp
+        src/Domain/Entity/Birthday.cpp
         src/Infrastructure/Repository/EventRepository.cpp
         src/Infrastructure/Repository/ParticipationRepository.cpp
         src/Infrastructure/Repository/SessionRepository.cpp
         src/Domain/Entity/Participation.cpp
         src/App/Service/SessionService.cpp
         src/App/Service/EventService.cpp
+        src/App/Service/EventQueryService.cpp
         src/App/Service/ParticipationService.cpp
 )
 target_compile_features(birthday PUBLIC cxx_std_20)

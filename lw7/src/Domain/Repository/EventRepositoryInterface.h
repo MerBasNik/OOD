@@ -10,8 +10,8 @@
 class EventRepositoryInterface : public EventReadRepositoryInterface
 {
 public:
-	virtual void Add(const Event& event) = 0;
-	virtual void Save(const Event& event) = 0;
+	virtual bool Add(const BirthdayParty& event) = 0;
+	virtual void Save(const BirthdayParty& event) = 0;
 };
 
 #endif // OOD_EVENTREPOSITORYINTERFACE_H

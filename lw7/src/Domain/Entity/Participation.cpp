@@ -6,19 +6,25 @@
 #include <stdexcept>
 #include <utility>
 
-Participation::Participation(const int eventId, const int ownerId)
+Participation::Participation(const int eventId, const UserId ownerId)
+	 : Participation(eventId, ownerId, ownerId)
+{
+}
+
+Participation::Participation(const int eventId, const UserId ownerId, const UserId organizer)
 	: m_eventId(eventId)
+	, m_organizer(organizer)
 	, m_ownerId(ownerId)
 {
 }
 
-void Participation::Invite(const int actorId, std::string email)
+void Participation::Invite(const UserId actorId, std::string email)
 {
 	VerifyEventOwner(actorId);
 	m_invitations.insert({ std::move(email), std::nullopt });
 }
 
-void Participation::Accept(const Account& actor, const std::string& email)
+bool Participation::Accept(const Account& actor, const std::string& email)
 {
 	VerifyAccountAccept(actor.m_userId);
 	VerifyConfirmedEmail(actor, email);
@@ -33,13 +39,18 @@ void Participation::Accept(const Account& actor, const std::string& email)
 		throw std::runtime_error("Это приглашение уже принято с другого аккаунта");
 	}
 	accepted = actor.m_userId;
+	return !accepted;
 }
 
-bool Participation::HasGuestAccess(const int actorId) const
+bool Participation::HasGuestAccess(const UserId actorId) const
 {
 	if (actorId == m_ownerId)
 	{
 		return false;
+	}
+	if (actorId == m_organizer)
+	{
+		return true;
 	}
 	for (const auto& invitation : m_invitations)
 	{
@@ -51,19 +62,19 @@ bool Participation::HasGuestAccess(const int actorId) const
 	return false;
 }
 
-void Participation::RequireParticipationAccess(const int actorId) const
+void Participation::RequireParticipationAccess(const UserId actorId) const
 {
 	VerifyAccountAccept(actorId);
 	VerifyAccountAccess(actorId);
 }
 
-void Participation::Create(const int actorId, std::string text)
+void Participation::Create(const UserId actorId, std::string text)
 {
 	RequireParticipationAccess(actorId);
 	m_messages.push_back({ GetEventId(), actorId, std::move(text) });
 }
 
-const std::vector<Message>& Participation::GetParticipationMessages(const int actorId) const
+const std::vector<Message>& Participation::GetParticipationMessages(const UserId actorId) const
 {
 	RequireParticipationAccess(actorId);
 	return m_messages;
@@ -74,15 +85,15 @@ int Participation::GetEventId() const
 	return m_eventId;
 }
 
-void Participation::VerifyEventOwner(const int actorId) const
+void Participation::VerifyEventOwner(const UserId actorId) const
 {
-	if (actorId != m_ownerId)
+	if (actorId != m_ownerId && actorId != m_organizer)
 	{
 		throw std::runtime_error("Управлять этим праздником может только именинник");
 	}
 }
 
-void Participation::VerifyAccountAccept(const int actorId) const
+void Participation::VerifyAccountAccept(const UserId actorId) const
 {
 	if (actorId == m_ownerId)
 	{
@@ -98,10 +109,21 @@ void Participation::VerifyConfirmedEmail(const Account& actor, const std::string
 	}
 }
 
-void Participation::VerifyAccountAccess(const int actorId) const
+void Participation::VerifyAccountAccess(const UserId actorId) const
 {
 	if (!HasGuestAccess(actorId))
 	{
 		throw std::runtime_error("Сначала примите приглашение на этот праздник");
 	}
+}
+
+const std::map<std::string, std::optional<UserId>>& Participation::GetInvitations(const UserId actorId) const
+{
+	VerifyEventOwner(actorId);
+	return m_invitations;
+}
+
+UserId Participation::GetOrganizer() const
+{
+	return m_organizer;
 }

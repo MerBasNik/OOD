@@ -5,12 +5,13 @@
 #ifndef OOD_ACCOUNT_H
 #define OOD_ACCOUNT_H
 
+#include "Domain/Types/UserId.h"
 #include <optional>
 #include <string>
 
 struct Account
 {
-	int m_userId;
+	UserId m_userId;
 	std::optional<std::string> m_confirmedEmail;
 };
 

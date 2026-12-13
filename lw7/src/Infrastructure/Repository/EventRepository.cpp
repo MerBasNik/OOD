@@ -3,28 +3,29 @@
 //
 
 #include "./EventRepository.h"
-#include "Domain/Entity/Event.h"
+#include "Domain/Entity/BirthdayParty.h"
 
-Event EventRepository::GetById(const int eventId) const
+std::optional<BirthdayParty> EventRepository::GetById(const int eventId) const
 {
 	auto found = m_events.find(eventId);
 	if (found == m_events.end())
 	{
-		throw std::runtime_error("Праздник с таким номером не найден");
+		return std::nullopt;
 	}
 	return found->second;
 }
 
-void EventRepository::Add(const Event& event)
+bool EventRepository::Add(const BirthdayParty& event)
 {
 	const auto result = m_events.insert({ event.GetId(), event });
 	if (!result.second)
 	{
-		throw std::runtime_error("Праздник с таким номером уже существует");
+		return false;
 	}
+	return true;
 }
 
-void EventRepository::Save(const Event& event)
+void EventRepository::Save(const BirthdayParty& event)
 {
 	const int eventId = event.GetId();
 	auto found = m_events.find(eventId);
@@ -38,9 +39,9 @@ void EventRepository::Save(const Event& event)
 	}
 }
 
-std::vector<Event> EventRepository::GetAll() const
+std::vector<BirthdayParty> EventRepository::GetAll() const
 {
-	std::vector<Event> events;
+	std::vector<BirthdayParty> events;
 	events.reserve(m_events.size());
 	for (const auto& entry : m_events)
 	{

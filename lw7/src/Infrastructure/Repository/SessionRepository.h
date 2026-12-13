@@ -12,7 +12,7 @@ class SessionRepository : public SessionRepositoryInterface
 {
 public:
 	void SetAccount(std::optional<Account> account) override;
-	Account GetCurrent() const override;
+	std::optional<Account> GetCurrent() const override;
 
 private:
 	std::optional<Account> m_account;

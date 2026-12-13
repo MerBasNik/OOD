@@ -6,19 +6,25 @@
 #define OOD_SESSIONSERVICE_H
 
 #include "../../Domain/Repository/SessionRepositoryInterface.h"
-#include <map>
+#include "Domain/Entity/Birthday.h"
+#include "Domain/Repository/AccountRepositoryInterface.h"
 #include <string>
 
 class SessionService
 {
 public:
-	SessionService(SessionRepositoryInterface& session, const std::map<std::string, Account>& accounts);
+	SessionService(SessionRepositoryInterface& session, const AccountRepositoryInterface& accounts);
+	Account Resolve(const std::string& name) const;
+	std::vector<std::string> Inbox() const;
 	void SwitchUser(const std::string& name) const;
 	std::string ConfirmedEmail() const;
 
 private:
+	Account VerifyAccount(const std::optional<Account> &account) const;
+	Birthday VerifyEvent(const std::optional<Birthday> &event) const;
+
 	SessionRepositoryInterface& m_session;
-	const std::map<std::string, Account>& m_accounts;
+	const AccountRepositoryInterface& m_accounts;
 };
 
 #endif // OOD_SESSIONSERVICE_H

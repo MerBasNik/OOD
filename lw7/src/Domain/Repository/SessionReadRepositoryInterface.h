@@ -11,7 +11,7 @@ class SessionReadRepositoryInterface
 {
 public:
 	virtual ~SessionReadRepositoryInterface() = default;
-	virtual Account GetCurrent() const = 0;
+	virtual std::optional<Account> GetCurrent() const = 0;
 };
 
 #endif // OOD_SESSIONREADREPOSITORYINTERFACE_H
