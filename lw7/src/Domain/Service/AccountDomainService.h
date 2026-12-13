@@ -14,7 +14,8 @@ public:
 	AccountDomainService(SessionRepositoryInterface& session, AccountRepositoryInterface& accounts);
 	Account Current() const;
 	Account Resolve(const std::string& login) const;
-	void SwitchUser(const std::string& login) const;
+	void Logout() const;
+	void Login(const std::string& login, const std::string& password) const;
 	void Notify(UserId user, std::string message) const;
 	std::vector<std::string> Inbox() const;
 

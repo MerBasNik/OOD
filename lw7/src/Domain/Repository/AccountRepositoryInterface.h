@@ -12,6 +12,7 @@ class AccountRepositoryInterface
 {
 public:
 	virtual ~AccountRepositoryInterface() = default;
+	virtual std::optional<Account> Authenticate(const std::string& login, const std::string& password) const = 0;
 	virtual std::optional<Account> Find(const std::string& login) const = 0;
 	virtual void Notify(UserId user, std::string message) = 0;
 	virtual std::vector<std::string> Inbox(UserId user) const = 0;

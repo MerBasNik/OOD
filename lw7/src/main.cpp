@@ -7,17 +7,17 @@
 #include "Infrastructure/Repository/AccountRepository.h"
 #include "App/Service/ParticipationService.h"
 #include "App/Service/SessionService.h"
-#include "Controller.h"
+#include "Infrastructure/Controller.h"
 #include "Infrastructure/Repository/EventRepository.h"
 #include "Infrastructure/Repository/ParticipationRepository.h"
 #include "Infrastructure/Repository/SessionRepository.h"
-#include "MockData.h"
+#include "Domain/MockData.h"
 #include <iostream>
 
 int main()
 {
 	SessionRepository session;
-	AccountRepository accounts(MockAccounts());
+	AccountRepository accounts(MockAccounts(), MockPasswords());
 	EventRepository eventRepository;
 	ParticipationRepository participationRepository;
 	AccountDomainService accountDomain{ session, accounts };
@@ -27,7 +27,7 @@ int main()
 	EventService eventService{ accountDomain, birthdayDomain };
 	EventQueryService queries{ accountDomain, birthdayDomain, participationDomain };
 	SessionService sessionService(accountDomain);
-	LoadMockEvents(eventService, sessionService);
+	LoadMockEvents(birthdayDomain);
 
 	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@example.com, boris@example.com, vera@example.com" << std::endl;
 	Help();

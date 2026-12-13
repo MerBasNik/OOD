@@ -10,9 +10,9 @@ SessionService::SessionService(const AccountDomainService& accountService)
 {
 }
 
-void SessionService::SwitchUser(const std::string& name) const
+void SessionService::Login(const std::string& name, const std::string& password) const
 {
-	m_accountService.SwitchUser(name);
+	m_accountService.Login(name, password);
 }
 
 Account SessionService::Resolve(const std::string& name) const
@@ -33,4 +33,9 @@ std::string SessionService::ConfirmedEmail() const
 std::vector<std::string> SessionService::Inbox() const
 {
 	return m_accountService.Inbox();
+}
+
+void SessionService::Logout() const
+{
+	m_accountService.Logout();
 }

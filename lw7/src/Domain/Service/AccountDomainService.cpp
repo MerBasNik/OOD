@@ -30,9 +30,14 @@ Account AccountDomainService::Resolve(const std::string& login) const
 	return *account;
 }
 
-void AccountDomainService::SwitchUser(const std::string& login) const
+void AccountDomainService::Login(const std::string& login, const std::string& password) const
 {
-	m_session.SetAccount(Resolve(login));
+	auto account = m_accounts.Authenticate(login, password);
+	if (!account)
+	{
+		throw std::invalid_argument("Неверный логин или пароль");
+	}
+	m_session.SetAccount(account);
 }
 
 void AccountDomainService::Notify(UserId user, std::string message) const
@@ -43,4 +48,9 @@ void AccountDomainService::Notify(UserId user, std::string message) const
 std::vector<std::string> AccountDomainService::Inbox() const
 {
 	return m_accounts.Inbox(Current().m_userId);
+}
+
+void AccountDomainService::Logout() const
+{
+	m_session.SetAccount(std::nullopt);
 }

@@ -5,11 +5,11 @@
 #ifndef OOD_CONTROLLER_H
 #define OOD_CONTROLLER_H
 
-#include "App/Service/EventService.h"
-#include "App/Service/ParticipationService.h"
-#include <App/Service/SessionService.h>
+#include "../App/Service/EventService.h"
+#include "../App/Service/ParticipationService.h"
+#include <../App/Service/SessionService.h>
 #include <sstream>
-#include "App/Service/EventQueryService.h"
+#include "../App/Service/EventQueryService.h"
 
 void Help();
 void Run(const std::string& command, std::istream& args, const SessionService& sessionService,

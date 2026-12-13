@@ -5,14 +5,13 @@
 #ifndef OOD_MOCKDATA_H
 #define OOD_MOCKDATA_H
 
-#include "App/Service/SessionService.h"
-#include "Domain/Types/Account.h"
+#include "Service/BirthdayDomainService.h"
+#include "Types/Account.h"
 #include <map>
 #include <string>
 
-class EventService;
-
+std::map<std::string, std::string> MockPasswords();
 const std::map<std::string, Account>& MockAccounts();
-void LoadMockEvents(const EventService& eventService, const SessionService& sessionService);
+void LoadMockEvents(const BirthdayDomainService& birthdays);
 
 #endif // OOD_MOCKDATA_H

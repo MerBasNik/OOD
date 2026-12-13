@@ -2,14 +2,14 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "Controller.h"
-#include "App/Service/SessionService.h"
+#include "../Controller.h"
+#include "../App/Service/SessionService.h"
 #include <iostream>
 #include <sstream>
 
 void Help()
 {
-	std::cout << "user <anna|boris|vera> - сменить аккаунт\n"
+	std::cout << "login <логин> - войти по паролю\nlogout - выйти\n"
 		"create <номер> <логин именинника> <название> - создать праздник и обсуждение\n"
 		"date <номер> <дд-мм-гггг> - изменить дату\n"
 		"people <номер> - участники и приглашенные\n"
@@ -39,11 +39,14 @@ static int ReadEventId(std::istream& args)
 	return id;
 }
 
-static void SwitchUser(std::istream& args, const SessionService& sessionService)
+static void Login(std::istream& args, const SessionService& sessionService)
 {
 	std::string user;
 	RequireArgument(args >> user);
-	sessionService.SwitchUser(user);
+	std::cout << "Пароль: " << std::endl;
+	std::string password;
+	RequireArgument(args >> password);
+	sessionService.Login(user, password);
 	std::cout << "Текущий пользователь " << user << std::endl;
 }
 
@@ -149,9 +152,13 @@ void Run(const std::string& command, std::istream& args, const SessionService& s
 			std::cout << message << '\n';
 		}
 	}
-	else if (command == "user")
+	else if (command == "login")
 	{
-		SwitchUser(args, sessionService);
+		Login(args, sessionService);
+	}
+	else if (command == "logout")
+	{
+		sessionService.Logout();
 	}
 	else if (command == "events")
 	{

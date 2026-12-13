@@ -6,6 +6,10 @@ find_package(GTest CONFIG REQUIRED)
 add_library(birthday
         src/App/Input/CreateEventInput.cpp
         src/Domain/Entity/Birthday.cpp
+        src/Domain/Service/AccountDomainService.cpp
+        src/Domain/Service/BirthdayDomainService.cpp
+        src/Domain/Service/ParticipationDomainService.cpp
+        src/Infrastructure/Repository/AccountRepository.cpp
         src/Infrastructure/Repository/EventRepository.cpp
         src/Infrastructure/Repository/ParticipationRepository.cpp
         src/Infrastructure/Repository/SessionRepository.cpp
@@ -20,8 +24,8 @@ target_include_directories(birthday PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_executable(birthday_service
         src/main.cpp
-        src/Controller.cpp
-        src/MockData.cpp
+        src/Infrastructure/Controller.cpp
+        src/Domain/MockData.cpp
 )
 target_link_libraries(birthday_service PRIVATE birthday)
 

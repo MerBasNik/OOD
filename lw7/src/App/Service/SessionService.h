@@ -13,7 +13,8 @@ public:
 	SessionService(const AccountDomainService& accountService);
 	Account Resolve(const std::string& name) const;
 	std::vector<std::string> Inbox() const;
-	void SwitchUser(const std::string& name) const;
+	void Logout() const;
+	void Login(const std::string& name, const std::string& password) const;
 	std::string ConfirmedEmail() const;
 
 private:

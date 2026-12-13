@@ -3,9 +3,11 @@
 //
 
 #include "AccountRepository.h"
+#include <utility>
 
-AccountRepository::AccountRepository(std::map<std::string, Account> accounts)
-	: m_accounts(std::move(accounts))
+AccountRepository::AccountRepository(std::map<std::string, Account> accounts, std::map<std::string, std::string> passwords)
+	: m_passwords(std::move(passwords))
+	, m_accounts(std::move(accounts))
 {
 }
 
@@ -17,6 +19,16 @@ std::optional<Account> AccountRepository::Find(const std::string& login) const
 		return std::nullopt;
 	}
 	return it->second;
+}
+
+std::optional<Account> AccountRepository::Authenticate(const std::string& login, const std::string& password) const
+{
+	auto found = m_passwords.find(login);
+	if (found == m_passwords.end() || found->second != password)
+	{
+		return std::nullopt;
+	}
+	return Find(login);
 }
 
 void AccountRepository::Notify(const UserId user, std::string message)
