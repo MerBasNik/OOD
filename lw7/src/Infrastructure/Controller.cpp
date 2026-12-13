@@ -2,7 +2,7 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "../Controller.h"
+#include "Controller.h"
 #include "../App/Service/SessionService.h"
 #include <iostream>
 #include <sstream>
@@ -14,7 +14,7 @@ void Help()
 		"date <номер> <дд-мм-гггг> - изменить дату\n"
 		"people <номер> - участники и приглашенные\n"
 		"inbox - мои уведомления\n"
-		"events - доступные праздники\n"
+		"birthdays - доступные праздники\n"
 		"invite <праздник> <почта> - пригласить\n"
 		"accept <праздник> - принять приглашение на свою почту\n"
 		"wishes <праздник> - открыть пожелания\n"
@@ -32,7 +32,7 @@ static void RequireArgument(const std::istream& input)
 	}
 }
 
-static int ReadEventId(std::istream& args)
+static int ReadBirthdayId(std::istream& args)
 {
 	int id;
 	RequireArgument(args >> id);
@@ -50,22 +50,22 @@ static void Login(std::istream& args, const SessionService& sessionService)
 	std::cout << "Текущий пользователь " << user << std::endl;
 }
 
-static void ListEvents(const EventQueryService& eventService)
+static void ListBirthdays(const BirthdayQueryService& birthdayService)
 {
-	const auto events = eventService.GetVisibleEvents();
-	if (events.empty())
+	const auto birthdays = birthdayService.GetVisibleBirthdays();
+	if (birthdays.empty())
 	{
 		std::cout << "Доступных праздников пока нет" << std::endl;
 	}
-	for (const auto& event : events)
+	for (const auto& birthday : birthdays)
 	{
-		std::cout << event.m_eventId << " - " << event.m_name << " " << event.m_date << std::endl;
+		std::cout << birthday.m_birthdayId << " - " << birthday.m_name << " " << birthday.m_date << std::endl;
 	}
 }
 
 static void InviteGuest(std::istream& args, const ParticipationService& participationService)
 {
-	const int id = ReadEventId(args);
+	const int id = ReadBirthdayId(args);
 	std::string email;
 	RequireArgument(args >> email);
 	participationService.Invite(id, email);
@@ -74,15 +74,15 @@ static void InviteGuest(std::istream& args, const ParticipationService& particip
 
 static void AcceptInvitation(std::istream& args, const SessionService& sessionService, const ParticipationService& participationService)
 {
-	const int id = ReadEventId(args);
+	const int id = ReadBirthdayId(args);
 	participationService.Accept(id, sessionService.ConfirmedEmail());
 	std::cout << "Приглашение принято" << std::endl;
 }
 
-static void ShowWishes(std::istream& args, const EventQueryService& eventService)
+static void ShowWishes(std::istream& args, const BirthdayQueryService& birthdayService)
 {
-	const int id = ReadEventId(args);
-	for (const auto& wish : eventService.GetWishes(id))
+	const int id = ReadBirthdayId(args);
+	for (const auto& wish : birthdayService.GetWishes(id))
 	{
 		std::cout << wish << std::endl;
 	}
@@ -90,7 +90,7 @@ static void ShowWishes(std::istream& args, const EventQueryService& eventService
 
 static void PostMessage(std::istream& args, const ParticipationService& participationService)
 {
-	const int id = ReadEventId(args);
+	const int id = ReadBirthdayId(args);
 	std::string text;
 
 	std::getline(args, text);
@@ -104,7 +104,7 @@ static void PostMessage(std::istream& args, const ParticipationService& particip
 
 static void ShowParticipationMessages(std::istream& args, const ParticipationService& participationService)
 {
-	const int id = ReadEventId(args);
+	const int id = ReadBirthdayId(args);
 	const auto& messages = participationService.GetParticipationMessages(id);
 	if (messages.empty())
 	{
@@ -117,7 +117,7 @@ static void ShowParticipationMessages(std::istream& args, const ParticipationSer
 }
 
 void Run(const std::string& command, std::istream& args, const SessionService& sessionService,
-	const EventService& eventService, const EventQueryService& queries, const ParticipationService& participationService)
+	const BirthdayService& birthdayService, const BirthdayQueryService& queries, const ParticipationService& participationService)
 {
 	if (command == "help")
 	{
@@ -125,22 +125,22 @@ void Run(const std::string& command, std::istream& args, const SessionService& s
 	}
 	else if (command == "create")
 	{
-		int id = ReadEventId(args);
+		int id = ReadBirthdayId(args);
 		std::string login, name;
 		RequireArgument(args >> login);
 		RequireArgument(std::getline(args >> std::ws, name));
-		eventService.CreateFor(id, login, name);
+		birthdayService.CreateFor(id, login, name);
 	}
 	else if (command == "date")
 	{
-		int id = ReadEventId(args);
+		int id = ReadBirthdayId(args);
 		std::string date;
 		RequireArgument(args >> date);
-		eventService.SetDate(id, date);
+		birthdayService.SetDate(id, date);
 	}
 	else if (command == "people")
 	{
-		for (const auto& [email, user] : participationService.GetInvitations(ReadEventId(args)))
+		for (const auto& [email, user] : participationService.GetInvitations(ReadBirthdayId(args)))
 		{
 			std::cout << email << (user ? " — участник" : " — приглашён") << '\n';
 		}
@@ -160,9 +160,9 @@ void Run(const std::string& command, std::istream& args, const SessionService& s
 	{
 		sessionService.Logout();
 	}
-	else if (command == "events")
+	else if (command == "birthdays")
 	{
-		ListEvents(queries);
+		ListBirthdays(queries);
 	}
 	else if (command == "invite")
 	{

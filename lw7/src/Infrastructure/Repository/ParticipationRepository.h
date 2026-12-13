@@ -11,7 +11,7 @@
 class ParticipationRepository : public ParticipationRepositoryInterface
 {
 public:
-	std::vector<int> GetGuestEventIds(UserId actorId) const override;
+	std::vector<int> GetGuestBirthdayIds(UserId actorId) const override;
 	std::optional<Participation> Find(int id) const override;
 	void Save(const Participation& participation) override;
 

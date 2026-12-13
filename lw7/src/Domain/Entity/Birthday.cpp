@@ -8,13 +8,13 @@
 #include <chrono>
 #include <algorithm>
 
-Birthday::Birthday(const int eventId, const UserId ownerId, std::string name)
-	: Birthday(eventId, ownerId, ownerId, std::move(name))
+Birthday::Birthday(const int birthdayId, const UserId ownerId, std::string name)
+	: Birthday(birthdayId, ownerId, ownerId, std::move(name))
 {
 }
 
-Birthday::Birthday(const int eventId, const UserId organizer, const UserId ownerId, std::string name)
-	: m_eventId(eventId)
+Birthday::Birthday(const int birthdayId, const UserId organizer, const UserId ownerId, std::string name)
+	: m_birthdayId(birthdayId)
 	, m_organizer(organizer)
 	, m_ownerId(ownerId)
 	, m_name(std::move(name))
@@ -38,7 +38,7 @@ void Birthday::SetWishes(const UserId actorId, std::vector<std::string> wishes)
 
 int Birthday::GetId() const
 {
-	return m_eventId;
+	return m_birthdayId;
 }
 
 UserId Birthday::GetOwnerId() const

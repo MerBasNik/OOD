@@ -51,9 +51,9 @@ std::vector<Message> ParticipationService::GetParticipationMessages(const int id
 	return m_participationService.Load(m_birthdayService.Require(id)).GetParticipationMessages(actor.m_userId);
 }
 
-std::vector<int> ParticipationService::GetGuestEventIds(const UserId actorId) const
+std::vector<int> ParticipationService::GetGuestBirthdayIds(const UserId actorId) const
 {
-	return m_participationService.GuestEventIds(actorId);
+	return m_participationService.GuestBirthdayIds(actorId);
 }
 
 std::map<std::string, std::optional<UserId>> ParticipationService::GetInvitations(const int id) const

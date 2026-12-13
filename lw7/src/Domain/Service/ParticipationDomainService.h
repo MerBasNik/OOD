@@ -13,10 +13,10 @@ class ParticipationDomainService
 public:
 	ParticipationDomainService(ParticipationRepositoryInterface& participations);
 
-	Participation Load(const Birthday& event) const;
+	Participation Load(const Birthday& birthday) const;
 	bool HasAccess(int id, UserId user) const;
 	void Save(const Participation& participation) const;
-	std::vector<int> GuestEventIds(UserId user) const;
+	std::vector<int> GuestBirthdayIds(UserId user) const;
 
 private:
 	ParticipationRepositoryInterface& m_participations;

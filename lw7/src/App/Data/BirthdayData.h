@@ -2,16 +2,16 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#ifndef OOD_EVENTDATA_H
-#define OOD_EVENTDATA_H
+#ifndef OOD_BIRTHDAYDATA_H
+#define OOD_BIRTHDAYDATA_H
 
 #include <string>
 
-struct EventData
+struct BirthdayData
 {
-	int m_eventId;
+	int m_birthdayId;
 	std::string m_name;
 	std::string m_date;
 };
 
-#endif // OOD_EVENTDATA_H
+#endif // OOD_BIRTHDAYDATA_H

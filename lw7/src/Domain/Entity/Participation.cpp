@@ -6,13 +6,13 @@
 #include <stdexcept>
 #include <utility>
 
-Participation::Participation(const int eventId, const UserId ownerId)
-	 : Participation(eventId, ownerId, ownerId)
+Participation::Participation(const int birthdayId, const UserId ownerId)
+	 : Participation(birthdayId, ownerId, ownerId)
 {
 }
 
-Participation::Participation(const int eventId, const UserId ownerId, const UserId organizer)
-	: m_eventId(eventId)
+Participation::Participation(const int birthdayId, const UserId ownerId, const UserId organizer)
+	: m_birthdayId(birthdayId)
 	, m_organizer(organizer)
 	, m_ownerId(ownerId)
 {
@@ -20,7 +20,7 @@ Participation::Participation(const int eventId, const UserId ownerId, const User
 
 void Participation::Invite(const UserId actorId, std::string email)
 {
-	VerifyEventOwner(actorId);
+	VerifyBirthdayOwner(actorId);
 	m_invitations.insert({ std::move(email), std::nullopt });
 }
 
@@ -72,7 +72,7 @@ void Participation::RequireParticipationAccess(const UserId actorId) const
 void Participation::Create(const UserId actorId, std::string text)
 {
 	RequireParticipationAccess(actorId);
-	m_messages.push_back({ GetEventId(), actorId, std::move(text) });
+	m_messages.push_back({ GetBirthdayId(), actorId, std::move(text) });
 }
 
 const std::vector<Message>& Participation::GetParticipationMessages(const UserId actorId) const
@@ -81,12 +81,12 @@ const std::vector<Message>& Participation::GetParticipationMessages(const UserId
 	return m_messages;
 }
 
-int Participation::GetEventId() const
+int Participation::GetBirthdayId() const
 {
-	return m_eventId;
+	return m_birthdayId;
 }
 
-void Participation::VerifyEventOwner(const UserId actorId) const
+void Participation::VerifyBirthdayOwner(const UserId actorId) const
 {
 	if (actorId != m_ownerId && actorId != m_organizer)
 	{
@@ -120,7 +120,7 @@ void Participation::VerifyAccountAccess(const UserId actorId) const
 
 const std::map<std::string, std::optional<UserId>>& Participation::GetInvitations(const UserId actorId) const
 {
-	VerifyEventOwner(actorId);
+	VerifyBirthdayOwner(actorId);
 	return m_invitations;
 }
 

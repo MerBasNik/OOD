@@ -2,19 +2,19 @@
 // Created by Вадим Патрушев on 12.12.2026.
 //
 
-#ifndef OOD_EVENTQUERYSERVICE_H
-#define OOD_EVENTQUERYSERVICE_H
+#ifndef OOD_BIRTHDAYQUERYSERVICE_H
+#define OOD_BIRTHDAYQUERYSERVICE_H
 
 #include "Domain/Service/AccountDomainService.h"
 #include "Domain/Service/BirthdayDomainService.h"
 #include "Domain/Service/ParticipationDomainService.h"
-#include "App/Data/EventData.h"
+#include "App/Data/BirthdayData.h"
 
-class EventQueryService
+class BirthdayQueryService
 {
 public:
-	EventQueryService(const AccountDomainService& account, const BirthdayDomainService& birthday, const ParticipationDomainService& participation);
-	std::vector<EventData> GetVisibleEvents() const;
+	BirthdayQueryService(const AccountDomainService& account, const BirthdayDomainService& birthday, const ParticipationDomainService& participation);
+	std::vector<BirthdayData> GetVisibleBirthdays() const;
 	std::vector<std::string> GetWishes(int id) const;
 
 private:

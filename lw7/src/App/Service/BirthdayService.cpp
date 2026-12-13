@@ -2,25 +2,25 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "EventService.h"
+#include "BirthdayService.h"
 #include "ParticipationService.h"
 #include <utility>
 
-EventService::EventService(const AccountDomainService& accountService, const BirthdayDomainService& birthdayService)
+BirthdayService::BirthdayService(const AccountDomainService& accountService, const BirthdayDomainService& birthdayService)
 	: m_accountService(accountService)
 	, m_birthdayService(birthdayService)
 {
 }
 
-void EventService::Create(const CreateEventInput& input) const
+void BirthdayService::Create(const CreateBirthdayInput& input) const
 {
 	const auto account = m_accountService.Current();
-	Birthday event(input.GetEventId(), account.m_userId, input.GetEventName());
-	event.SetWishes(account.m_userId, input.GetWishes());
-	m_birthdayService.Add(event);
+	Birthday birthday(input.GetBirthdayId(), account.m_userId, input.GetBirthdayName());
+	birthday.SetWishes(account.m_userId, input.GetWishes());
+	m_birthdayService.Add(birthday);
 }
 
-void EventService::Rename(const int id, std::string name) const
+void BirthdayService::Rename(const int id, std::string name) const
 {
 	const auto actor = m_accountService.Current();
 	auto birthday = m_birthdayService.Require(id);
@@ -28,7 +28,7 @@ void EventService::Rename(const int id, std::string name) const
 	m_birthdayService.Save(birthday);
 }
 
-void EventService::SetWishes(const int id, std::vector<std::string> wishes) const
+void BirthdayService::SetWishes(const int id, std::vector<std::string> wishes) const
 {
 	const auto actor = m_accountService.Current();
 	auto birthday = m_birthdayService.Require(id);
@@ -36,7 +36,7 @@ void EventService::SetWishes(const int id, std::vector<std::string> wishes) cons
 	m_birthdayService.Save(birthday);
 }
 
-void EventService::CreateFor(int id, const std::string& login, const std::string& name) const
+void BirthdayService::CreateFor(int id, const std::string& login, const std::string& name) const
 {
 	const auto organizer = m_accountService.Current();
 	const auto person = m_accountService.Resolve(login);
@@ -48,7 +48,7 @@ void EventService::CreateFor(int id, const std::string& login, const std::string
 	}
 }
 
-void EventService::SetDate(int id, const std::string& date) const
+void BirthdayService::SetDate(int id, const std::string& date) const
 {
 	const auto actor = m_accountService.Current();
 	auto birthday = m_birthdayService.Require(id);

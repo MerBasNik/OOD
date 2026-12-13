@@ -17,7 +17,7 @@ std::optional<Participation> ParticipationRepository::Find(const int id) const
 void ParticipationRepository::Save(const Participation& participation)
 {
 
-	const int id = participation.GetEventId();
+	const int id = participation.GetBirthdayId();
 	auto found = m_participation.find(id);
 	if (found == m_participation.end())
 	{
@@ -29,7 +29,7 @@ void ParticipationRepository::Save(const Participation& participation)
 	}
 }
 
-std::vector<int> ParticipationRepository::GetGuestEventIds(const UserId actorId) const
+std::vector<int> ParticipationRepository::GetGuestBirthdayIds(const UserId actorId) const
 {
 	std::vector<int> ids;
 	for (const auto& [id, participation] : m_participation)

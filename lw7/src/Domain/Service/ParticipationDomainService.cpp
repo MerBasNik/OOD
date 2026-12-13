@@ -9,14 +9,14 @@ ParticipationDomainService::ParticipationDomainService(ParticipationRepositoryIn
 {
 }
 
-Participation ParticipationDomainService::Load(const Birthday& event) const
+Participation ParticipationDomainService::Load(const Birthday& birthday) const
 {
-	auto existing = m_participations.Find(event.GetId());
+	auto existing = m_participations.Find(birthday.GetId());
 	if (existing)
 	{
 		return *existing;
 	}
-	return Participation(event.GetId(), event.GetOwnerId(), event.GetOrganizerId());
+	return Participation(birthday.GetId(), birthday.GetOwnerId(), birthday.GetOrganizerId());
 }
 
 bool ParticipationDomainService::HasAccess(int id, UserId user) const
@@ -30,7 +30,7 @@ void ParticipationDomainService::Save(const Participation& participation) const
 	m_participations.Save(participation);
 }
 
-std::vector<int> ParticipationDomainService::GuestEventIds(UserId user) const
+std::vector<int> ParticipationDomainService::GuestBirthdayIds(UserId user) const
 {
-	return m_participations.GetGuestEventIds(user);
+	return m_participations.GetGuestBirthdayIds(user);
 }

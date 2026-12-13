@@ -13,7 +13,7 @@ class ParticipationService
 {
 public:
 	ParticipationService(const AccountDomainService& accountService, const BirthdayDomainService& birthdayService, const ParticipationDomainService& participationService);
-	std::vector<int> GetGuestEventIds(UserId actorId) const;
+	std::vector<int> GetGuestBirthdayIds(UserId actorId) const;
 	std::map<std::string, std::optional<UserId>> GetInvitations(int id) const;
 	void Invite(int id, std::string email) const;
 	void Accept(int id, const std::string& email) const;

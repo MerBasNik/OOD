@@ -12,6 +12,6 @@
 
 std::map<std::string, std::string> MockPasswords();
 const std::map<std::string, Account>& MockAccounts();
-void LoadMockEvents(const BirthdayDomainService& birthdays);
+void LoadMockBirthdays(const BirthdayDomainService& birthdays);
 
 #endif // OOD_MOCKDATA_H

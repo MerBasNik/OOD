@@ -10,7 +10,7 @@
 
 struct Message
 {
-	int m_eventId;
+	int m_birthdayId;
 	UserId m_author;
 	std::string m_text;
 };

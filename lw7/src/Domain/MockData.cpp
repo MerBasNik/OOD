@@ -2,9 +2,9 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "../MockData.h"
+#include "MockData.h"
 #include "Service/BirthdayDomainService.h"
-#include "../App/Service/EventService.h"
+#include "../App/Service/BirthdayService.h"
 #include "../App/Service/SessionService.h"
 
 const std::map<std::string, Account>& MockAccounts()
@@ -26,7 +26,7 @@ std::map<std::string, std::string> MockPasswords()
 	};
 }
 
-void LoadMockEvents(const BirthdayDomainService& birthdays)
+void LoadMockBirthdays(const BirthdayDomainService& birthdays)
 {
 	Birthday boris(2, MockAccounts().at("boris").m_userId, "Праздник Бориса");
 	boris.SetWishes(boris.GetOwnerId(), { "Велосипед" });

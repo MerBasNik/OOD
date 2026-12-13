@@ -8,7 +8,7 @@
 | Команда                     | Действие                                                               |
 |-----------------------------|------------------------------------------------------------------------|
 | `login <имя>`               | Войти, введя пароль по приглашению                                     |
-| `events`                    | Показать свои праздники и праздники, к которым получен гостевой доступ |
+| `birthdays`                 | Показать свои праздники и праздники, к которым получен гостевой доступ |
 | `invite <праздник> <почта>` | Пригласить гостя на свой праздник                                      |
 | `accept <праздник>`         | Принять приглашение на подтвержденный адрес текущего пользователя      |
 | `wishes <праздник>`         | Посмотреть список пожеланий                                            |
@@ -35,8 +35,8 @@
 
 ```mermaid
 classDiagram
-    class Event {
-        int m_eventId
+    class Birthday {
+        int m_birthdayId
         int m_ownerId
         string m_name
         vector~string~ m_wishes
@@ -44,7 +44,7 @@ classDiagram
         SetWishes(actor, wishes)
     }
     class Participation {
-        int m_eventId
+        int m_birthdayId
         int m_ownerId
         map~string, optional<int>~ m_invitations
         vector~Message~ m_messages
@@ -55,7 +55,7 @@ classDiagram
         GetParticipationMessages(actor)
     }
     class Message {
-        int m_eventId
+        int m_birthdayId
         int m_author
         string m_text
     }
@@ -63,18 +63,18 @@ classDiagram
         int m_userId
         optional~string~ m_confirmedEmail
     }
-    class EventData {
-        int m_eventId
+    class BirthdayData {
+        int m_birthdayId
         string m_name
     }
-    class CreateEventInput {
-        int m_eventId
+    class CreateBirthdayInput {
+        int m_birthdayId
         string m_name
         vector~string~ m_wishes
     }
-    class EventService {
+    class BirthdayService {
         Create(input)
-        GetVisibleEvents()
+        GetVisibleBirthdays()
         GetWishes(id)
         Rename(id, name)
         SetWishes(id, wishes)
@@ -84,46 +84,46 @@ classDiagram
         Accept(id, email)
         Create(id, text)
         GetParticipationMessages(id)
-        GetGuestEventIds(actorId)
+        GetGuestBirthdayIds(actorId)
         HasAccess(id, actorId)
     }
     class SessionService {
         Login(name, password)
         ConfirmedEmail()
     }
-    class EventRepositoryInterface {
-        GetById(eventId)
+    class BirthdayRepositoryInterface {
+        GetById(birthdayId)
         GetAll()
-        Add(event)
-        Save(event)
+        Add(birthday)
+        Save(birthday)
     }
     class ParticipationRepositoryInterface {
-        Find(eventId)
+        Find(birthdayId)
         Save(participation)
     }
     class SessionRepositoryInterface {
         GetCurrent()
         SetAccount(account)
     }
-    class EventReadRepositoryInterface {
-        GetById(eventId)
+    class BirthdayReadRepositoryInterface {
+        GetById(birthdayId)
         GetAll()
     }
-    class EventRepository
+    class BirthdayRepository
     class ParticipationRepository
     class SessionRepository
     Participation "1" *-- "*" Message
     Participation ..> Account
-    EventService ..> SessionRepositoryInterface
-    EventService ..> EventRepositoryInterface
-    EventService ..> ParticipationService
-    EventService ..> EventData
-    EventService ..> CreateEventInput
+    BirthdayService ..> SessionRepositoryInterface
+    BirthdayService ..> BirthdayRepositoryInterface
+    BirthdayService ..> ParticipationService
+    BirthdayService ..> BirthdayData
+    BirthdayService ..> CreateBirthdayInput
     ParticipationService ..> SessionRepositoryInterface
-    ParticipationService ..> EventReadRepositoryInterface
+    ParticipationService ..> BirthdayReadRepositoryInterface
     ParticipationService ..> ParticipationRepositoryInterface
     SessionService ..> SessionRepositoryInterface
-    EventRepository ..|> EventRepositoryInterface
+    BirthdayRepository ..|> BirthdayRepositoryInterface
     ParticipationRepository ..|> ParticipationRepositoryInterface
     SessionRepository ..|> SessionRepositoryInterface
 ```

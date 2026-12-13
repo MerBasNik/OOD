@@ -35,12 +35,12 @@
 ```mermaid
 flowchart LR
     Account["Аккаунт и почта Generic"]
-    Event["Мероприятие и пожелания Supporting"]
+    Birthday["Мероприятие и пожелания Supporting"]
     Participant["Приглашения, участие и переписка Core"]
-    Account -->|" Текущий пользователь и подтвержденная почта "| Event
+    Account -->|" Текущий пользователь и подтвержденная почта "| Birthday
     Account -->|" Текущий пользователь и подтвержденная почта "| Participant
-    Event -->|" Номер праздника и именинник "| Participant
-    Participant -->|" Гостевой доступ к конкретному празднику "| Event
+    Birthday -->|" Номер праздника и именинник "| Participant
+    Participant -->|" Гостевой доступ к конкретному празднику "| Birthday
 ```
 
 ## Связи контекстов

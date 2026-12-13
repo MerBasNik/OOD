@@ -4,19 +4,19 @@ project(BirthdayService LANGUAGES CXX)
 enable_testing()
 find_package(GTest CONFIG REQUIRED)
 add_library(birthday
-        src/App/Input/CreateEventInput.cpp
+        src/App/Input/CreateBirthdayInput.cpp
         src/Domain/Entity/Birthday.cpp
         src/Domain/Service/AccountDomainService.cpp
         src/Domain/Service/BirthdayDomainService.cpp
         src/Domain/Service/ParticipationDomainService.cpp
         src/Infrastructure/Repository/AccountRepository.cpp
-        src/Infrastructure/Repository/EventRepository.cpp
+        src/Infrastructure/Repository/BirthdayRepository.cpp
         src/Infrastructure/Repository/ParticipationRepository.cpp
         src/Infrastructure/Repository/SessionRepository.cpp
         src/Domain/Entity/Participation.cpp
         src/App/Service/SessionService.cpp
-        src/App/Service/EventService.cpp
-        src/App/Service/EventQueryService.cpp
+        src/App/Service/BirthdayService.cpp
+        src/App/Service/BirthdayQueryService.cpp
         src/App/Service/ParticipationService.cpp
 )
 target_compile_features(birthday PUBLIC cxx_std_20)
