@@ -18,13 +18,15 @@ int main()
 {
 	SessionRepository session;
 	AccountRepository accounts(MockAccounts());
-	SessionService sessionService(session, accounts);
 	EventRepository eventRepository;
 	ParticipationRepository participationRepository;
-	ParticipationService participationService{ session, eventRepository, participationRepository, accounts };
-	EventService eventService{ session, eventRepository, accounts };
-	EventQueryService queries{ session, eventRepository, participationService };
-
+	AccountDomainService accountDomain{ session, accounts };
+	BirthdayDomainService birthdayDomain{ eventRepository };
+	ParticipationDomainService participationDomain{ participationRepository };
+	ParticipationService participationService{ accountDomain, birthdayDomain, participationDomain };
+	EventService eventService{ accountDomain, birthdayDomain };
+	EventQueryService queries{ accountDomain, birthdayDomain, participationDomain };
+	SessionService sessionService(accountDomain);
 	LoadMockEvents(eventService, sessionService);
 
 	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@example.com, boris@example.com, vera@example.com" << std::endl;

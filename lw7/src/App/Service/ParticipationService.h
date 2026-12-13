@@ -5,19 +5,14 @@
 #ifndef OOD_PARTICIPATIONSERVICE_H
 #define OOD_PARTICIPATIONSERVICE_H
 
-#include "../../Domain/Entity/Participation.h"
-#include "../../Domain/Repository/EventReadRepositoryInterface.h"
-#include "../../Domain/Repository/ParticipationRepositoryInterface.h"
-#include "../../Domain/Repository/SessionReadRepositoryInterface.h"
-#include "Domain/Entity/Birthday.h"
-
-#include <string>
-#include "Domain/Repository/AccountRepositoryInterface.h"
+#include "Domain/Service/AccountDomainService.h"
+#include "Domain/Service/BirthdayDomainService.h"
+#include "Domain/Service/ParticipationDomainService.h"
 
 class ParticipationService
 {
 public:
-	ParticipationService(const SessionReadRepositoryInterface& session, const EventReadRepositoryInterface& eventRepository, ParticipationRepositoryInterface& participationRepository, AccountRepositoryInterface& accounts);
+	ParticipationService(const AccountDomainService& accountService, const BirthdayDomainService& birthdayService, const ParticipationDomainService& participationService);
 	std::vector<int> GetGuestEventIds(UserId actorId) const;
 	std::map<std::string, std::optional<UserId>> GetInvitations(int id) const;
 	void Invite(int id, std::string email) const;
@@ -27,14 +22,9 @@ public:
 	bool HasAccess(int id, UserId actorId) const;
 
 private:
-	Participation LoadParticipation(int id) const;
-	Account VerifyAccount(const std::optional<Account> &account) const;
-	Birthday VerifyEvent(const std::optional<Birthday> &event) const;
-
-	AccountRepositoryInterface& m_accounts;
-	const SessionReadRepositoryInterface& m_session;
-	const EventReadRepositoryInterface& m_eventRepository;
-	ParticipationRepositoryInterface& m_participationRepository;
+	const AccountDomainService& m_accountService;
+	const BirthdayDomainService& m_birthdayService;
+	const ParticipationDomainService& m_participationService;
 };
 
-#endif // OOD_PARTICIPATIONSERVICE_H
+#endif

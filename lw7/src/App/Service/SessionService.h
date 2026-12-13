@@ -5,26 +5,19 @@
 #ifndef OOD_SESSIONSERVICE_H
 #define OOD_SESSIONSERVICE_H
 
-#include "../../Domain/Repository/SessionRepositoryInterface.h"
-#include "Domain/Entity/Birthday.h"
-#include "Domain/Repository/AccountRepositoryInterface.h"
-#include <string>
+#include "Domain/Service/AccountDomainService.h"
 
 class SessionService
 {
 public:
-	SessionService(SessionRepositoryInterface& session, const AccountRepositoryInterface& accounts);
+	SessionService(const AccountDomainService& accountService);
 	Account Resolve(const std::string& name) const;
 	std::vector<std::string> Inbox() const;
 	void SwitchUser(const std::string& name) const;
 	std::string ConfirmedEmail() const;
 
 private:
-	Account VerifyAccount(const std::optional<Account> &account) const;
-	Birthday VerifyEvent(const std::optional<Birthday> &event) const;
-
-	SessionRepositoryInterface& m_session;
-	const AccountRepositoryInterface& m_accounts;
+	const AccountDomainService& m_accountService;
 };
 
-#endif // OOD_SESSIONSERVICE_H
+#endif

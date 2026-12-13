@@ -5,17 +5,14 @@
 #ifndef OOD_EVENTSERVICE_H
 #define OOD_EVENTSERVICE_H
 
-#include "../../Domain/Repository/EventRepositoryInterface.h"
-#include "../../Domain/Repository/SessionReadRepositoryInterface.h"
+#include "Domain/Service/AccountDomainService.h"
+#include "Domain/Service/BirthdayDomainService.h"
 #include "App/Input/CreateEventInput.h"
-#include "Domain/Entity/Birthday.h"
-#include "Domain/Repository/AccountRepositoryInterface.h"
-#include <string>
 
 class EventService
 {
 public:
-	EventService(const SessionReadRepositoryInterface& session, EventRepositoryInterface& eventRepository, AccountRepositoryInterface& accounts);
+	EventService(const AccountDomainService& accountService, const BirthdayDomainService& birthdayService);
 	void Create(const CreateEventInput& input) const;
 	void CreateFor(int id, const std::string& login, const std::string& name) const;
 	void SetDate(int id, const std::string& date) const;
@@ -23,13 +20,8 @@ public:
 	void SetWishes(int id, std::vector<std::string> wishes) const;
 
 private:
-	const SessionReadRepositoryInterface& m_session;
-	EventRepositoryInterface& m_eventRepository;
-	AccountRepositoryInterface& m_accounts;
-
-	void VerifyAdding(bool isAdd) const;
-	Account VerifyAccount(const std::optional<Account> &account) const;
-	Birthday VerifyEvent(const std::optional<Birthday> &event) const;
+	const AccountDomainService& m_accountService;
+	const BirthdayDomainService& m_birthdayService;
 };
 
-#endif // OOD_EVENTSERVICE_H
+#endif

@@ -13,6 +13,9 @@ class Birthday
 {
 public:
 	Birthday(int eventId, UserId ownerId, std::string name);
+	Birthday(int eventId, UserId organizer, UserId ownerId, std::string name);
+	UserId GetOrganizerId() const;
+	bool CanManage(UserId user) const;
 	void SetDate(UserId user, const std::string& date);
 	const std::string& GetDate() const;
 	int GetId() const;
@@ -27,6 +30,7 @@ public:
 private:
 	int m_eventId;
 	std::string m_date;
+	UserId m_organizer;
 	UserId m_ownerId;
 	std::string m_name;
 	std::vector<std::string> m_wishes;

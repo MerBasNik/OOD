@@ -33,13 +33,14 @@ bool Participation::Accept(const Account& actor, const std::string& email)
 	{
 		throw std::runtime_error("На этот адрес нет приглашения на выбранный праздник");
 	}
-	auto& accepted = invitation->second;
-	if (accepted && *accepted != actor.m_userId)
+	auto& accept = invitation->second;
+	if (accept && *accept != actor.m_userId)
 	{
 		throw std::runtime_error("Это приглашение уже принято с другого аккаунта");
 	}
-	accepted = actor.m_userId;
-	return !accepted;
+	const bool firstAccept = !accept;
+	accept = actor.m_userId;
+	return firstAccept;
 }
 
 bool Participation::HasGuestAccess(const UserId actorId) const
