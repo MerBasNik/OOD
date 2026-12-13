@@ -15,4 +15,4 @@ void Help();
 void Run(const std::string& command, std::istream& args, const SessionService& sessionService,
 	const BirthdayService& birthdayService, const BirthdayQueryService& queries, const ParticipationService& participationService);
 
-#endif // c
+#endif // OOD_CONTROLLER_H
