@@ -5,8 +5,8 @@
 #ifndef OOD_PARTICIPATIONDOMAINSERVICE_H
 #define OOD_PARTICIPATIONDOMAINSERVICE_H
 
-#include "Domain/Repository/ParticipationRepositoryInterface.h"
 #include "Domain/Entity/Birthday.h"
+#include "Domain/Repository/ParticipationRepositoryInterface.h"
 
 class ParticipationDomainService
 {
@@ -19,7 +19,7 @@ public:
 	std::vector<int> GuestBirthdayIds(UserId user) const;
 
 private:
-	ParticipationRepositoryInterface& m_participations;
+	ParticipationRepositoryInterface& m_participationsRepository;
 };
 
 #endif // OOD_PARTICIPATIONDOMAINSERVICE_H

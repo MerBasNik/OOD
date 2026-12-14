@@ -6,8 +6,8 @@
 #define OOD_BIRTHDAYREADREPOSITORYINTERFACE_H
 
 #include "../../Domain/Entity/Birthday.h"
-#include <vector>
 #include <optional>
+#include <vector>
 
 class BirthdayReadRepositoryInterface
 {

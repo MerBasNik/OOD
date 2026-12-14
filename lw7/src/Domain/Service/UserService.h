@@ -20,8 +20,8 @@ public:
 	std::vector<std::string> Inbox() const;
 
 private:
-	SessionRepositoryInterface& m_session;
-	UserRepositoryInterface& m_users;
+	SessionRepositoryInterface& m_sessionRepository;
+	UserRepositoryInterface& m_usersRepository;
 };
 
 #endif // OOD_USERSERVICE_H

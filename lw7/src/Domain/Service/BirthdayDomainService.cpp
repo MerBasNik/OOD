@@ -5,13 +5,13 @@
 #include "BirthdayDomainService.h"
 
 BirthdayDomainService::BirthdayDomainService(BirthdayRepositoryInterface& birthdays)
-		: m_birthdays(birthdays)
+	: m_birthdaysRepository(birthdays)
 {
 }
 
 Birthday BirthdayDomainService::Require(const int id) const
 {
-	auto birthday = m_birthdays.GetById(id);
+	auto birthday = m_birthdaysRepository.GetById(id);
 	if (!birthday)
 	{
 		throw std::runtime_error("Праздник с таким номером не найден");
@@ -21,7 +21,7 @@ Birthday BirthdayDomainService::Require(const int id) const
 
 void BirthdayDomainService::Add(const Birthday& birthday) const
 {
-	if (!m_birthdays.Add(birthday))
+	if (!m_birthdaysRepository.Add(birthday))
 	{
 		throw std::runtime_error("Праздник с таким номером уже существует");
 	}
@@ -29,10 +29,10 @@ void BirthdayDomainService::Add(const Birthday& birthday) const
 
 void BirthdayDomainService::Save(const Birthday& birthday) const
 {
-	m_birthdays.Save(birthday);
+	m_birthdaysRepository.Save(birthday);
 }
 
-std::vector<Birthday> BirthdayDomainService::All() const
+std::vector<Birthday> BirthdayDomainService::GetAll() const
 {
-	return m_birthdays.GetAll();
+	return m_birthdaysRepository.GetAll();
 }

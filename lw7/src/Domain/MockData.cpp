@@ -3,9 +3,9 @@
 //
 
 #include "MockData.h"
-#include "Service/BirthdayDomainService.h"
 #include "../App/Service/BirthdayService.h"
 #include "../App/Service/SessionService.h"
+#include "Service/BirthdayDomainService.h"
 
 const std::map<std::string, User>& MockUsers()
 {

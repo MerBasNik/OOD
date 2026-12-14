@@ -3,14 +3,14 @@
 //
 
 #include "App/Input/CreateBirthdayInput.h"
-#include "App/Service/BirthdayService.h"
 #include "App/Service/BirthdayQueryService.h"
-#include "Infrastructure/Repository/UserRepository.h"
+#include "App/Service/BirthdayService.h"
 #include "App/Service/ParticipationService.h"
 #include "Domain/Types/User.h"
 #include "Infrastructure/Repository/BirthdayRepository.h"
 #include "Infrastructure/Repository/ParticipationRepository.h"
 #include "Infrastructure/Repository/SessionRepository.h"
+#include "Infrastructure/Repository/UserRepository.h"
 #include <gtest/gtest.h>
 #include <stdexcept>
 

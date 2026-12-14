@@ -5,9 +5,9 @@
 #ifndef OOD_PARTICIPATIONSERVICE_H
 #define OOD_PARTICIPATIONSERVICE_H
 
-#include "Domain/Service/UserService.h"
 #include "Domain/Service/BirthdayDomainService.h"
 #include "Domain/Service/ParticipationDomainService.h"
+#include "Domain/Service/UserService.h"
 
 class ParticipationService
 {

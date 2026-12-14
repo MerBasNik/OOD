@@ -2,16 +2,16 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "App/Service/BirthdayService.h"
 #include "App/Service/BirthdayQueryService.h"
-#include "Infrastructure/Repository/UserRepository.h"
+#include "App/Service/BirthdayService.h"
 #include "App/Service/ParticipationService.h"
 #include "App/Service/SessionService.h"
+#include "Domain/MockData.h"
 #include "Infrastructure/Controller.h"
 #include "Infrastructure/Repository/BirthdayRepository.h"
 #include "Infrastructure/Repository/ParticipationRepository.h"
 #include "Infrastructure/Repository/SessionRepository.h"
-#include "Domain/MockData.h"
+#include "Infrastructure/Repository/UserRepository.h"
 #include <iostream>
 
 // TODO нужно продумать аутентификацию пользователей

@@ -5,32 +5,32 @@
 #include "ParticipationDomainService.h"
 
 ParticipationDomainService::ParticipationDomainService(ParticipationRepositoryInterface& participations)
-		: m_participations(participations)
+		: m_participationsRepository(participations)
 {
 }
 
 Participation ParticipationDomainService::Load(const Birthday& birthday) const
 {
-	auto existing = m_participations.Find(birthday.GetId());
-	if (existing)
+	auto participation = m_participationsRepository.Find(birthday.GetId());
+	if (participation)
 	{
-		return *existing;
+		return *participation;
 	}
 	return Participation(birthday.GetId(), birthday.GetOwnerId(), birthday.GetOrganizerId());
 }
 
-bool ParticipationDomainService::HasAccess(int id, UserId user) const
+bool ParticipationDomainService::HasAccess(const int id, const UserId user) const
 {
-	auto participation = m_participations.Find(id);
+	const auto participation = m_participationsRepository.Find(id);
 	return participation && participation->HasGuestAccess(user);
 }
 
 void ParticipationDomainService::Save(const Participation& participation) const
 {
-	m_participations.Save(participation);
+	m_participationsRepository.Save(participation);
 }
 
-std::vector<int> ParticipationDomainService::GuestBirthdayIds(UserId user) const
+std::vector<int> ParticipationDomainService::GuestBirthdayIds(const UserId user) const
 {
-	return m_participations.GetGuestBirthdayIds(user);
+	return m_participationsRepository.GetGuestBirthdayIds(user);
 }

@@ -36,15 +36,15 @@ void BirthdayService::SetWishes(const int id, std::vector<std::string> wishes) c
 	m_birthdayService.Save(birthday);
 }
 
-void BirthdayService::CreateFor(int id, const std::string& login, const std::string& name) const
+void BirthdayService::CreateFor(const int id, const std::string& login, const std::string& name) const
 {
-	const auto user = m_userService.Current();
-	const auto person = m_userService.Resolve(login);
-	Birthday party(id, user.m_userId, person.m_userId, name);
-	m_birthdayService.Add(party);
-	if (!party.IsOwner(user.m_userId))
+	const auto organizer = m_userService.Current();
+	const auto owner = m_userService.Resolve(login);
+	Birthday birthday(id, organizer.m_userId, owner.m_userId, name);
+	m_birthdayService.Add(birthday);
+	if (!birthday.IsOwner(organizer.m_userId))
 	{
-		m_userService.Notify(person.m_userId, "Вас указали именинником: " + name);
+		m_userService.Notify(owner.m_userId, "Вас указали именинником: " + name);
 	}
 }
 

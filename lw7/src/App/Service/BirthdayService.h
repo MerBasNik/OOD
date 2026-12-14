@@ -5,9 +5,9 @@
 #ifndef OOD_BIRTHDAYSERVICE_H
 #define OOD_BIRTHDAYSERVICE_H
 
-#include "Domain/Service/UserService.h"
-#include "Domain/Service/BirthdayDomainService.h"
 #include "App/Input/CreateBirthdayInput.h"
+#include "Domain/Service/BirthdayDomainService.h"
+#include "Domain/Service/UserService.h"
 
 class BirthdayService
 {

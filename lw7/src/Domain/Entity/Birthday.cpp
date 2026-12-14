@@ -3,10 +3,10 @@
 //
 
 #include "Birthday.h"
+#include <algorithm>
+#include <chrono>
 #include <stdexcept>
 #include <utility>
-#include <chrono>
-#include <algorithm>
 
 Birthday::Birthday(const int birthdayId, const UserId ownerId, std::string name)
 	: Birthday(birthdayId, ownerId, ownerId, std::move(name))
@@ -88,8 +88,7 @@ UserId Birthday::GetOrganizerId() const
 	return m_organizer;
 }
 
-bool Birthday::CanManage(UserId user) const
+bool Birthday::CanManage(const UserId user) const
 {
 	return IsOwner(user) || user == m_organizer;
 }
-

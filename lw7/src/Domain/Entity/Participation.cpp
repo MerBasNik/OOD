@@ -7,7 +7,7 @@
 #include <utility>
 
 Participation::Participation(const int birthdayId, const UserId ownerId)
-	 : Participation(birthdayId, ownerId, ownerId)
+	: Participation(birthdayId, ownerId, ownerId)
 {
 }
 
@@ -28,7 +28,7 @@ bool Participation::Accept(const User& user, const std::string& email)
 {
 	VerifyUserAccept(user.m_userId);
 	VerifyConfirmedEmail(user, email);
-	auto invitation = m_invitations.find(email);
+	const auto invitation = m_invitations.find(email);
 	if (invitation == m_invitations.end())
 	{
 		throw std::runtime_error("На этот адрес нет приглашения на выбранный праздник");
