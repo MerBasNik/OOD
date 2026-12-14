@@ -7,8 +7,8 @@
 #include <stdexcept>
 #include <algorithm>
 
-BirthdayQueryService::BirthdayQueryService(const AccountDomainService& account, const BirthdayDomainService& birthday, const ParticipationDomainService& participation)
-	: m_account(account)
+BirthdayQueryService::BirthdayQueryService(const UserService& user, const BirthdayDomainService& birthday, const ParticipationDomainService& participation)
+	: m_user(user)
 	, m_birthday(birthday)
 	, m_participation(participation)
 {
@@ -16,12 +16,12 @@ BirthdayQueryService::BirthdayQueryService(const AccountDomainService& account, 
 
 std::vector<BirthdayData> BirthdayQueryService::GetVisibleBirthdays() const
 {
-	const auto actor = m_account.Current();
+	const auto user = m_user.Current();
 	std::vector<BirthdayData> result;
-	const auto guestBirthdayIds = m_participation.GuestBirthdayIds(actor.m_userId);
+	const auto guestBirthdayIds = m_participation.GuestBirthdayIds(user.m_userId);
 	for (const auto& birthday : m_birthday.All())
 	{
-		if (birthday.CanManage(actor.m_userId) || std::ranges::find(guestBirthdayIds, birthday.GetId()) != guestBirthdayIds.end())
+		if (birthday.CanManage(user.m_userId) || std::ranges::find(guestBirthdayIds, birthday.GetId()) != guestBirthdayIds.end())
 		{
 			result.push_back({ birthday.GetId(), birthday.GetName(), birthday.GetDate() });
 		}
@@ -31,9 +31,9 @@ std::vector<BirthdayData> BirthdayQueryService::GetVisibleBirthdays() const
 
 std::vector<std::string> BirthdayQueryService::GetWishes(const int id) const
 {
-	const auto actor = m_account.Current();
+	const auto user = m_user.Current();
 	const auto birthday = m_birthday.Require(id);
-	if (!birthday.CanManage(actor.m_userId) && !m_participation.HasAccess(id, actor.m_userId))
+	if (!birthday.CanManage(user.m_userId) && !m_participation.HasAccess(id, user.m_userId))
 	{
 		throw std::runtime_error("Список пожеланий доступен имениннику и гостям, принявшим приглашение на этот праздник");
 	}

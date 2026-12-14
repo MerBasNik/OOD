@@ -29,12 +29,12 @@ void ParticipationRepository::Save(const Participation& participation)
 	}
 }
 
-std::vector<int> ParticipationRepository::GetGuestBirthdayIds(const UserId actorId) const
+std::vector<int> ParticipationRepository::GetGuestBirthdayIds(const UserId userId) const
 {
 	std::vector<int> ids;
 	for (const auto& [id, participation] : m_participation)
 	{
-		if (participation.HasGuestAccess(actorId))
+		if (participation.HasGuestAccess(userId))
 		{
 			ids.push_back(id);
 		}

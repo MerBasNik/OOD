@@ -20,12 +20,12 @@ public:
 	const std::string& GetDate() const;
 	int GetId() const;
 	UserId GetOwnerId() const;
-	bool IsOwner(UserId actorId) const;
-	void RequireOwner(UserId actorId) const;
+	bool IsOwner(UserId userId) const;
+	void RequireOwner(UserId userId) const;
 	std::string GetName() const;
 	std::vector<std::string> GetWishes() const;
-	void Rename(UserId actorId, std::string name);
-	void SetWishes(UserId actorId, std::vector<std::string> wishes);
+	void Rename(UserId userId, std::string name);
+	void SetWishes(UserId userId, std::vector<std::string> wishes);
 
 private:
 	int m_birthdayId;

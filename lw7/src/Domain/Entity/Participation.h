@@ -5,7 +5,7 @@
 #ifndef OOD_PARTICIPATION_H
 #define OOD_PARTICIPATION_H
 
-#include "../Types/Account.h"
+#include "../Types/User.h"
 #include "../Types/Message.h"
 #include <map>
 #include <string>
@@ -16,14 +16,14 @@ class Participation
 public:
 	Participation(int birthdayId, UserId ownerId);
 	Participation(int birthdayId, UserId ownerId, UserId organizer);
-	const std::map<std::string, std::optional<UserId>>& GetInvitations(UserId actorId) const;
+	const std::map<std::string, std::optional<UserId>>& GetInvitations(UserId userId) const;
 	UserId GetOrganizer() const;
 	int GetBirthdayId() const;
-	void Invite(UserId actorId, std::string email);
-	bool Accept(const Account& actor, const std::string& email);
-	bool HasGuestAccess(UserId actorId) const;
-	void Create(UserId actorId, std::string text);
-	const std::vector<Message>& GetParticipationMessages(UserId actorId) const;
+	void Invite(UserId userId, std::string email);
+	bool Accept(const User& user, const std::string& email);
+	bool HasGuestAccess(UserId userId) const;
+	void Create(UserId userId, std::string text);
+	const std::vector<Message>& GetParticipationMessages(UserId userId) const;
 
 private:
 	int m_birthdayId;
@@ -32,11 +32,11 @@ private:
 	std::map<std::string, std::optional<int>> m_invitations;
 	std::vector<Message> m_messages;
 
-	void RequireParticipationAccess(UserId actorId) const;
-	void VerifyBirthdayOwner(UserId actorId) const;
-	void VerifyAccountAccept(UserId actorId) const;
-	void VerifyConfirmedEmail(const Account& actor, const std::string& email);
-	void VerifyAccountAccess(UserId actorId) const;
+	void RequireParticipationAccess(UserId userId) const;
+	void VerifyBirthdayOwner(UserId userId) const;
+	void VerifyUserAccept(UserId userId) const;
+	void VerifyConfirmedEmail(const User& user, const std::string& email);
+	void VerifyUserAccess(UserId userId) const;
 };
 
 #endif // OOD_PARTICIPATION_H

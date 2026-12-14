@@ -13,7 +13,7 @@ class ParticipationReadRepositoryInterface
 {
 public:
 	virtual ~ParticipationReadRepositoryInterface() = default;
-	virtual std::vector<int> GetGuestBirthdayIds(UserId actorId) const = 0;
+	virtual std::vector<int> GetGuestBirthdayIds(UserId userId) const = 0;
 	virtual std::optional<Participation> Find(int id) const = 0;
 };
 

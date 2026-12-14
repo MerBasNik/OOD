@@ -40,26 +40,26 @@ classDiagram
         int m_ownerId
         string m_name
         vector~string~ m_wishes
-        Rename(actor, name)
-        SetWishes(actor, wishes)
+        Rename(user, name)
+        SetWishes(user, wishes)
     }
     class Participation {
         int m_birthdayId
         int m_ownerId
         map~string, optional<int>~ m_invitations
         vector~Message~ m_messages
-        Invite(actor, address)
-        Accept(account, address)
-        HasGuestAccess(actor)
-        Create(actor, text)
-        GetParticipationMessages(actor)
+        Invite(user, address)
+        Accept(user, address)
+        HasGuestAccess(user)
+        Create(user, text)
+        GetParticipationMessages(user)
     }
     class Message {
         int m_birthdayId
         int m_author
         string m_text
     }
-    class Account {
+    class User {
         int m_userId
         optional~string~ m_confirmedEmail
     }
@@ -84,8 +84,8 @@ classDiagram
         Accept(id, email)
         Create(id, text)
         GetParticipationMessages(id)
-        GetGuestBirthdayIds(actorId)
-        HasAccess(id, actorId)
+        GetGuestBirthdayIds(userId)
+        HasAccess(id, userId)
     }
     class SessionService {
         Login(name, password)
@@ -103,7 +103,7 @@ classDiagram
     }
     class SessionRepositoryInterface {
         GetCurrent()
-        SetAccount(account)
+        SetUser(user)
     }
     class BirthdayReadRepositoryInterface {
         GetById(birthdayId)
@@ -113,7 +113,7 @@ classDiagram
     class ParticipationRepository
     class SessionRepository
     Participation "1" *-- "*" Message
-    Participation ..> Account
+    Participation ..> User
     BirthdayService ..> SessionRepositoryInterface
     BirthdayService ..> BirthdayRepositoryInterface
     BirthdayService ..> ParticipationService

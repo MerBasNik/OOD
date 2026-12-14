@@ -6,10 +6,10 @@ find_package(GTest CONFIG REQUIRED)
 add_library(birthday
         src/App/Input/CreateBirthdayInput.cpp
         src/Domain/Entity/Birthday.cpp
-        src/Domain/Service/AccountDomainService.cpp
+        src/Domain/Service/UserService.cpp
         src/Domain/Service/BirthdayDomainService.cpp
         src/Domain/Service/ParticipationDomainService.cpp
-        src/Infrastructure/Repository/AccountRepository.cpp
+        src/Infrastructure/Repository/UserRepository.cpp
         src/Infrastructure/Repository/BirthdayRepository.cpp
         src/Infrastructure/Repository/ParticipationRepository.cpp
         src/Infrastructure/Repository/SessionRepository.cpp

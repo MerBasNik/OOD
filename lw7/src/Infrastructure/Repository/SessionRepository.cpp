@@ -5,12 +5,12 @@
 #include "./SessionRepository.h"
 #include <utility>
 
-void SessionRepository::SetAccount(std::optional<Account> account)
+void SessionRepository::SetUser(std::optional<User> user)
 {
-	m_account = std::move(account);
+	m_user = std::move(user);
 }
 
-std::optional<Account> SessionRepository::GetCurrent() const
+std::optional<User> SessionRepository::GetCurrent() const
 {
-	return m_account;
+	return m_user;
 }

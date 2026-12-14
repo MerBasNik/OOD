@@ -5,13 +5,13 @@
 #ifndef OOD_SESSIONREPOSITORYINTERFACE_H
 #define OOD_SESSIONREPOSITORYINTERFACE_H
 
-#include "../../Domain/Types/Account.h"
+#include "../../Domain/Types/User.h"
 #include "SessionReadRepositoryInterface.h"
 
 class SessionRepositoryInterface : public SessionReadRepositoryInterface
 {
 public:
-	virtual void SetAccount(std::optional<Account> account) = 0;
+	virtual void SetUser(std::optional<User> user) = 0;
 };
 
 #endif // OOD_SESSIONREPOSITORYINTERFACE_H

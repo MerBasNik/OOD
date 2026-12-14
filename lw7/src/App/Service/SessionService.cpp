@@ -5,37 +5,37 @@
 #include "SessionService.h"
 #include <stdexcept>
 
-SessionService::SessionService(const AccountDomainService& accountService)
-	: m_accountService(accountService)
+SessionService::SessionService(const UserService& userService)
+	: m_userService(userService)
 {
 }
 
 void SessionService::Login(const std::string& name, const std::string& password) const
 {
-	m_accountService.Login(name, password);
+	m_userService.Login(name, password);
 }
 
-Account SessionService::Resolve(const std::string& name) const
+User SessionService::Resolve(const std::string& name) const
 {
-	return m_accountService.Resolve(name);
+	return m_userService.Resolve(name);
 }
 
 std::string SessionService::ConfirmedEmail() const
 {
-	const auto account = m_accountService.Current();
-	if (!account.m_confirmedEmail)
+	const auto user = m_userService.Current();
+	if (!user.m_confirmedEmail)
 	{
 		throw std::runtime_error("Сначала подтвердите свой адрес электронной почты.");
 	}
-	return *account.m_confirmedEmail;
+	return *user.m_confirmedEmail;
 }
 
 std::vector<std::string> SessionService::Inbox() const
 {
-	return m_accountService.Inbox();
+	return m_userService.Inbox();
 }
 
 void SessionService::Logout() const
 {
-	m_accountService.Logout();
+	m_userService.Logout();
 }

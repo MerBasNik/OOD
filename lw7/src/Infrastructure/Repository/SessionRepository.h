@@ -5,17 +5,17 @@
 #ifndef OOD_SESSIONREPOSITORY_H
 #define OOD_SESSIONREPOSITORY_H
 
-#include "../../Domain/Types/Account.h"
+#include "../../Domain/Types/User.h"
 #include "Domain/Repository/SessionRepositoryInterface.h"
 
 class SessionRepository : public SessionRepositoryInterface
 {
 public:
-	void SetAccount(std::optional<Account> account) override;
-	std::optional<Account> GetCurrent() const override;
+	void SetUser(std::optional<User> user) override;
+	std::optional<User> GetCurrent() const override;
 
 private:
-	std::optional<Account> m_account;
+	std::optional<User> m_user;
 };
 
 #endif // OOD_SESSIONREPOSITORY_H

@@ -18,44 +18,44 @@ Participation::Participation(const int birthdayId, const UserId ownerId, const U
 {
 }
 
-void Participation::Invite(const UserId actorId, std::string email)
+void Participation::Invite(const UserId userId, std::string email)
 {
-	VerifyBirthdayOwner(actorId);
+	VerifyBirthdayOwner(userId);
 	m_invitations.insert({ std::move(email), std::nullopt });
 }
 
-bool Participation::Accept(const Account& actor, const std::string& email)
+bool Participation::Accept(const User& user, const std::string& email)
 {
-	VerifyAccountAccept(actor.m_userId);
-	VerifyConfirmedEmail(actor, email);
+	VerifyUserAccept(user.m_userId);
+	VerifyConfirmedEmail(user, email);
 	auto invitation = m_invitations.find(email);
 	if (invitation == m_invitations.end())
 	{
 		throw std::runtime_error("На этот адрес нет приглашения на выбранный праздник");
 	}
 	auto& accept = invitation->second;
-	if (accept && *accept != actor.m_userId)
+	if (accept && *accept != user.m_userId)
 	{
 		throw std::runtime_error("Это приглашение уже принято с другого аккаунта");
 	}
 	const bool firstAccept = !accept;
-	accept = actor.m_userId;
+	accept = user.m_userId;
 	return firstAccept;
 }
 
-bool Participation::HasGuestAccess(const UserId actorId) const
+bool Participation::HasGuestAccess(const UserId userId) const
 {
-	if (actorId == m_ownerId)
+	if (userId == m_ownerId)
 	{
 		return false;
 	}
-	if (actorId == m_organizer)
+	if (userId == m_organizer)
 	{
 		return true;
 	}
 	for (const auto& invitation : m_invitations)
 	{
-		if (invitation.second == actorId)
+		if (invitation.second == userId)
 		{
 			return true;
 		}
@@ -63,21 +63,21 @@ bool Participation::HasGuestAccess(const UserId actorId) const
 	return false;
 }
 
-void Participation::RequireParticipationAccess(const UserId actorId) const
+void Participation::RequireParticipationAccess(const UserId userId) const
 {
-	VerifyAccountAccept(actorId);
-	VerifyAccountAccess(actorId);
+	VerifyUserAccept(userId);
+	VerifyUserAccess(userId);
 }
 
-void Participation::Create(const UserId actorId, std::string text)
+void Participation::Create(const UserId userId, std::string text)
 {
-	RequireParticipationAccess(actorId);
-	m_messages.push_back({ GetBirthdayId(), actorId, std::move(text) });
+	RequireParticipationAccess(userId);
+	m_messages.push_back({ GetBirthdayId(), userId, std::move(text) });
 }
 
-const std::vector<Message>& Participation::GetParticipationMessages(const UserId actorId) const
+const std::vector<Message>& Participation::GetParticipationMessages(const UserId userId) const
 {
-	RequireParticipationAccess(actorId);
+	RequireParticipationAccess(userId);
 	return m_messages;
 }
 
@@ -86,41 +86,41 @@ int Participation::GetBirthdayId() const
 	return m_birthdayId;
 }
 
-void Participation::VerifyBirthdayOwner(const UserId actorId) const
+void Participation::VerifyBirthdayOwner(const UserId userId) const
 {
-	if (actorId != m_ownerId && actorId != m_organizer)
+	if (userId != m_ownerId && userId != m_organizer)
 	{
 		throw std::runtime_error("Управлять этим праздником может только именинник");
 	}
 }
 
-void Participation::VerifyAccountAccept(const UserId actorId) const
+void Participation::VerifyUserAccept(const UserId userId) const
 {
-	if (actorId == m_ownerId)
+	if (userId == m_ownerId)
 	{
 		throw std::runtime_error("Просматривать обсуждение именинник не может");
 	}
 }
 
-void Participation::VerifyConfirmedEmail(const Account& actor, const std::string& email)
+void Participation::VerifyConfirmedEmail(const User& user, const std::string& email)
 {
-	if (actor.m_confirmedEmail != email)
+	if (user.m_confirmedEmail != email)
 	{
 		throw std::runtime_error("Подтвердите адрес почты, на который отправлено приглашение");
 	}
 }
 
-void Participation::VerifyAccountAccess(const UserId actorId) const
+void Participation::VerifyUserAccess(const UserId userId) const
 {
-	if (!HasGuestAccess(actorId))
+	if (!HasGuestAccess(userId))
 	{
 		throw std::runtime_error("Сначала примите приглашение на этот праздник");
 	}
 }
 
-const std::map<std::string, std::optional<UserId>>& Participation::GetInvitations(const UserId actorId) const
+const std::map<std::string, std::optional<UserId>>& Participation::GetInvitations(const UserId userId) const
 {
-	VerifyBirthdayOwner(actorId);
+	VerifyBirthdayOwner(userId);
 	return m_invitations;
 }
 

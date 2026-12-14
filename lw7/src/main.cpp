@@ -4,7 +4,7 @@
 
 #include "App/Service/BirthdayService.h"
 #include "App/Service/BirthdayQueryService.h"
-#include "Infrastructure/Repository/AccountRepository.h"
+#include "Infrastructure/Repository/UserRepository.h"
 #include "App/Service/ParticipationService.h"
 #include "App/Service/SessionService.h"
 #include "Infrastructure/Controller.h"
@@ -33,16 +33,16 @@
 int main()
 {
 	SessionRepository session;
-	AccountRepository accounts(MockAccounts(), MockPasswords());
+	UserRepository users(MockUsers(), MockPasswords());
 	BirthdayRepository birthdayRepository;
 	ParticipationRepository participationRepository;
-	AccountDomainService accountDomain{ session, accounts };
+	UserService userService{ session, users };
 	BirthdayDomainService birthdayDomain{ birthdayRepository };
 	ParticipationDomainService participationDomain{ participationRepository };
-	ParticipationService participationService{ accountDomain, birthdayDomain, participationDomain };
-	BirthdayService birthdayService{ accountDomain, birthdayDomain };
-	BirthdayQueryService queries{ accountDomain, birthdayDomain, participationDomain };
-	SessionService sessionService(accountDomain);
+	ParticipationService participationService{ userService, birthdayDomain, participationDomain };
+	BirthdayService birthdayService{ userService, birthdayDomain };
+	BirthdayQueryService queries{ userService, birthdayDomain, participationDomain };
+	SessionService sessionService(userService);
 	LoadMockBirthdays(birthdayDomain);
 
 	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@example.com, boris@example.com, vera@example.com" << std::endl;

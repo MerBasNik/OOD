@@ -21,18 +21,18 @@ Birthday::Birthday(const int birthdayId, const UserId organizer, const UserId ow
 {
 }
 
-void Birthday::Rename(const UserId actorId, std::string name)
+void Birthday::Rename(const UserId userId, std::string name)
 {
-	if (!CanManage(actorId))
+	if (!CanManage(userId))
 	{
 		throw std::runtime_error("Изменить название может организатор или именинник");
 	}
 	m_name = std::move(name);
 }
 
-void Birthday::SetWishes(const UserId actorId, std::vector<std::string> wishes)
+void Birthday::SetWishes(const UserId userId, std::vector<std::string> wishes)
 {
-	RequireOwner(actorId);
+	RequireOwner(userId);
 	m_wishes = std::move(wishes);
 }
 
@@ -46,14 +46,14 @@ UserId Birthday::GetOwnerId() const
 	return m_ownerId;
 }
 
-bool Birthday::IsOwner(const UserId actorId) const
+bool Birthday::IsOwner(const UserId userId) const
 {
-	return m_ownerId == actorId;
+	return m_ownerId == userId;
 }
 
-void Birthday::RequireOwner(const UserId actorId) const
+void Birthday::RequireOwner(const UserId userId) const
 {
-	if (!IsOwner(actorId))
+	if (!IsOwner(userId))
 	{
 		throw std::runtime_error("Управлять этим праздником может только именинник");
 	}
