@@ -12,7 +12,7 @@ class UserService
 {
 public:
 	UserService(SessionRepositoryInterface& session, UserRepositoryInterface& users);
-	User Current() const;
+	User GetCurrent() const;
 	User Resolve(const std::string& login) const;
 	void Logout() const;
 	void Login(const std::string& login, const std::string& password) const;

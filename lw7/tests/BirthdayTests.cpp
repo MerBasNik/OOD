@@ -25,9 +25,9 @@ class BirthdayTest : public ::testing::Test
 public:
 	void InviteUser(const int id, const User& owner, const User& guest)
 	{
-		session.SetUser(owner);
+		sessionRepository.SetUser(owner);
 		participationService.Invite(id, *guest.m_confirmedEmail);
-		session.SetUser(guest);
+		sessionRepository.SetUser(guest);
 		participationService.Accept(id, *guest.m_confirmedEmail);
 	}
 
@@ -35,15 +35,15 @@ public:
 	{
 		InviteUser(firstId, anna, vera);
 		participationService.Create(firstId, "подарок на др");
-		session.SetUser(anna);
+		sessionRepository.SetUser(anna);
 		participationService.Invite(firstId, *boris.m_confirmedEmail);
 	}
 
 	void SetUp() override
 	{
-		session.SetUser(anna);
+		sessionRepository.SetUser(anna);
 		birthdayService.Create(CreateBirthdayInput("праздник ани", { "атлас" }));
-		session.SetUser(boris);
+		sessionRepository.SetUser(boris);
 		birthdayService.Create(CreateBirthdayInput("праздник бориса", { "велосипед" }));
 	}
 	void CreateBirthday(std::string name, std::vector<std::string> wishes)
@@ -52,15 +52,15 @@ public:
 	}
 
 	UserRepository users{ { { "anna", anna }, { "boris", boris }, { "vera", vera } } };
-	SessionRepository session;
+	SessionRepository sessionRepository;
 	BirthdayRepository birthdayRepository;
 	ParticipationRepository participationRepository;
-	UserService userService{ session, users };
+	UserService userService{ sessionRepository, users };
 	BirthdayDomainService birthdayDomain{ birthdayRepository };
 	ParticipationDomainService participationDomain{ participationRepository };
 	ParticipationService participationService{ userService, birthdayDomain, participationDomain };
 	BirthdayService birthdayService{ userService, birthdayDomain };
-	BirthdayQueryService queries{ userService, birthdayDomain, participationDomain };
+	BirthdayQueryService queries{ participationRepository, birthdayRepository, sessionRepository };
 };
 
 TEST(ParticipationDomain, RepeatedInvite)
@@ -100,7 +100,7 @@ TEST(ParticipationDomain, RepeatedPostsStaySeparate)
 
 TEST_F(BirthdayTest, CreateBirthdayFailed)
 {
-	session.SetUser(std::nullopt);
+	sessionRepository.SetUser(std::nullopt);
 	EXPECT_THROW(CreateBirthday("праздник ивана", {}), std::runtime_error);
 }
 
@@ -108,7 +108,7 @@ TEST_F(BirthdayTest, ClosedActionsWhenUnconfirmedEmail)
 {
 	PrepareInvitation();
 	const User user{ boris.m_userId, std::nullopt };
-	session.SetUser(user);
+	sessionRepository.SetUser(user);
 	EXPECT_THROW(participationService.Accept(firstId, *boris.m_confirmedEmail), std::runtime_error);
 	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetWishes(firstId), std::runtime_error);
@@ -118,7 +118,7 @@ TEST_F(BirthdayTest, ClosedActionsAfterConfirmedWrongEmail)
 {
 	PrepareInvitation();
 	const User user{ boris.m_userId, "work@example.com" };
-	session.SetUser(user);
+	sessionRepository.SetUser(user);
 	EXPECT_THROW(participationService.Accept(firstId, *boris.m_confirmedEmail), std::runtime_error);
 	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetWishes(firstId), std::runtime_error);
@@ -147,7 +147,7 @@ TEST_F(BirthdayTest, LoginIsRequire)
 {
 	InviteUser(firstId, anna, vera);
 	participationService.Create(firstId, "привет");
-	session.SetUser(std::nullopt);
+	sessionRepository.SetUser(std::nullopt);
 	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
 	EXPECT_THROW(participationService.Create(firstId, "иван"), std::runtime_error);
 	EXPECT_THROW(participationService.Invite(firstId, *boris.m_confirmedEmail), std::runtime_error);
@@ -160,23 +160,23 @@ TEST_F(BirthdayTest, LoginIsRequire)
 
 TEST_F(BirthdayTest, CannotInviteUnexistsBirthday)
 {
-	session.SetUser(anna);
+	sessionRepository.SetUser(anna);
 	int missing = 100;
 	EXPECT_THROW(participationService.Invite(missing, *vera.m_confirmedEmail), std::runtime_error);
 }
 
 TEST_F(BirthdayTest, CreatorUserAccess)
 {
-	session.SetUser(boris);
+	sessionRepository.SetUser(boris);
 	birthdayService.CreateFor("anna", "Сюрприз");
 	birthdayService.Rename(3, "Юбилей");
 	birthdayService.SetDate(3, "13-12-2027");
 	EXPECT_TRUE(queries.GetWishes(3).empty());
 	participationService.Create(3, "Подарок");
 	EXPECT_THROW(birthdayService.SetWishes(3, { "Книга" }), std::runtime_error);
-	session.SetUser(anna);
+	sessionRepository.SetUser(anna);
 	birthdayService.SetWishes(3, { "Книга" });
-	session.SetUser(vera);
+	sessionRepository.SetUser(vera);
 	InviteUser(3, boris, vera);
 	EXPECT_EQ(queries.GetWishes(3), std::vector<std::string>{ "Книга" });
 	participationService.Accept(3, *vera.m_confirmedEmail);

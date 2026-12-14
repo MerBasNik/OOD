@@ -22,7 +22,7 @@ User SessionService::Resolve(const std::string& name) const
 
 std::string SessionService::ConfirmedEmail() const
 {
-	const auto user = m_userService.Current();
+	const auto user = m_userService.GetCurrent();
 	if (!user.m_confirmedEmail)
 	{
 		throw std::runtime_error("Сначала подтвердите свой адрес электронной почты.");

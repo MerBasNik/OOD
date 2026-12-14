@@ -32,16 +32,16 @@
 
 int main()
 {
-	SessionRepository session;
+	SessionRepository sessionRepository;
 	UserRepository users(MockUsers(), MockPasswords());
 	BirthdayRepository birthdayRepository;
 	ParticipationRepository participationRepository;
-	UserService userService{ session, users };
+	UserService userService{ sessionRepository, users };
 	BirthdayDomainService birthdayDomain{ birthdayRepository };
 	ParticipationDomainService participationDomain{ participationRepository };
 	ParticipationService participationService{ userService, birthdayDomain, participationDomain };
 	BirthdayService birthdayService{ userService, birthdayDomain };
-	BirthdayQueryService queries{ userService, birthdayDomain, participationDomain };
+	BirthdayQueryService queries{ participationRepository, birthdayRepository, sessionRepository };
 	SessionService sessionService(userService);
 	LoadMockBirthdays(birthdayDomain);
 

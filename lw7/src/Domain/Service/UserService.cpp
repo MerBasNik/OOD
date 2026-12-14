@@ -10,7 +10,7 @@ UserService::UserService(SessionRepositoryInterface& session, UserRepositoryInte
 {
 }
 
-User UserService::Current() const
+User UserService::GetCurrent() const
 {
 	auto user = m_sessionRepository.GetCurrent();
 	if (!user)
@@ -47,7 +47,7 @@ void UserService::Notify(const UserId user, std::string message) const
 
 std::vector<std::string> UserService::Inbox() const
 {
-	return m_usersRepository.Inbox(Current().m_userId);
+	return m_usersRepository.Inbox(GetCurrent().m_userId);
 }
 
 void UserService::Logout() const

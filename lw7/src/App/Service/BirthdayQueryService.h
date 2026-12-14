@@ -6,21 +6,25 @@
 #define OOD_BIRTHDAYQUERYSERVICE_H
 
 #include "App/Data/BirthdayData.h"
-#include "Domain/Service/BirthdayDomainService.h"
-#include "Domain/Service/ParticipationDomainService.h"
-#include "Domain/Service/UserService.h"
+#include "Domain/Repository/BirthdayRepositoryInterface.h"
+#include "Domain/Repository/ParticipationRepositoryInterface.h"
+#include "Domain/Repository/SessionRepositoryInterface.h"
 
 class BirthdayQueryService
 {
 public:
-	BirthdayQueryService(const UserService& userService, const BirthdayDomainService& birthdayService, const ParticipationDomainService& participationService);
+	BirthdayQueryService(const ParticipationRepositoryInterface& participationRepository, const BirthdayRepositoryInterface& birthdayRepository, const SessionRepositoryInterface& sessionRepository);
 	std::vector<BirthdayData> GetVisibleBirthdays() const;
 	std::vector<std::string> GetWishes(int id) const;
 
 private:
-	const UserService& m_userService;
-	const BirthdayDomainService& m_birthdayService;
-	const ParticipationDomainService& m_participationService;
+	User GetCurrent() const;
+	Birthday Require(int id) const;
+	bool HasAccess(int id, UserId user) const;
+
+	const ParticipationRepositoryInterface& m_participationsRepository;
+	const BirthdayRepositoryInterface& m_birthdaysRepository;
+	const SessionRepositoryInterface& m_sessionRepository;
 };
 
 #endif
