@@ -125,7 +125,7 @@ void Run(const std::string& command, std::istream& args, const SessionService& s
 	}
 	else if (command == "create")
 	{
-		int id = ReadBirthdayId(args);
+		const int id = ReadBirthdayId(args);
 		std::string login, name;
 		RequireArgument(args >> login);
 		RequireArgument(std::getline(args >> std::ws, name));
@@ -133,7 +133,7 @@ void Run(const std::string& command, std::istream& args, const SessionService& s
 	}
 	else if (command == "date")
 	{
-		int id = ReadBirthdayId(args);
+		const int id = ReadBirthdayId(args);
 		std::string date;
 		RequireArgument(args >> date);
 		birthdayService.SetDate(id, date);
@@ -142,7 +142,7 @@ void Run(const std::string& command, std::istream& args, const SessionService& s
 	{
 		for (const auto& [email, user] : participationService.GetInvitations(ReadBirthdayId(args)))
 		{
-			std::cout << email << (user ? " — участник" : " — приглашён") << '\n';
+			std::cout << email << (user ? " - участник" : " - приглашен") << '\n';
 		}
 	}
 	else if (command == "inbox")
