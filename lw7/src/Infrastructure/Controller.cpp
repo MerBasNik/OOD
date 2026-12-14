@@ -9,8 +9,8 @@
 
 void Help()
 {
-	std::cout << "login <логин> - войти по паролю\nlogout - выйти\n"
-				 "create <номер> <логин именинника> <название> - создать праздник и обсуждение\n"
+	std::cout << "login <логин> <пароль> - войти\nlogout - выйти\n"
+				 "create <логин именинника> <название> - создать праздник и обсуждение\n"
 				 "date <номер> <дд-мм-гггг> - изменить дату\n"
 				 "people <номер> - участники и приглашенные\n"
 				 "inbox - мои уведомления\n"
@@ -42,9 +42,8 @@ static int ReadBirthdayId(std::istream& args)
 static void Login(std::istream& args, const SessionService& sessionService)
 {
 	std::string user;
-	RequireArgument(args >> user);
-	std::cout << "Пароль: " << std::endl;
 	std::string password;
+	RequireArgument(args >> user);
 	RequireArgument(args >> password);
 	sessionService.Login(user, password);
 	std::cout << "Текущий пользователь " << user << std::endl;
@@ -112,7 +111,7 @@ static void ShowParticipationMessages(std::istream& args, const ParticipationSer
 	}
 	for (const auto& message : messages)
 	{
-		std::cout << "<" << message.m_author << ">" << message.m_text << std::endl;
+		std::cout << "'" << message.m_author << "'" << message.m_text << std::endl;
 	}
 }
 
@@ -125,11 +124,10 @@ void Run(const std::string& command, std::istream& args, const SessionService& s
 	}
 	else if (command == "create")
 	{
-		const int id = ReadBirthdayId(args);
 		std::string login, name;
 		RequireArgument(args >> login);
 		RequireArgument(std::getline(args >> std::ws, name));
-		birthdayService.CreateFor(id, login, name);
+		birthdayService.CreateFor(login, name);
 	}
 	else if (command == "date")
 	{

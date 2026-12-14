@@ -14,7 +14,7 @@ class BirthdayService
 public:
 	BirthdayService(const UserService& userService, const BirthdayDomainService& birthdayService);
 	void Create(const CreateBirthdayInput& input) const;
-	void CreateFor(int id, const std::string& login, const std::string& name) const;
+	void CreateFor(const std::string& login, const std::string& name) const;
 	void SetDate(int id, const std::string& date) const;
 	void Rename(int id, std::string name) const;
 	void SetWishes(int id, std::vector<std::string> wishes) const;

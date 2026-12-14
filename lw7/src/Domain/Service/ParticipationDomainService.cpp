@@ -5,7 +5,7 @@
 #include "ParticipationDomainService.h"
 
 ParticipationDomainService::ParticipationDomainService(ParticipationRepositoryInterface& participations)
-		: m_participationsRepository(participations)
+	: m_participationsRepository(participations)
 {
 }
 

@@ -8,13 +8,13 @@
 #include <stdexcept>
 #include <utility>
 
-Birthday::Birthday(const int birthdayId, const UserId ownerId, std::string name)
-	: Birthday(birthdayId, ownerId, ownerId, std::move(name))
+Birthday::Birthday(const UserId ownerId, std::string name)
+	: Birthday(ownerId, ownerId, std::move(name))
 {
 }
 
-Birthday::Birthday(const int birthdayId, const UserId organizer, const UserId ownerId, std::string name)
-	: m_birthdayId(birthdayId)
+Birthday::Birthday(const UserId organizer, const UserId ownerId, std::string name)
+	: m_birthdayId(++m_birthdayCount)
 	, m_organizer(organizer)
 	, m_ownerId(ownerId)
 	, m_name(std::move(name))

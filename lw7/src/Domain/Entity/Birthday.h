@@ -9,11 +9,13 @@
 #include <string>
 #include <vector>
 
+inline int m_birthdayCount = 0;
+
 class Birthday
 {
 public:
-	Birthday(int birthdayId, UserId ownerId, std::string name);
-	Birthday(int birthdayId, UserId organizer, UserId ownerId, std::string name);
+	Birthday(UserId ownerId, std::string name);
+	Birthday(UserId organizer, UserId ownerId, std::string name);
 	UserId GetOrganizerId() const;
 	bool CanManage(UserId user) const;
 	void SetDate(UserId user, const std::string& date);

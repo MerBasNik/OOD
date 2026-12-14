@@ -42,13 +42,13 @@ public:
 	void SetUp() override
 	{
 		session.SetUser(anna);
-		birthdayService.Create(CreateBirthdayInput(firstId, "праздник ани", { "атлас" }));
+		birthdayService.Create(CreateBirthdayInput("праздник ани", { "атлас" }));
 		session.SetUser(boris);
-		birthdayService.Create(CreateBirthdayInput(secondId, "праздник бориса", { "велосипед" }));
+		birthdayService.Create(CreateBirthdayInput("праздник бориса", { "велосипед" }));
 	}
-	void CreateBirthday(int id, std::string name, std::vector<std::string> wishes)
+	void CreateBirthday(std::string name, std::vector<std::string> wishes)
 	{
-		birthdayService.Create(CreateBirthdayInput(id, std::move(name), std::move(wishes)));
+		birthdayService.Create(CreateBirthdayInput(std::move(name), std::move(wishes)));
 	}
 
 	UserRepository users{ { { "anna", anna }, { "boris", boris }, { "vera", vera } } };
@@ -98,15 +98,10 @@ TEST(ParticipationDomain, RepeatedPostsStaySeparate)
 	EXPECT_EQ(messages[1].m_author, boris.m_userId);
 }
 
-TEST_F(BirthdayTest, ExistsBirthdayCreation)
-{
-	EXPECT_THROW(CreateBirthday(firstId, "abc", {}), std::runtime_error);
-}
-
 TEST_F(BirthdayTest, CreateBirthdayFailed)
 {
 	session.SetUser(std::nullopt);
-	EXPECT_THROW(CreateBirthday(3, "праздник ивана", {}), std::runtime_error);
+	EXPECT_THROW(CreateBirthday("праздник ивана", {}), std::runtime_error);
 }
 
 TEST_F(BirthdayTest, ClosedActionsWhenUnconfirmedEmail)
@@ -173,7 +168,7 @@ TEST_F(BirthdayTest, CannotInviteUnexistsBirthday)
 TEST_F(BirthdayTest, CreatorUserAccess)
 {
 	session.SetUser(boris);
-	birthdayService.CreateFor(3, "anna", "Сюрприз");
+	birthdayService.CreateFor("anna", "Сюрприз");
 	birthdayService.Rename(3, "Юбилей");
 	birthdayService.SetDate(3, "13-12-2027");
 	EXPECT_TRUE(queries.GetWishes(3).empty());

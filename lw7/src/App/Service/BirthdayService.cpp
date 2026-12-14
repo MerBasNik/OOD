@@ -15,7 +15,7 @@ BirthdayService::BirthdayService(const UserService& userService, const BirthdayD
 void BirthdayService::Create(const CreateBirthdayInput& input) const
 {
 	const auto user = m_userService.Current();
-	Birthday birthday(input.GetBirthdayId(), user.m_userId, input.GetBirthdayName());
+	Birthday birthday(user.m_userId, input.GetBirthdayName());
 	birthday.SetWishes(user.m_userId, input.GetWishes());
 	m_birthdayService.Add(birthday);
 }
@@ -36,11 +36,11 @@ void BirthdayService::SetWishes(const int id, std::vector<std::string> wishes) c
 	m_birthdayService.Save(birthday);
 }
 
-void BirthdayService::CreateFor(const int id, const std::string& login, const std::string& name) const
+void BirthdayService::CreateFor(const std::string& login, const std::string& name) const
 {
 	const auto organizer = m_userService.Current();
 	const auto owner = m_userService.Resolve(login);
-	Birthday birthday(id, organizer.m_userId, owner.m_userId, name);
+	Birthday birthday(organizer.m_userId, owner.m_userId, name);
 	m_birthdayService.Add(birthday);
 	if (!birthday.IsOwner(organizer.m_userId))
 	{

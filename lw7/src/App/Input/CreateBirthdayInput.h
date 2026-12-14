@@ -11,13 +11,11 @@
 class CreateBirthdayInput
 {
 public:
-	CreateBirthdayInput(int birthdayId, std::string name, std::vector<std::string> wishes);
-	int GetBirthdayId() const;
+	CreateBirthdayInput(std::string name, std::vector<std::string> wishes);
 	const std::string& GetBirthdayName() const;
 	const std::vector<std::string>& GetWishes() const;
 
 private:
-	int m_birthdayId = 0;
 	std::string m_name;
 	std::vector<std::string> m_wishes;
 };
