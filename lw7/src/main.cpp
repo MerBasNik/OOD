@@ -2,16 +2,17 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "App/Service/BirthdayQueryService.h"
-#include "App/Service/BirthdayService.h"
-#include "App/Service/ParticipationService.h"
-#include "App/Service/SessionService.h"
-#include "Domain/MockData.h"
-#include "Infrastructure/Controller.h"
-#include "Infrastructure/Repository/BirthdayRepository.h"
-#include "Infrastructure/Repository/ParticipationRepository.h"
-#include "Infrastructure/Repository/SessionRepository.h"
-#include "Infrastructure/Repository/UserRepository.h"
+#include "Event/App/Service/BirthdayQueryService.h"
+#include "Event/App/Service/BirthdayService.h"
+#include "Participation/App/Service/ParticipationService.h"
+#include "Account/App/Service/AccountService.h"
+#include "User/Data/MockData.h"
+#include "Controllers/Controller.h"
+#include "Event/Infrastructure/Repository/BirthdayRepository.h"
+#include "Participation/Infrastructure/Repository/ParticipationRepository.h"
+#include "Account/Infrastructure/Repository/AccountRepository.h"
+#include "Notifications/Infrastructure/Repository/InboxRepository.h"
+#include "User/Infrastructure/Repository/UserRepository.h"
 #include <iostream>
 
 // TODO нужно продумать аутентификацию пользователей
@@ -32,17 +33,22 @@
 
 int main()
 {
-	SessionRepository sessionRepository;
+	AccountRepository accountRepository;
 	UserRepository users(MockUsers(), MockPasswords());
 	BirthdayRepository birthdayRepository;
 	ParticipationRepository participationRepository;
-	UserService userService{ sessionRepository, users };
+	InboxRepository inbox;
+	InboxDomainService inboxDomain{ inbox };
+	InboxAppService inboxService{ inboxDomain };
+	UserDomainService userDomainService{ users };
+	UserAppService userAppService{ userDomainService };
+	AccountDomainService accountDomainService{ accountRepository };
+	AccountService accountService{ accountDomainService, userAppService, inboxService };
 	BirthdayDomainService birthdayDomain{ birthdayRepository };
 	ParticipationDomainService participationDomain{ participationRepository };
-	ParticipationService participationService{ userService, birthdayDomain, participationDomain };
-	BirthdayService birthdayService{ userService, birthdayDomain };
-	BirthdayQueryService queries{ participationRepository, birthdayRepository, sessionRepository };
-	SessionService sessionService(userService);
+	ParticipationService participationService{ accountService, birthdayDomain, participationDomain, inboxService };
+	BirthdayService birthdayService{ accountService, birthdayDomain, inboxService };
+	BirthdayQueryService queries{ participationRepository, birthdayRepository, accountRepository };
 	LoadMockBirthdays(birthdayDomain);
 
 	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@example.com, boris@example.com, vera@example.com" << std::endl;
@@ -59,7 +65,7 @@ int main()
 		}
 		try
 		{
-			Run(command, args, sessionService, birthdayService, queries, participationService);
+			Run(command, args, accountService, birthdayService, queries, participationService);
 		}
 		catch (const std::exception& error)
 		{

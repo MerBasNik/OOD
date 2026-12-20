@@ -1,19 +1,25 @@
 # Лабораторная работа 7. Сервис организации дней рождения
 
-При запуске сеанс пуст. Введите логин и пароль одной командой, например `login anna anna`. Учебные пары:
+При запуске сеанс пуст. Введите логин и пароль одной командой, например `login anna anna`. Учебные
+пары:
 `anna / anna`, `boris / boris`, `vera / vera`. Команда `logout` завершает сеанс
 
 ## Команды консоли
 
 | Команда                     | Действие                                                               |
 |-----------------------------|------------------------------------------------------------------------|
-| `login <имя>`               | Войти, введя пароль по приглашению                                     |
+| `login <имя> <пароль>`      | Войти в аккаунт                                                        |
 | `birthdays`                 | Показать свои праздники и праздники, к которым получен гостевой доступ |
 | `invite <праздник> <почта>` | Пригласить гостя на свой праздник                                      |
 | `accept <праздник>`         | Принять приглашение на подтвержденный адрес текущего пользователя      |
 | `wishes <праздник>`         | Посмотреть список пожеланий                                            |
 | `post <праздник> <текст>`   | Опубликовать сообщение от своего имени                                 |
 | `chat <праздник>`           | Прочитать переписку целиком с указанием авторов                        |
+| `create <логин> <название>` | Создать праздник для выбранного именинника                             |
+| `date <номер> <дд-мм-гггг>` | Указать дату                                                           |
+| `people <номер>`            | Показать приглашённых и участников                                     |
+| `inbox`                     | Прочитать свои уведомления                                             |
+| `logout`                    | Выйти из аккаунта                                                      |
 | `help`                      | Вывести справку                                                        |
 
 ## Причины отказа
@@ -31,99 +37,149 @@
 - Для просмотра пожеланий или участия в переписке у пользователя нет доступа к этому празднику.
 - Именинник пытается открыть переписку или написать в чат своего праздника.
 
+## Пользователи и аккаунты
+
+- `src/User` хранит данные пользователей, ищет их по логину и проверяет пароль.
+- `src/Account` отвечает за вход, выход и получение текущего пользователя.
+
+## Диаграмма компонентов
+
+Стрелка идёт от вызывающего компонента к его зависимости. Пунктиром показано чтение
+через репозитории. В `main.cpp` создаются сервисы и репозитории в памяти.
+Перед запуском консоли `MockData` задаёт пользователей, пароли и два праздника.
+
+```mermaid
+flowchart TB
+    CLI["Controllers · команды консоли"]
+    subgraph Event["Event · мероприятия"]
+        Commands["BirthdayService"]
+        Queries["BirthdayQueryService"]
+        Events["BirthdayDomainService"]
+        Store["BirthdayRepository"]
+        Commands --> Events --> Store
+        Queries -.-> Store
+    end
+    Guests["Participation · приглашения и чат"]
+    Account["Account · текущий пользователь"]
+    Users["User · поиск и проверка пароля"]
+    Inbox["Notifications · личные уведомления"]
+    CLI --> Commands
+    CLI --> Queries
+    CLI --> Guests
+    CLI --> Account
+    Guests -->|получить праздник| Events
+    Guests --> Account
+    Commands --> Account
+    Queries -.->|ParticipationRepository| Guests
+    Queries -.->|AccountRepository| Account
+    Account --> Users
+    Account -->|прочитать| Inbox
+    Commands -->|уведомить именинника| Inbox
+    Guests -->|уведомить организатора| Inbox
+```
+
+[Карта контекстов](birthday-service.md#карта-контекстов) показывает, какие данные передают компоненты.
+
 ## Диаграмма классов
+
+### Предметная модель
+
+`Birthday` и `Participation` связаны номером праздника. До первой записи об участии
+объект `Participation` может отсутствовать в репозитории. В приглашениях каждому адресу
+соответствует пустое значение или идентификатор принявшего приглашение пользователя.
 
 ```mermaid
 classDiagram
     class Birthday {
-        int m_birthdayId
-        int m_ownerId
-        string m_name
-        vector~string~ m_wishes
-        Rename(user, name)
-        SetWishes(user, wishes)
+        -int m_birthdayId
+        -UserId m_organizerId
+        -UserId m_birthdayBoyId
+        -string m_name
+        -string m_date
+        -vector~string~ m_wishes
+        +CanManage(user) bool
+        +IsBirthdayBoy(userId) bool
+        +SetWishes(userId, wishes)
+        +SetDate(user, date)
+        +Rename(userId, name)
     }
     class Participation {
-        int m_birthdayId
-        int m_ownerId
-        map~string, optional<int>~ m_invitations
-        vector~Message~ m_messages
-        Invite(user, address)
-        Accept(user, address)
-        HasGuestAccess(user)
-        Create(user, text)
-        GetParticipationMessages(user)
-    }
-    class Message {
-        int m_birthdayId
-        int m_author
-        string m_text
+        -int m_birthdayId
+        -UserId m_organizerId
+        -UserId m_birthdayBoyId
+        -map m_invitations
+        +Invite(userId, email)
+        +Accept(user, email) bool
+        +HasGuestAccess(userId) bool
+        +Create(author, text)
+        +GetParticipationMessages(userId)
     }
     class User {
-        int m_userId
-        optional~string~ m_confirmedEmail
+        +UserId m_userId
+        +optional~string~ m_confirmedEmail
+        +string m_name
     }
-    class BirthdayData {
-        int m_birthdayId
-        string m_name
+    class Message {
+        +int m_birthdayId
+        +UserId m_author
+        +string m_authorName
+        +string m_text
     }
-    class CreateBirthdayInput {
-        int m_birthdayId
-        string m_name
-        vector~string~ m_wishes
-    }
-    class BirthdayService {
-        Create(input)
-        GetVisibleBirthdays()
-        GetWishes(id)
-        Rename(id, name)
-        SetWishes(id, wishes)
-    }
-    class ParticipationService {
-        Invite(id, email)
-        Accept(id, email)
-        Create(id, text)
-        GetParticipationMessages(id)
-        GetGuestBirthdayIds(userId)
-        HasAccess(id, userId)
-    }
-    class SessionService {
-        Login(name, password)
-        ConfirmedEmail()
-    }
-    class BirthdayRepositoryInterface {
-        GetById(birthdayId)
-        GetAll()
-        Add(birthday)
-        Save(birthday)
-    }
-    class ParticipationRepositoryInterface {
-        Find(birthdayId)
-        Save(participation)
-    }
-    class SessionRepositoryInterface {
-        GetCurrent()
-        SetUser(user)
-    }
-    class BirthdayReadRepositoryInterface {
-        GetById(birthdayId)
-        GetAll()
-    }
-    class BirthdayRepository
-    class ParticipationRepository
-    class SessionRepository
-    Participation "1" *-- "*" Message
-    Participation ..> User
-    BirthdayService ..> SessionRepositoryInterface
-    BirthdayService ..> BirthdayRepositoryInterface
-    BirthdayService ..> ParticipationService
-    BirthdayService ..> BirthdayData
-    BirthdayService ..> CreateBirthdayInput
-    ParticipationService ..> SessionRepositoryInterface
-    ParticipationService ..> BirthdayReadRepositoryInterface
-    ParticipationService ..> ParticipationRepositoryInterface
-    SessionService ..> SessionRepositoryInterface
+    Birthday "1" -- "0..1" Participation : m_birthdayId
+    Participation "1" *-- "0..*" Message : m_messages
+    Participation ..> User : Accept, Create
+    Message "0..*" --> "1" User : m_author
+```
+
+### Сервисы и запросы
+
+`BirthdayQueryService` получает полные интерфейсы трёх репозиториев и использует
+их методы чтения. Остальные прикладные сервисы обращаются к данным через доменные сервисы.
+
+```mermaid
+classDiagram
+    BirthdayService ..> CreateBirthdayInput : Create
+    BirthdayService --> BirthdayDomainService
+    BirthdayService --> AccountService
+    BirthdayService --> InboxAppService
+    ParticipationService --> BirthdayDomainService
+    ParticipationService --> ParticipationDomainService
+    ParticipationService --> AccountService
+    ParticipationService --> InboxAppService
+    AccountService --> UserAppService
+    AccountService --> AccountDomainService
+    AccountService --> InboxAppService
+    UserAppService --> UserDomainService
+    InboxAppService --> InboxDomainService
+    BirthdayQueryService ..> BirthdayData : GetVisibleBirthdays
+    BirthdayQueryService --> BirthdayRepositoryInterface
+    BirthdayQueryService --> ParticipationRepositoryInterface
+    BirthdayQueryService --> AccountRepositoryInterface
+```
+
+### Доменные сервисы и репозитории
+
+Сплошная стрелка с треугольником обозначает наследование интерфейсов,
+пунктирная с треугольником — реализацию интерфейса репозиторием.
+
+```mermaid
+classDiagram
+    direction LR
+    BirthdayDomainService --> BirthdayRepositoryInterface
     BirthdayRepository ..|> BirthdayRepositoryInterface
+    BirthdayRepositoryInterface --|> BirthdayReadRepositoryInterface
+    BirthdayReadRepositoryInterface ..> Birthday
+    ParticipationDomainService --> ParticipationRepositoryInterface
     ParticipationRepository ..|> ParticipationRepositoryInterface
-    SessionRepository ..|> SessionRepositoryInterface
+    ParticipationRepositoryInterface --|> ParticipationReadRepositoryInterface
+    ParticipationReadRepositoryInterface ..> Participation
+    AccountDomainService --> AccountRepositoryInterface
+    AccountRepository ..|> AccountRepositoryInterface
+    AccountRepositoryInterface --|> AccountReadRepositoryInterface
+    AccountReadRepositoryInterface ..> User
+    UserDomainService --> UserRepositoryInterface
+    UserRepository ..|> UserRepositoryInterface
+    UserRepositoryInterface ..> User
+    InboxDomainService --> InboxRepositoryInterface
+    InboxRepository ..|> InboxRepositoryInterface
 ```
