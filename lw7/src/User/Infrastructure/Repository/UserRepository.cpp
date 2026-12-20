@@ -5,9 +5,8 @@
 #include "User/Infrastructure/Repository/UserRepository.h"
 #include <utility>
 
-UserRepository::UserRepository(std::map<std::string, User> users, std::map<std::string, std::string> passwords)
-	: m_passwords(std::move(passwords))
-	, m_users(std::move(users))
+UserRepository::UserRepository(std::map<std::string, User> users)
+	: m_users(std::move(users))
 {
 }
 
@@ -19,14 +18,4 @@ std::optional<User> UserRepository::Find(const std::string& login) const
 		return std::nullopt;
 	}
 	return it->second;
-}
-
-std::optional<User> UserRepository::Authenticate(const std::string& login, const std::string& password) const
-{
-	auto found = m_passwords.find(login);
-	if (found == m_passwords.end() || found->second != password)
-	{
-		return std::nullopt;
-	}
-	return Find(login);
 }

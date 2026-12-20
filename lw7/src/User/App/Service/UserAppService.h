@@ -12,7 +12,6 @@ class UserAppService
 public:
 	explicit UserAppService(const UserDomainService& userDomainService);
 	User Resolve(const std::string& login) const;
-	User Authenticate(const std::string& login, const std::string& password) const;
 
 private:
 	const UserDomainService& m_userDomainService;

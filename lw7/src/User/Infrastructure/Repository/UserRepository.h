@@ -11,12 +11,10 @@
 class UserRepository : public UserRepositoryInterface
 {
 public:
-	explicit UserRepository(std::map<std::string, User> users, std::map<std::string, std::string> passwords = {});
-	std::optional<User> Authenticate(const std::string& login, const std::string& password) const override;
+	explicit UserRepository(std::map<std::string, User> users);
 	std::optional<User> Find(const std::string& login) const override;
 
 private:
-	std::map<std::string, std::string> m_passwords;
 	std::map<std::string, User> m_users;
 };
 

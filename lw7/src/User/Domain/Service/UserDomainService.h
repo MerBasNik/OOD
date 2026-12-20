@@ -10,12 +10,11 @@
 class UserDomainService
 {
 public:
-	explicit UserDomainService(UserRepositoryInterface& users);
+	explicit UserDomainService(const UserRepositoryInterface& users);
 	User Resolve(const std::string& login) const;
-	User Authenticate(const std::string& login, const std::string& password) const;
 
 private:
-	UserRepositoryInterface& m_usersRepository;
+	const UserRepositoryInterface& m_usersRepository;
 };
 
 #endif // OOD_USERDOMAINSERVICE_H

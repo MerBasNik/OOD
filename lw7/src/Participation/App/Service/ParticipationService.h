@@ -5,16 +5,16 @@
 #ifndef OOD_PARTICIPATIONSERVICE_H
 #define OOD_PARTICIPATIONSERVICE_H
 
-#include "Event/Domain/Service/BirthdayDomainService.h"
+#include "Birthday/Domain/Service/BirthdayDomainService.h"
 #include "Participation/Domain/Service/ParticipationDomainService.h"
-#include "Account/App/Service/AccountService.h"
+#include "Authorize/App/Service/AuthorizeAppService.h"
 #include "Notifications/App/Service/InboxAppService.h"
 
 class ParticipationService
 {
 public:
 	ParticipationService(
-		const AccountService& accountService,
+		const AuthorizeAppService& authorizeAppService,
 		const BirthdayDomainService& birthdayService,
 		const ParticipationDomainService& participationService,
 		InboxAppService& inboxService
@@ -22,13 +22,13 @@ public:
 	std::vector<int> GetGuestBirthdayIds(UserId userId) const;
 	std::map<std::string, std::optional<UserId>> GetInvitations(int id) const;
 	void Invite(int id, std::string email) const;
-	void Accept(int id, const std::string& email) const;
+	void Accept(int id) const;
 	void Create(int id, std::string text) const;
 	std::vector<Message> GetParticipationMessages(int id) const;
 	bool HasAccess(int id, UserId userId) const;
 
 private:
-	const AccountService& m_accountService;
+	const AuthorizeAppService& m_authorizeAppService;
 	const BirthdayDomainService& m_birthdayService;
 	const ParticipationDomainService& m_participationService;
 	InboxAppService& m_inboxService;

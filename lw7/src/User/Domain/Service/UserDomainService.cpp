@@ -5,7 +5,7 @@
 #include "User/Domain/Service/UserDomainService.h"
 #include <stdexcept>
 
-UserDomainService::UserDomainService(UserRepositoryInterface& users)
+UserDomainService::UserDomainService(const UserRepositoryInterface& users)
 	: m_usersRepository(users)
 {
 }
@@ -16,16 +16,6 @@ User UserDomainService::Resolve(const std::string& login) const
 	if (!user)
 	{
 		throw std::invalid_argument("аккаунт не найден");
-	}
-	return *user;
-}
-
-User UserDomainService::Authenticate(const std::string& login, const std::string& password) const
-{
-	auto user = m_usersRepository.Authenticate(login, password);
-	if (!user)
-	{
-		throw std::invalid_argument("неверный логин или пароль");
 	}
 	return *user;
 }

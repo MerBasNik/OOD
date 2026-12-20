@@ -13,8 +13,3 @@ User UserAppService::Resolve(const std::string& login) const
 {
 	return m_userDomainService.Resolve(login);
 }
-
-User UserAppService::Authenticate(const std::string& login, const std::string& password) const
-{
-	return m_userDomainService.Authenticate(login, password);
-}

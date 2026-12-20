@@ -1,16 +1,22 @@
 <mxfile host="app.diagrams.net">
   <diagram id="group-undo" name="Группировка и Undo">
-    <mxGraphModel dx="1053" dy="427" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1060" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="2544" dy="656" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1060" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-12" edge="1" parent="1" style="endArrow=none;dashed=1;strokeColor=#000000;" target="IOwXg3wNU1oCAcIYqomb-13">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="99" y="144" as="sourcePoint" />
+            <mxPoint x="99" y="1004" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;" value="" vertex="1">
-          <mxGeometry height="920" width="25" x="94" y="105" as="geometry" />
+          <mxGeometry height="920" width="25" x="-89" y="105" as="geometry" />
         </mxCell>
         <mxCell id="actor1" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="EditorWindow" vertex="1">
           <mxGeometry height="42" width="198" x="227" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="line1" edge="1" parent="actor1" style="endArrow=none;dashed=1;strokeColor=#000000;">
+        <mxCell id="line1" edge="1" parent="actor1" style="endArrow=none;dashed=1;strokeColor=#000000;" target="GsDXcSo0_B3IkIVkT1l--61">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="99" y="42" as="sourcePoint" />
             <mxPoint x="99" y="902" as="targetPoint" />
@@ -23,15 +29,15 @@
           <mxGeometry height="2" width="2" x="98" y="161" as="geometry" />
         </mxCell>
         <mxCell id="p12b" parent="actor1" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="611" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="702" as="geometry" />
         </mxCell>
         <mxCell id="p13a" parent="actor1" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="651" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="742" as="geometry" />
         </mxCell>
         <mxCell id="actor2" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="EditorController" vertex="1">
           <mxGeometry height="42" width="198" x="451" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="line2" edge="1" parent="actor2" style="endArrow=none;dashed=1;strokeColor=#000000;">
+        <mxCell id="line2" edge="1" parent="actor2" style="endArrow=none;dashed=1;strokeColor=#000000;" target="GsDXcSo0_B3IkIVkT1l--62">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="99" y="42" as="sourcePoint" />
             <mxPoint x="99" y="902" as="targetPoint" />
@@ -53,21 +59,21 @@
           <mxGeometry height="2" width="2" x="98" y="523" as="geometry" />
         </mxCell>
         <mxCell id="p13b" parent="actor2" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="651" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="742" as="geometry" />
         </mxCell>
         <mxCell id="p14a" parent="actor2" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="691" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="782" as="geometry" />
         </mxCell>
         <mxCell id="p17b" parent="actor2" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="811" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="902" as="geometry" />
         </mxCell>
         <mxCell id="p18a" parent="actor2" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="851" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="942" as="geometry" />
         </mxCell>
         <mxCell id="actor3" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="EditorState" vertex="1">
           <mxGeometry height="42" width="198" x="671" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="line3" edge="1" parent="actor3" style="endArrow=none;dashed=1;strokeColor=#000000;">
+        <mxCell id="line3" edge="1" parent="actor3" style="endArrow=none;dashed=1;strokeColor=#000000;" target="GsDXcSo0_B3IkIVkT1l--63">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="99" y="42" as="sourcePoint" />
             <mxPoint x="99" y="902" as="targetPoint" />
@@ -80,12 +86,12 @@
           <mxGeometry height="2" width="2" x="98" y="523" as="geometry" />
         </mxCell>
         <mxCell id="p18b" parent="actor3" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="851" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="942" as="geometry" />
         </mxCell>
         <mxCell id="actor4" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="CommandHistory" vertex="1">
           <mxGeometry height="42" width="198" x="891" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="line4" edge="1" parent="actor4" style="endArrow=none;dashed=1;strokeColor=#000000;">
+        <mxCell id="line4" edge="1" parent="actor4" style="endArrow=none;dashed=1;strokeColor=#000000;" target="GsDXcSo0_B3IkIVkT1l--64">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="99" y="42" as="sourcePoint" />
             <mxPoint x="99" y="902" as="targetPoint" />
@@ -98,18 +104,18 @@
           <mxGeometry height="2" width="2" x="98" y="321" as="geometry" />
         </mxCell>
         <mxCell id="p14b" parent="actor4" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="691" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="782" as="geometry" />
         </mxCell>
         <mxCell id="p15a" parent="actor4" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="731" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="822" as="geometry" />
         </mxCell>
         <mxCell id="p17a" parent="actor4" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="811" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="902" as="geometry" />
         </mxCell>
         <mxCell id="actor5" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="GroupShapesCommand" vertex="1">
           <mxGeometry height="42" width="198" x="1111" y="98" as="geometry" />
         </mxCell>
-        <mxCell id="line5" edge="1" parent="actor5" style="endArrow=none;dashed=1;strokeColor=#000000;">
+        <mxCell id="line5" edge="1" parent="actor5" style="endArrow=none;dashed=1;strokeColor=#000000;" target="GsDXcSo0_B3IkIVkT1l--65">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="99" y="42" as="sourcePoint" />
             <mxPoint x="99" y="902" as="targetPoint" />
@@ -128,15 +134,15 @@
           <mxGeometry height="2" width="2" x="98" y="441" as="geometry" />
         </mxCell>
         <mxCell id="p15b" parent="actor5" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="731" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="822" as="geometry" />
         </mxCell>
         <mxCell id="p16a" parent="actor5" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="771" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="862" as="geometry" />
         </mxCell>
         <mxCell id="actor6" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Arial;fontSize=16;fontStyle=1;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;" value="Document" vertex="1">
           <mxGeometry height="42" width="198" x="1331" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="line6" edge="1" parent="actor6" style="endArrow=none;dashed=1;strokeColor=#000000;">
+        <mxCell id="line6" edge="1" parent="actor6" style="endArrow=none;dashed=1;strokeColor=#000000;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="GsDXcSo0_B3IkIVkT1l--66">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="99" y="42" as="sourcePoint" />
             <mxPoint x="99" y="902" as="targetPoint" />
@@ -155,23 +161,20 @@
           <mxGeometry height="2" width="2" x="98" y="441" as="geometry" />
         </mxCell>
         <mxCell id="p16b" parent="actor6" style="ellipse;opacity=0;" vertex="1">
-          <mxGeometry height="2" width="2" x="98" y="771" as="geometry" />
-        </mxCell>
-        <mxCell id="GsDXcSo0_B3IkIVkT1l--67" edge="1" parent="1" source="before" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="actor3" value="">
-          <mxGeometry relative="1" as="geometry" />
+          <mxGeometry height="2" width="2" x="93" y="862" as="geometry" />
         </mxCell>
         <mxCell id="before" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=10;" value="Группировка B и D из A, B, C, D(E, F), H" vertex="1">
-          <mxGeometry height="30" width="1508" x="16" y="156" as="geometry" />
+          <mxGeometry height="30" width="1638" x="-114" y="156" as="geometry" />
         </mxCell>
         <mxCell id="after" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=10;" value="После группировки: A, C, H, G(B, D(E, F)) выбрана G" vertex="1">
-          <mxGeometry height="30" width="1508" x="16" y="644" as="geometry" />
+          <mxGeometry height="30" width="1638" x="-119" y="735" as="geometry" />
         </mxCell>
         <mxCell id="end" parent="1" style="rounded=0;html=0;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Arial;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;spacing=0;spacingLeft=10;" value="После Undo выбраны B и D" vertex="1">
-          <mxGeometry height="30" width="1508" x="16" y="937" as="geometry" />
+          <mxGeometry height="30" width="1638" x="-119" y="1028" as="geometry" />
         </mxCell>
         <object placeholders="1" c4Name="Группировка фигур и Undo" c4Type="ContainerScopeBoundary" c4Application="Container" label="&lt;font style=&quot;font-size: 16px&quot;&gt;&lt;b&gt;&lt;div style=&quot;text-align: left&quot;&gt;%c4Name%&lt;/div&gt;&lt;/b&gt;&lt;/font&gt;&lt;div style=&quot;text-align: left&quot;&gt;[%c4Application%]&lt;/div&gt;" id="GsDXcSo0_B3IkIVkT1l--1">
           <mxCell parent="1" style="rounded=1;fontSize=11;whiteSpace=wrap;html=1;dashed=1;arcSize=20;fillColor=none;strokeColor=#666666;fontColor=#333333;labelBackgroundColor=none;align=left;verticalAlign=bottom;labelBorderColor=none;spacingTop=0;spacing=10;dashPattern=8 4;metaEdit=1;rotatable=0;perimeter=rectanglePerimeter;noLabel=0;labelPadding=0;allowArrows=0;connectable=0;expand=0;recursiveResize=0;editable=1;pointerEvents=0;absoluteArcSize=1;points=[[0.25,0,0],[0.5,0,0],[0.75,0,0],[1,0.25,0],[1,0.5,0],[1,0.75,0],[0.75,1,0],[0.5,1,0],[0.25,1,0],[0,0.75,0],[0,0.5,0],[0,0.25,0]];" vertex="1">
-            <mxGeometry height="1021" width="1580" x="-9" y="73" as="geometry" />
+            <mxGeometry height="1146" width="1712" x="-141" y="73" as="geometry" />
           </mxCell>
         </object>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--14" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Сmd + G">
@@ -179,12 +182,14 @@
             <Array as="points">
               <mxPoint x="108" y="222.2" />
             </Array>
-            <mxPoint x="108" y="221" as="sourcePoint" />
+            <mxPoint x="-71.28" y="222.23" as="sourcePoint" />
             <mxPoint x="327.37" y="222.23" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--15" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--14" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry" />
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-183" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--17" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="GroupSelectedShapes()">
           <mxGeometry relative="1" x="-1" as="geometry">
@@ -321,22 +326,26 @@
         <mxCell id="GsDXcSo0_B3IkIVkT1l--39" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Сmd + Z">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
-              <mxPoint x="109.63" y="708.2" />
+              <mxPoint x="-75.4" y="804" />
+              <mxPoint x="-77.2" y="804" />
+              <mxPoint x="-77.2" y="805.2" />
             </Array>
-            <mxPoint x="109.63" y="707" as="sourcePoint" />
-            <mxPoint x="329" y="708.23" as="targetPoint" />
+            <mxPoint x="-75.4" y="808.32" as="sourcePoint" />
+            <mxPoint x="320" y="805.23" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--40" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--39" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1" vertex="1">
-          <mxGeometry relative="1" x="-1" as="geometry" />
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <mxPoint x="-183" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--41" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Undo()">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
-              <mxPoint x="331" y="732.2" />
+              <mxPoint x="326" y="823.2" />
             </Array>
-            <mxPoint x="331" y="731" as="sourcePoint" />
-            <mxPoint x="550.37" y="732.23" as="targetPoint" />
+            <mxPoint x="326" y="822" as="sourcePoint" />
+            <mxPoint x="545.37" y="823.23" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--42" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--41" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2" vertex="1">
@@ -345,10 +354,10 @@
         <mxCell id="GsDXcSo0_B3IkIVkT1l--43" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Undo()">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
-              <mxPoint x="551" y="758.2" />
+              <mxPoint x="546" y="849.2" />
             </Array>
-            <mxPoint x="551" y="757" as="sourcePoint" />
-            <mxPoint x="988.21" y="758.23" as="targetPoint" />
+            <mxPoint x="546" y="848" as="sourcePoint" />
+            <mxPoint x="983.21" y="849.23" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--44" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--43" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3" vertex="1">
@@ -357,10 +366,10 @@
         <mxCell id="GsDXcSo0_B3IkIVkT1l--45" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Unexecute()">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
-              <mxPoint x="991.63" y="785.2" />
+              <mxPoint x="986.63" y="876.2" />
             </Array>
-            <mxPoint x="991.63" y="784" as="sourcePoint" />
-            <mxPoint x="1211" y="785.23" as="targetPoint" />
+            <mxPoint x="986.63" y="875" as="sourcePoint" />
+            <mxPoint x="1206" y="876.23" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--46" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--45" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="4" vertex="1">
@@ -369,10 +378,10 @@
         <mxCell id="GsDXcSo0_B3IkIVkT1l--47" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="UngroupShapes()">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
-              <mxPoint x="1211.63" y="818.2" />
+              <mxPoint x="1206.63" y="909.2" />
             </Array>
-            <mxPoint x="1211.63" y="817" as="sourcePoint" />
-            <mxPoint x="1431" y="818.23" as="targetPoint" />
+            <mxPoint x="1206.63" y="908" as="sourcePoint" />
+            <mxPoint x="1426" y="909.23" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--48" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--47" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="5" vertex="1">
@@ -381,10 +390,10 @@
         <mxCell id="GsDXcSo0_B3IkIVkT1l--50" edge="1" parent="1" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;align=right;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" value="Вернуть id фигур">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
-              <mxPoint x="769.63" y="856" />
+              <mxPoint x="764.63" y="947" />
             </Array>
-            <mxPoint x="989" y="856.03" as="sourcePoint" />
-            <mxPoint x="548.82" y="856" as="targetPoint" />
+            <mxPoint x="984" y="947.03" as="sourcePoint" />
+            <mxPoint x="543.82" y="947" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--51" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--50" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6" vertex="1">
@@ -393,35 +402,35 @@
         <mxCell id="GsDXcSo0_B3IkIVkT1l--52" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Выделить B и D">
           <mxGeometry relative="1" x="-1" as="geometry">
             <Array as="points">
-              <mxPoint x="551.63" y="900.2" />
+              <mxPoint x="546.63" y="991.2" />
             </Array>
-            <mxPoint x="551.63" y="899" as="sourcePoint" />
-            <mxPoint x="771" y="900.23" as="targetPoint" />
+            <mxPoint x="546.63" y="990" as="sourcePoint" />
+            <mxPoint x="766" y="991.23" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--53" connectable="0" parent="GsDXcSo0_B3IkIVkT1l--52" style="edgeLabel;resizable=0;html=1;align=left;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="12" vertex="1">
           <mxGeometry relative="1" x="-1" as="geometry" />
         </mxCell>
-        <mxCell id="GsDXcSo0_B3IkIVkT1l--60" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&amp;nbsp;&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;EditorWindow&lt;/font&gt;&lt;/b&gt;" vertex="1">
-          <mxGeometry height="42" width="198" x="227" y="44" as="geometry" />
+        <mxCell id="GsDXcSo0_B3IkIVkT1l--60" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;View&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="42" width="198" y="100" as="geometry" />
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--61" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&amp;nbsp;&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;EditorWindow&lt;/font&gt;&lt;/b&gt;" vertex="1">
-          <mxGeometry height="42" width="198" x="227" y="1004" as="geometry" />
+          <mxGeometry height="42" width="198" x="222" y="1095" as="geometry" />
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--62" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;EditorController&lt;/span&gt;" vertex="1">
-          <mxGeometry height="42" width="198" x="451" y="1004" as="geometry" />
+          <mxGeometry height="42" width="198" x="446" y="1095" as="geometry" />
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--63" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;EditorState&lt;/span&gt;" vertex="1">
-          <mxGeometry height="42" width="198" x="671" y="1004" as="geometry" />
+          <mxGeometry height="42" width="198" x="666" y="1095" as="geometry" />
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--64" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;CommandHistory&lt;/span&gt;" vertex="1">
-          <mxGeometry height="42" width="198" x="891" y="1004" as="geometry" />
+          <mxGeometry height="42" width="198" x="886" y="1095" as="geometry" />
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--65" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;GroupShapesCommand&lt;/span&gt;" vertex="1">
-          <mxGeometry height="42" width="198" x="1111" y="1004" as="geometry" />
+          <mxGeometry height="42" width="198" x="1106" y="1095" as="geometry" />
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--66" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;span style=&quot;font-family: Arial; font-size: 16px; font-weight: 700;&quot;&gt;Document&lt;/span&gt;" vertex="1">
-          <mxGeometry height="42" width="198" x="1331" y="1002" as="geometry" />
+          <mxGeometry height="42" width="198" x="1326" y="1093" as="geometry" />
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--68" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#ffe6cc;strokeColor=#d79b00;" value="" vertex="1">
           <mxGeometry height="44.5" width="10" x="1425" y="439.75" as="geometry" />
@@ -437,6 +446,54 @@
         </mxCell>
         <mxCell id="GsDXcSo0_B3IkIVkT1l--77" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#d5e8d4;strokeColor=#82b366;" value="" vertex="1">
           <mxGeometry height="189" width="10" x="979" y="382" as="geometry" />
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-1" parent="1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#d5e8d4;strokeColor=#82b366;" value="" vertex="1">
+          <mxGeometry height="424" width="10" x="-89" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-13" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&amp;nbsp;&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;EditorWindow&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="42" width="198" x="-5" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-14" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;labelPerimeter=1;" value="Actor" vertex="1">
+          <mxGeometry height="60" width="30" x="-96.5" y="1084" as="geometry" />
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-17" edge="1" parent="1" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;align=right;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" value="Обновить рамку (показать одну общую рамку)">
+          <mxGeometry relative="1" x="-0.9614" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="98" y="618" />
+            </Array>
+            <mxPoint x="547.14" y="626.84" as="sourcePoint" />
+            <mxPoint x="98" y="618" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-18" connectable="0" parent="IOwXg3wNU1oCAcIYqomb-17" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="13" vertex="1">
+          <mxGeometry relative="1" x="0.0419" as="geometry">
+            <mxPoint x="226" y="-4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-19" edge="1" parent="1" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;align=right;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" value="Видит результат">
+          <mxGeometry relative="1" x="-1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-79" y="650" />
+            </Array>
+            <mxPoint x="95.78" y="650" as="sourcePoint" />
+            <mxPoint x="-79" y="650" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-20" connectable="0" parent="IOwXg3wNU1oCAcIYqomb-19" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="14" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry" />
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-21" edge="1" parent="1" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;align=right;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" value="Видит результат">
+          <mxGeometry relative="1" x="-0.5518" as="geometry">
+            <Array as="points">
+              <mxPoint x="583" y="316" />
+            </Array>
+            <mxPoint x="803.98" y="311.74" as="sourcePoint" />
+            <mxPoint x="583" y="316" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="IOwXg3wNU1oCAcIYqomb-22" connectable="0" parent="IOwXg3wNU1oCAcIYqomb-21" style="edgeLabel;resizable=0;html=1;align=right;verticalAlign=bottom;inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="14" vertex="1">
+          <mxGeometry relative="1" x="-0.5518" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

@@ -5,7 +5,7 @@
 #ifndef OOD_PARTICIPATIONDOMAINSERVICE_H
 #define OOD_PARTICIPATIONDOMAINSERVICE_H
 
-#include "Event/Domain/Entity/Birthday.h"
+#include "Birthday/Domain/Entity/Birthday.h"
 #include "Participation/Domain/Repository/ParticipationRepositoryInterface.h"
 
 class ParticipationDomainService

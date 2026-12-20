@@ -11,7 +11,6 @@ class UserRepositoryInterface
 {
 public:
 	virtual ~UserRepositoryInterface() = default;
-	virtual std::optional<User> Authenticate(const std::string& login, const std::string& password) const = 0;
 	virtual std::optional<User> Find(const std::string& login) const = 0;
 };
 

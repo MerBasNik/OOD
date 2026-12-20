@@ -2,18 +2,21 @@
 // Created by Вадим Патрушев on 28.11.2026.
 //
 
-#include "Event/App/Service/BirthdayQueryService.h"
-#include "Event/App/Service/BirthdayService.h"
+#include "Birthday/App/Service/BirthdayQueryService.h"
+#include "Birthday/App/Service/BirthdayService.h"
 #include "Participation/App/Service/ParticipationService.h"
-#include "Account/App/Service/AccountService.h"
+#include "Authorize/App/Service/AuthorizeAppService.h"
+#include "Authorize/Infrastructure/Repository/AuthorizeRepository.h"
+#include "User/App/Service/UserAppService.h"
+#include "Authorize/Data/MockPasswords.h"
 #include "User/Data/MockData.h"
-#include "Controllers/Controller.h"
-#include "Event/Infrastructure/Repository/BirthdayRepository.h"
+#include "Controllers/Controllers.h"
+#include "Birthday/Infrastructure/Repository/BirthdayRepository.h"
 #include "Participation/Infrastructure/Repository/ParticipationRepository.h"
-#include "Account/Infrastructure/Repository/AccountRepository.h"
 #include "Notifications/Infrastructure/Repository/InboxRepository.h"
 #include "User/Infrastructure/Repository/UserRepository.h"
 #include <iostream>
+#include <sstream>
 
 // TODO нужно продумать аутентификацию пользователей
 // TODO убрать столбец про "Передаваемые сведения"
@@ -33,23 +36,28 @@
 
 int main()
 {
-	AccountRepository accountRepository;
-	UserRepository users(MockUsers(), MockPasswords());
+	UserRepository users(MockUsers());
+	AuthorizeRepository authorizeRepository{ users, MockPasswords() };
 	BirthdayRepository birthdayRepository;
 	ParticipationRepository participationRepository;
 	InboxRepository inbox;
 	InboxDomainService inboxDomain{ inbox };
-	InboxAppService inboxService{ inboxDomain };
 	UserDomainService userDomainService{ users };
 	UserAppService userAppService{ userDomainService };
-	AccountDomainService accountDomainService{ accountRepository };
-	AccountService accountService{ accountDomainService, userAppService, inboxService };
+	AuthorizeDomainService authorizeDomainService{ authorizeRepository };
+	AuthorizeAppService authorizeAppService{ authorizeDomainService };
+	InboxAppService inboxService{ inboxDomain, authorizeAppService };
 	BirthdayDomainService birthdayDomain{ birthdayRepository };
 	ParticipationDomainService participationDomain{ participationRepository };
-	ParticipationService participationService{ accountService, birthdayDomain, participationDomain, inboxService };
-	BirthdayService birthdayService{ accountService, birthdayDomain, inboxService };
-	BirthdayQueryService queries{ participationRepository, birthdayRepository, accountRepository };
+	ParticipationService participationService{ authorizeAppService, birthdayDomain, participationDomain, inboxService };
+	BirthdayService birthdayService{ userAppService, authorizeAppService, birthdayDomain, inboxService };
+	BirthdayQueryService queries{ participationRepository, birthdayRepository, authorizeRepository };
 	LoadMockBirthdays(birthdayDomain);
+
+	const AuthorizeController authorizeController{ authorizeAppService };
+	const NotificationsController notificationsController{ inboxService };
+	const BirthdayController birthdayController{ birthdayService, queries };
+	const ParticipationController participationController{ participationService };
 
 	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@example.com, boris@example.com, vera@example.com" << std::endl;
 	Help();
@@ -65,11 +73,12 @@ int main()
 		}
 		try
 		{
-			Run(command, args, accountService, birthdayService, queries, participationService);
+			Run(command, args, authorizeController, notificationsController,
+				birthdayController, participationController);
 		}
 		catch (const std::exception& error)
 		{
-			std::cout << "Ошибка: " << error.what() << '\n';
+			std::cout << "Ошибка: " << error.what() << std::endl;
 		}
 	}
 }

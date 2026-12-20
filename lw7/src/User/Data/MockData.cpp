@@ -3,7 +3,7 @@
 //
 
 #include "User/Data/MockData.h"
-#include "Event/Domain/Service/BirthdayDomainService.h"
+#include "Birthday/Domain/Service/BirthdayDomainService.h"
 
 const std::map<std::string, User>& MockUsers()
 {
@@ -13,15 +13,6 @@ const std::map<std::string, User>& MockUsers()
 		{ "vera", { 3, "vera@example.com", "Вера" } }
 	};
 	return users;
-}
-
-std::map<std::string, std::string> MockPasswords()
-{
-	return {
-		{ "anna", "anna" },
-		{ "boris", "boris" },
-		{ "vera", "vera" },
-	};
 }
 
 void LoadMockBirthdays(const BirthdayDomainService& birthdays)

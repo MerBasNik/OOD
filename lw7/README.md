@@ -6,79 +6,85 @@
 
 ## Команды консоли
 
-| Команда                     | Действие                                                               |
-|-----------------------------|------------------------------------------------------------------------|
-| `login <имя> <пароль>`      | Войти в аккаунт                                                        |
-| `birthdays`                 | Показать свои праздники и праздники, к которым получен гостевой доступ |
-| `invite <праздник> <почта>` | Пригласить гостя на свой праздник                                      |
-| `accept <праздник>`         | Принять приглашение на подтвержденный адрес текущего пользователя      |
-| `wishes <праздник>`         | Посмотреть список пожеланий                                            |
-| `post <праздник> <текст>`   | Опубликовать сообщение от своего имени                                 |
-| `chat <праздник>`           | Прочитать переписку целиком с указанием авторов                        |
-| `create <логин> <название>` | Создать праздник для выбранного именинника                             |
-| `date <номер> <дд-мм-гггг>` | Указать дату                                                           |
-| `people <номер>`            | Показать приглашённых и участников                                     |
-| `inbox`                     | Прочитать свои уведомления                                             |
-| `logout`                    | Выйти из аккаунта                                                      |
-| `help`                      | Вывести справку                                                        |
+| Команда                     | Действие                                              |
+|-----------------------------|-------------------------------------------------------|
+| `login <логин> <пароль>`    | Войти или сменить пользователя                        |
+| `logout`                    | Завершить сеанс                                       |
+| `show name`                 | Показать имя вошедшего пользователя                   |
+| `create <логин> <название>` | Создать праздник для указанного именинника            |
+| `date <номер> <дд-мм-гггг>` | Установить дату праздника                             |
+| `birthdays`                 | Показать номера, названия и даты доступных праздников |
+| `wishes <номер>`            | Прочитать пожелания именинника                        |
+| `people <номер>`            | Показать адреса и статусы приглашений                 |
+| `invite <номер> <почта>`    | Создать приглашение для адреса                        |
+| `accept <номер>`            | Принять приглашение на свой подтверждённый адрес      |
+| `post <номер> <текст>`      | Написать в чат от своего имени                        |
+| `chat <номер>`              | Прочитать переписку с именами авторов                 |
+| `inbox`                     | Прочитать личные уведомления                          |
+| `help`                      | Вывести справку                                       |
 
 ## Причины отказа
 
 Сервис сообщает о нарушении предметного правила через `std::runtime_error`. Консоль выводит текст
 исключения.
 
-- Для операции нужна текущая учетная запись, а сеанс пуст.
-- Праздник с указанным номером отсутствует.
-- При создании праздника указан занятый номер.
-- Пользователь пытается управлять чужим праздником.
-- На подтвержденный адрес нет приглашения на выбранный праздник.
-- Адрес еще не подтвержден или подтвержденный адрес отличается от адреса приглашения.
-- Приглашение уже принято с другого аккаунта.
-- Для просмотра пожеланий или участия в переписке у пользователя нет доступа к этому празднику.
-- Именинник пытается открыть переписку или написать в чат своего праздника.
+## Пользователи и вход в систему
 
-## Пользователи и аккаунты
+В `User` хранятся профили пользователей. `UserRepository` ищет профиль по логину.
+В `Authorize` сервис `AuthorizeDomainService` управляет входом и выходом.
+`AuthorizeRepository` проверяет учебный пароль, находит профиль через `UserRepositoryInterface`
+и хранит текущего пользователя до выхода или следующего успешного входа.
 
-- `src/User` хранит данные пользователей, ищет их по логину и проверяет пароль.
-- `src/Account` отвечает за вход, выход и получение текущего пользователя.
+Команды `login`, `logout` и `show name` обрабатывает `AuthorizeController`.
+Метод `GetCurrentUserName()` выводит имя из результата `AuthorizeAppService.GetCurrent()`.
+У контекста `User` нет консольного контроллера. Его сервис нужен для выбора именинника по логину.
 
 ## Диаграмма компонентов
 
 Стрелка идёт от вызывающего компонента к его зависимости. Пунктиром показано чтение
 через репозитории. В `main.cpp` создаются сервисы и репозитории в памяти.
-Перед запуском консоли `MockData` задаёт пользователей, пароли и два праздника.
+Перед запуском консоли `MockData` задаёт пользователей и два праздника, а `MockPasswords` — учебные
+пароли.
 
 ```mermaid
 flowchart TB
-    CLI["Controllers · команды консоли"]
-    subgraph Event["Event · мероприятия"]
+    Main["main · чтение строки"] --> CLI["Run · выбор команды"]
+    CLI -->|help| Help["Help · справка"]
+    CLI -->|login, logout, show name| AC["AuthorizeController"]
+    CLI -->|inbox| NC["NotificationsController"]
+    CLI -->|create, date, birthdays, wishes| BC["BirthdayController"]
+    CLI -->|people, invite, accept, post, chat| PC["ParticipationController"]
+    subgraph Birthday["Birthday · мероприятия"]
         Commands["BirthdayService"]
         Queries["BirthdayQueryService"]
-        Events["BirthdayDomainService"]
+        Birthdays["BirthdayDomainService"]
         Store["BirthdayRepository"]
-        Commands --> Events --> Store
+        Commands --> Birthdays --> Store
         Queries -.-> Store
     end
     Guests["Participation · приглашения и чат"]
-    Account["Account · текущий пользователь"]
-    Users["User · поиск и проверка пароля"]
+    Users["User · профили"]
+    Auth["Authorize · аутентификация"]
     Inbox["Notifications · личные уведомления"]
-    CLI --> Commands
-    CLI --> Queries
-    CLI --> Guests
-    CLI --> Account
-    Guests -->|получить праздник| Events
-    Guests --> Account
-    Commands --> Account
+    BC --> Commands
+    BC --> Queries
+    PC --> Guests
+    AC --> Auth
+    Auth -.->|поиск профиля при входе| Users
+    NC --> Inbox
+    Inbox -->|текущий пользователь| Auth
+    Guests -->|получить праздник| Birthdays
+    Guests --> Auth
+    Commands --> Auth
+    Commands -->|выбор именинника| Users
     Queries -.->|ParticipationRepository| Guests
-    Queries -.->|AccountRepository| Account
-    Account --> Users
-    Account -->|прочитать| Inbox
+    Queries -.->|AuthorizeRepository| Auth
     Commands -->|уведомить именинника| Inbox
     Guests -->|уведомить организатора| Inbox
 ```
 
-[Карта контекстов](birthday-service.md#карта-контекстов) показывает, какие данные передают компоненты.
+[Карта контекстов](birthday-service.md#карта-контекстов) показывает, какие данные передают
+компоненты.
 
 ## Диаграмма классов
 
@@ -108,6 +114,7 @@ classDiagram
         -UserId m_organizerId
         -UserId m_birthdayBoyId
         -map m_invitations
+        +GetInvitations(userId)
         +Invite(userId, email)
         +Accept(user, email) bool
         +HasGuestAccess(userId) bool
@@ -125,36 +132,53 @@ classDiagram
         +string m_authorName
         +string m_text
     }
-    Birthday "1" -- "0..1" Participation : m_birthdayId
-    Participation "1" *-- "0..*" Message : m_messages
-    Participation ..> User : Accept, Create
-    Message "0..*" --> "1" User : m_author
+    Birthday "0..*" --> "1" User: m_organizerId
+    Birthday "0..*" --> "1" User: m_birthdayBoyId
+    Birthday "1" -- "0..1" Participation: m_birthdayId
+    Participation "1" *-- "0..*" Message: m_messages
+    Participation ..> User: Accept, Create
+    Message "0..*" --> "1" User: m_author
 ```
 
 ### Сервисы и запросы
 
-`BirthdayQueryService` получает полные интерфейсы трёх репозиториев и использует
-их методы чтения. Остальные прикладные сервисы обращаются к данным через доменные сервисы.
+`BirthdayQueryService` читает данные мероприятий и участия через их репозитории.
+Текущего пользователя он получает через `GetCurrent()` интерфейса
+`AuthorizeReadRepositoryInterface`. Остальные прикладные сервисы обращаются к данным через доменные
+сервисы.
 
 ```mermaid
 classDiagram
-    BirthdayService ..> CreateBirthdayInput : Create
+    class AuthorizeAppService {
+        +Login(login, password)
+        +Logout()
+        +GetCurrent() User
+        +ConfirmedEmail() string
+    }
+    class UserAppService {
+        +Resolve(login) User
+    }
+    class InboxAppService {
+        +Notify(user, message)
+        +Inbox()
+    }
+    BirthdayService ..> CreateBirthdayInput: Create
     BirthdayService --> BirthdayDomainService
-    BirthdayService --> AccountService
+    BirthdayService --> UserAppService
+    BirthdayService --> AuthorizeAppService
     BirthdayService --> InboxAppService
     ParticipationService --> BirthdayDomainService
     ParticipationService --> ParticipationDomainService
-    ParticipationService --> AccountService
+    ParticipationService --> AuthorizeAppService
     ParticipationService --> InboxAppService
-    AccountService --> UserAppService
-    AccountService --> AccountDomainService
-    AccountService --> InboxAppService
     UserAppService --> UserDomainService
+    InboxAppService --> AuthorizeAppService
+    AuthorizeAppService --> AuthorizeDomainService
     InboxAppService --> InboxDomainService
-    BirthdayQueryService ..> BirthdayData : GetVisibleBirthdays
+    BirthdayQueryService ..> BirthdayData: GetVisibleBirthdays
     BirthdayQueryService --> BirthdayRepositoryInterface
     BirthdayQueryService --> ParticipationRepositoryInterface
-    BirthdayQueryService --> AccountRepositoryInterface
+    BirthdayQueryService --> AuthorizeReadRepositoryInterface
 ```
 
 ### Доменные сервисы и репозитории
@@ -173,10 +197,11 @@ classDiagram
     ParticipationRepository ..|> ParticipationRepositoryInterface
     ParticipationRepositoryInterface --|> ParticipationReadRepositoryInterface
     ParticipationReadRepositoryInterface ..> Participation
-    AccountDomainService --> AccountRepositoryInterface
-    AccountRepository ..|> AccountRepositoryInterface
-    AccountRepositoryInterface --|> AccountReadRepositoryInterface
-    AccountReadRepositoryInterface ..> User
+    AuthorizeDomainService --> AuthorizeRepositoryInterface
+    AuthorizeRepository ..|> AuthorizeRepositoryInterface
+    AuthorizeRepositoryInterface --|> AuthorizeReadRepositoryInterface
+    AuthorizeReadRepositoryInterface ..> User
+    AuthorizeRepository --> UserRepositoryInterface
     UserDomainService --> UserRepositoryInterface
     UserRepository ..|> UserRepositoryInterface
     UserRepositoryInterface ..> User
