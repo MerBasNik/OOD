@@ -5,7 +5,8 @@
 #ifndef OOD_AUTHORIZEREADREPOSITORYINTERFACE_H
 #define OOD_AUTHORIZEREADREPOSITORYINTERFACE_H
 
-#include "User/Domain/Types/User.h"
+#include "../../../User/Domain/Entity/User.h"
+#include <optional>
 
 class AuthorizeReadRepositoryInterface
 {

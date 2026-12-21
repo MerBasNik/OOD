@@ -6,7 +6,7 @@
 #define OOD_MOCKDATA_H
 
 #include "Birthday/Domain/Service/BirthdayDomainService.h"
-#include "User/Domain/Types/User.h"
+#include "../Domain/Entity/User.h"
 #include <map>
 #include <string>
 

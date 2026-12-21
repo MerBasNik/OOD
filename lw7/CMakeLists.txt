@@ -43,3 +43,7 @@ add_executable(birthday_tests tests/BirthdayTests.cpp)
 target_link_libraries(birthday_tests PRIVATE birthday GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(birthday_tests)
+
+add_test(NAME Console.SessionAndInvitations
+        COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:birthday_service>
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/ConsoleSession.cmake)

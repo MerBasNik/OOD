@@ -12,6 +12,10 @@ AuthorizeDomainService::AuthorizeDomainService(AuthorizeRepositoryInterface& rep
 
 void AuthorizeDomainService::Login(const std::string& login, const std::string& password) const
 {
+	if (m_authorizeRepository.GetCurrent())
+	{
+		throw std::runtime_error("Сначала выйдите из текущего аккаунта командой logout");
+	}
 	auto user = m_authorizeRepository.Authenticate(login, password);
 	if (!user)
 	{
@@ -28,16 +32,6 @@ User AuthorizeDomainService::GetCurrent() const
 		throw std::runtime_error("Сначала войдите в аккаунт");
 	}
 	return *user;
-}
-
-std::string AuthorizeDomainService::ConfirmedEmail() const
-{
-	const auto user = GetCurrent();
-	if (!user.m_confirmedEmail)
-	{
-		throw std::runtime_error("Сначала подтвердите свой адрес электронной почты.");
-	}
-	return *user.m_confirmedEmail;
 }
 
 void AuthorizeDomainService::Logout() const

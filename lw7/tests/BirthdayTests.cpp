@@ -6,7 +6,7 @@
 #include "Birthday/App/Service/BirthdayQueryService.h"
 #include "Birthday/App/Service/BirthdayService.h"
 #include "Participation/App/Service/ParticipationService.h"
-#include "User/Domain/Types/User.h"
+#include "../src/User/Domain/Entity/User.h"
 #include "Birthday/Infrastructure/Repository/BirthdayRepository.h"
 #include "Participation/Infrastructure/Repository/ParticipationRepository.h"
 #include "Authorize/App/Service/AuthorizeAppService.h"
@@ -18,9 +18,9 @@
 #include <stdexcept>
 
 const int firstId = 1;
-const User anna{ 1, "anna@example.com", "Анна" };
-const User boris{ 2, "boris@example.com", "Борис" };
-const User vera{ 3, "vera@example.com", "Вера" };
+const User anna{ 1, "anna@gmail.com", "Анна" };
+const User boris{ 2, "boris@gmail.com", "Борис" };
+const User vera{ 3, "vera@gmail.com", "Вера" };
 
 class BirthdayTest : public ::testing::Test
 {
@@ -28,7 +28,7 @@ public:
 	void InviteUser(const int id, const User& birthdayBoy, const User& guest)
 	{
 		authorizeRepository.SetUser(birthdayBoy);
-		participationService.Invite(id, *guest.m_confirmedEmail);
+		participationService.Invite(id, guest.m_email);
 		authorizeRepository.SetUser(guest);
 		participationService.Accept(id);
 	}
@@ -38,7 +38,7 @@ public:
 		InviteUser(firstId, anna, vera);
 		participationService.Create(firstId, "подарок на др");
 		authorizeRepository.SetUser(anna);
-		participationService.Invite(firstId, *boris.m_confirmedEmail);
+		participationService.Invite(firstId, boris.m_email);
 	}
 
 	int firstId, secondId;
@@ -80,28 +80,27 @@ public:
 TEST(ParticipationDomain, RepeatedInvite)
 {
 	Participation participation(firstId, anna.m_userId);
-	participation.Invite(anna.m_userId, *boris.m_confirmedEmail);
+	participation.Invite(anna, boris.m_email);
 	EXPECT_FALSE(participation.HasGuestAccess(boris.m_userId));
-	participation.Accept(boris, *boris.m_confirmedEmail);
-	participation.Invite(anna.m_userId, *boris.m_confirmedEmail);
-	participation.Accept(boris, *boris.m_confirmedEmail);
+	participation.Accept(boris);
+	participation.Invite(anna, boris.m_email);
+	participation.Accept(boris);
 	EXPECT_TRUE(participation.HasGuestAccess(boris.m_userId));
 }
 
 TEST(ParticipationDomain, AcceptByOtherEmail)
 {
 	Participation participation(firstId, anna.m_userId);
-	participation.Invite(anna.m_userId, *boris.m_confirmedEmail);
-	User other{ vera.m_userId, vera.m_confirmedEmail };
-	EXPECT_THROW(participation.Accept(other, *vera.m_confirmedEmail), std::runtime_error);
+	participation.Invite(anna, boris.m_email);
+	EXPECT_THROW(participation.Accept(vera), std::runtime_error);
 	EXPECT_FALSE(participation.HasGuestAccess(vera.m_userId));
 }
 
 TEST(ParticipationDomain, RepeatedPostsStaySeparate)
 {
 	Participation participation(firstId, anna.m_userId);
-	participation.Invite(anna.m_userId, *boris.m_confirmedEmail);
-	participation.Accept(boris, *boris.m_confirmedEmail);
+	participation.Invite(anna, boris.m_email);
+	participation.Accept(boris);
 	participation.Create(boris, "торт 1");
 	participation.Create(boris, "торт 2");
 	const auto messages = participation.GetParticipationMessages(boris.m_userId);
@@ -118,20 +117,20 @@ TEST_F(BirthdayTest, CreateBirthdayFailed)
 	EXPECT_THROW(CreateBirthday("праздник ивана", {}), std::runtime_error);
 }
 
-TEST_F(BirthdayTest, ClosedActionsWhenUnconfirmedEmail)
+TEST_F(BirthdayTest, InvitationDoesNotGrantAccessBeforeAcceptance)
 {
 	PrepareInvitation();
-	const User user{ boris.m_userId, std::nullopt };
-	authorizeRepository.SetUser(user);
-	EXPECT_THROW(participationService.Accept(firstId), std::runtime_error);
+	authorizeRepository.SetUser(boris);
 	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetWishes(firstId), std::runtime_error);
+	participationService.Accept(firstId);
+	EXPECT_EQ(participationService.GetParticipationMessages(firstId).size(), 1);
 }
 
-TEST_F(BirthdayTest, ClosedActionsAfterConfirmedWrongEmail)
+TEST_F(BirthdayTest, ClosedActionsWhenProfileEmailDoesNotMatchInvitation)
 {
 	PrepareInvitation();
-	const User user{ boris.m_userId, "work@example.com" };
+	const User user{ boris.m_userId, "anton@gmail.com", boris.m_name };
 	authorizeRepository.SetUser(user);
 	EXPECT_THROW(participationService.Accept(firstId), std::runtime_error);
 	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
@@ -154,7 +153,7 @@ TEST_F(BirthdayTest, GuestCannotManageBirthday)
 	InviteUser(firstId, anna, boris);
 	EXPECT_THROW(birthdayService.SetWishes(firstId, { "авто" }), std::runtime_error);
 	EXPECT_THROW(birthdayService.Rename(firstId, "ddd"), std::runtime_error);
-	EXPECT_THROW(participationService.Invite(firstId, *vera.m_confirmedEmail), std::runtime_error);
+	EXPECT_THROW(participationService.Invite(firstId, vera.m_email), std::runtime_error);
 }
 
 TEST_F(BirthdayTest, LoginIsRequire)
@@ -164,7 +163,7 @@ TEST_F(BirthdayTest, LoginIsRequire)
 	authorizeRepository.SetUser(std::nullopt);
 	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
 	EXPECT_THROW(participationService.Create(firstId, "иван"), std::runtime_error);
-	EXPECT_THROW(participationService.Invite(firstId, *boris.m_confirmedEmail), std::runtime_error);
+	EXPECT_THROW(participationService.Invite(firstId, boris.m_email), std::runtime_error);
 	EXPECT_THROW(participationService.Accept(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetWishes(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetVisibleBirthdays(), std::runtime_error);
@@ -176,7 +175,7 @@ TEST_F(BirthdayTest, CannotInviteUnexistsBirthday)
 {
 	authorizeRepository.SetUser(anna);
 	int missing = -1;
-	EXPECT_THROW(participationService.Invite(missing, *vera.m_confirmedEmail), std::runtime_error);
+	EXPECT_THROW(participationService.Invite(missing, vera.m_email), std::runtime_error);
 }
 
 TEST_F(BirthdayTest, CreatorUserAccess)
@@ -201,7 +200,7 @@ TEST_F(BirthdayTest, CreatorUserAccess)
 TEST_F(BirthdayTest, InvitationIsScopedToManagedBirthday)
 {
 	authorizeRepository.SetUser(anna);
-	EXPECT_THROW(participationService.Invite(secondId, *vera.m_confirmedEmail), std::runtime_error);
+	EXPECT_THROW(participationService.Invite(secondId, vera.m_email), std::runtime_error);
 	authorizeRepository.SetUser(boris);
 	EXPECT_TRUE(participationService.GetInvitations(secondId).empty());
 	InviteUser(firstId, anna, boris);
@@ -219,35 +218,54 @@ TEST_F(BirthdayTest, InvitationIsScopedToManagedBirthday)
 TEST_F(BirthdayTest, LoginRequiresValidCredentials)
 {
 	authorizeAppService.Logout();
+	EXPECT_THROW(authorizeAppService.Login("unknown", "anna"), std::invalid_argument);
 	EXPECT_THROW(authorizeAppService.Login("anna", "wrong"), std::invalid_argument);
 	EXPECT_THROW(authorizeAppService.GetCurrent(), std::runtime_error);
 	authorizeAppService.Login("anna", "anna");
 	EXPECT_EQ(authorizeAppService.GetCurrent().m_userId, anna.m_userId);
-	EXPECT_EQ(authorizeAppService.ConfirmedEmail(), *anna.m_confirmedEmail);
+	EXPECT_EQ(authorizeAppService.GetCurrent().m_email, anna.m_email);
 	authorizeAppService.Logout();
-	EXPECT_THROW(authorizeAppService.ConfirmedEmail(), std::runtime_error);
+	EXPECT_THROW(authorizeAppService.GetCurrent(), std::runtime_error);
 }
 
 TEST_F(BirthdayTest, InboxFollowsCurrentUser)
 {
+	authorizeAppService.Logout();
 	authorizeAppService.Login("anna", "anna");
 	birthdayService.CreateFor("boris", "Юбилей");
 	EXPECT_TRUE(inboxService.Inbox().empty());
+	authorizeAppService.Logout();
 	authorizeAppService.Login("boris", "boris");
 	EXPECT_EQ(inboxService.Inbox(), std::vector<std::string>{ "Вас указали именинником: Юбилей" });
 	authorizeAppService.Logout();
 	EXPECT_THROW(inboxService.Inbox(), std::runtime_error);
 }
 
-TEST_F(BirthdayTest, FailedLoginDoesNotSwitchUser)
+TEST_F(BirthdayTest, LoginRequiresLogoutBeforeSwitchingUser)
 {
+	authorizeAppService.Logout();
 	authorizeAppService.Login("anna", "anna");
-	EXPECT_THROW(authorizeAppService.Login("boris", "wrong"), std::invalid_argument);
-	EXPECT_THROW(authorizeAppService.Login("unknown", "anna"), std::invalid_argument);
+	EXPECT_THROW(authorizeAppService.Login("boris", "boris"), std::runtime_error);
 	EXPECT_EQ(authorizeAppService.GetCurrent().m_userId, anna.m_userId);
 	EXPECT_EQ(userAppService.Resolve("boris").m_userId, boris.m_userId);
 	EXPECT_EQ(queries.GetWishes(firstId), std::vector<std::string>{ "атлас" });
 	authorizeAppService.Logout();
 	EXPECT_THROW(queries.GetVisibleBirthdays(), std::runtime_error);
 	EXPECT_THROW(inboxService.Inbox(), std::runtime_error);
+}
+
+TEST(ParticipationDomain, ManagersCannotInviteThemselves)
+{
+	Participation participation(firstId, anna.m_userId, boris.m_userId);
+	EXPECT_THROW(participation.Invite(anna, anna.m_email), std::runtime_error);
+	EXPECT_THROW(participation.Invite(boris, boris.m_email), std::runtime_error);
+	EXPECT_TRUE(participation.GetInvitations(anna.m_userId).empty());
+}
+
+TEST(ParticipationDomain, BirthdayBoyCannotAcceptEvenWhenInvitedByOrganizer)
+{
+	Participation participation(firstId, anna.m_userId, boris.m_userId);
+	participation.Invite(boris, anna.m_email);
+	EXPECT_THROW(participation.Accept(anna), std::runtime_error);
+	EXPECT_FALSE(participation.GetInvitations(boris.m_userId).at(anna.m_email).has_value());
 }

@@ -27,20 +27,19 @@ void ParticipationService::Invite(const int id, std::string email) const
 {
 	const auto user = m_authorizeAppService.GetCurrent();
 	auto participation = m_participationService.Load(m_birthdayService.Require(id));
-	participation.Invite(user.m_userId, std::move(email));
+	participation.Invite(user, std::move(email));
 	m_participationService.Save(participation);
 }
 
 void ParticipationService::Accept(const int id) const
 {
-	const auto email = m_authorizeAppService.ConfirmedEmail();
 	const auto user = m_authorizeAppService.GetCurrent();
 	auto participation = m_participationService.Load(m_birthdayService.Require(id));
-	const bool firstAcceptance = participation.Accept(user, email);
+	const bool firstAcceptance = participation.Accept(user);
 	m_participationService.Save(participation);
 	if (firstAcceptance)
 	{
-		m_inboxService.Notify(participation.GetOrganizerId(), email + " принял приглашение на праздник " + std::to_string(id));
+		m_inboxService.Notify(participation.GetOrganizerId(), user.m_email + " принял приглашение на праздник " + std::to_string(id));
 	}
 }
 

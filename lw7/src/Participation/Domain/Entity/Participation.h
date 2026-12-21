@@ -6,8 +6,9 @@
 #define OOD_PARTICIPATION_H
 
 #include "Participation/Domain/Types/Message.h"
-#include "User/Domain/Types/User.h"
+#include "../../../User/Domain/Entity/User.h"
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,8 +20,8 @@ public:
 	const std::map<std::string, std::optional<UserId>>& GetInvitations(UserId userId) const;
 	UserId GetOrganizerId() const;
 	int GetBirthdayId() const;
-	void Invite(UserId userId, std::string email);
-	bool Accept(const User& user, const std::string& email);
+	void Invite(const User& sender, std::string email);
+	bool Accept(const User& user);
 	bool HasGuestAccess(UserId userId) const;
 	void Create(const User& author, std::string text);
 	const std::vector<Message>& GetParticipationMessages(UserId userId) const;
@@ -34,9 +35,6 @@ private:
 
 	void RequireParticipationAccess(UserId userId) const;
 	void RequireManager(UserId userId) const;
-	void VerifyUserAccept(UserId userId) const;
-	void VerifyConfirmedEmail(const User& user, const std::string& email);
-	void VerifyUserAccess(UserId userId) const;
 };
 
 #endif // OOD_PARTICIPATION_H

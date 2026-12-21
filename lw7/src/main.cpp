@@ -59,7 +59,7 @@ int main()
 	const BirthdayController birthdayController{ birthdayService, queries };
 	const ParticipationController participationController{ participationService };
 
-	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@example.com, boris@example.com, vera@example.com" << std::endl;
+	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@gmail.com, boris@gmail.com, vera@gmail.com" << std::endl;
 	Help();
 
 	std::string line;

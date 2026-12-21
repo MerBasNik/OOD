@@ -18,17 +18,23 @@ Participation::Participation(const int birthdayId, const UserId birthdayBoyId, c
 {
 }
 
-void Participation::Invite(const UserId userId, std::string email)
+void Participation::Invite(const User& sender, std::string email)
 {
-	RequireManager(userId);
+	RequireManager(sender.m_userId);
+	if (sender.m_email == email)
+	{
+		throw std::runtime_error("Нельзя пригласить самого себя");
+	}
 	m_invitations.insert({ std::move(email), std::nullopt });
 }
 
-bool Participation::Accept(const User& user, const std::string& email)
+bool Participation::Accept(const User& user)
 {
-	VerifyUserAccept(user.m_userId);
-	VerifyConfirmedEmail(user, email);
-	const auto invitation = m_invitations.find(email);
+	if (user.m_userId == m_birthdayBoyId)
+	{
+		throw std::runtime_error("Именинник не может принять приглашение на свой праздник");
+	}
+	const auto invitation = m_invitations.find(user.m_email);
 	if (invitation == m_invitations.end())
 	{
 		throw std::runtime_error("На этот адрес нет приглашения на выбранный праздник");
@@ -65,8 +71,14 @@ bool Participation::HasGuestAccess(const UserId userId) const
 
 void Participation::RequireParticipationAccess(const UserId userId) const
 {
-	VerifyUserAccept(userId);
-	VerifyUserAccess(userId);
+	if (userId == m_birthdayBoyId)
+	{
+		throw std::runtime_error("Имениннику недоступен чат собственного праздника");
+	}
+	if (!HasGuestAccess(userId))
+	{
+		throw std::runtime_error("Сначала примите приглашение на этот праздник");
+	}
 }
 
 void Participation::Create(const User& author, std::string text)
@@ -95,30 +107,6 @@ void Participation::RequireManager(const UserId userId) const
 	if (userId != m_birthdayBoyId && userId != m_organizerId)
 	{
 		throw std::runtime_error("Управлять приглашениями могут только организатор и именинник этого праздника");
-	}
-}
-
-void Participation::VerifyUserAccept(const UserId userId) const
-{
-	if (userId == m_birthdayBoyId)
-	{
-		throw std::runtime_error("Просматривать обсуждение именинник не может");
-	}
-}
-
-void Participation::VerifyConfirmedEmail(const User& user, const std::string& email)
-{
-	if (user.m_confirmedEmail != email)
-	{
-		throw std::runtime_error("Подтвердите адрес почты, на который отправлено приглашение");
-	}
-}
-
-void Participation::VerifyUserAccess(const UserId userId) const
-{
-	if (!HasGuestAccess(userId))
-	{
-		throw std::runtime_error("Сначала примите приглашение на этот праздник");
 	}
 }
 

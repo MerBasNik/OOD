@@ -11,7 +11,7 @@ void Help()
 	std::cout
 		<< "login <логин> <пароль> - войти\n"
 		<< "logout - выйти\n"
-		<< "show name - показать моё имя\n"
+		<< "show_name - показать моё имя\n"
 		<< "inbox - мои уведомления\n"
 		<< "create <логин именинника> <название> - создать праздник и обсуждение\n"
 		<< "date <номер> <дд-мм-гггг> - изменить дату\n"
@@ -46,7 +46,7 @@ void Run(
 	{
 		authorizeController.Logout();
 	}
-	else if (command == "show name")
+	else if (command == "show_name")
 	{
 		authorizeController.GetCurrentUserName();
 	}

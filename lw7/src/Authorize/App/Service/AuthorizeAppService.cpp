@@ -23,8 +23,3 @@ User AuthorizeAppService::GetCurrent() const
 {
 	return m_authorizeDomainService.GetCurrent();
 }
-
-std::string AuthorizeAppService::ConfirmedEmail() const
-{
-	return m_authorizeDomainService.ConfirmedEmail();
-}

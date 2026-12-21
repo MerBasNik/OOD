@@ -8,9 +8,9 @@
 const std::map<std::string, User>& MockUsers()
 {
 	static const std::map<std::string, User> users{
-		{ "anna", { 1, "anna@example.com", "Анна" } },
-		{ "boris", { 2, "boris@example.com", "Борис" } },
-		{ "vera", { 3, "vera@example.com", "Вера" } }
+		{ "anna", { 1, "anna@gmail.com", "Анна" } },
+		{ "boris", { 2, "boris@gmail.com", "Борис" } },
+		{ "vera", { 3, "vera@gmail.com", "Вера" } }
 	};
 	return users;
 }

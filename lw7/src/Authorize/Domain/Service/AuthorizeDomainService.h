@@ -14,7 +14,6 @@ public:
 	void Login(const std::string& login, const std::string& password) const;
 	void Logout() const;
 	User GetCurrent() const;
-	std::string ConfirmedEmail() const;
 
 private:
 	AuthorizeRepositoryInterface& m_authorizeRepository;

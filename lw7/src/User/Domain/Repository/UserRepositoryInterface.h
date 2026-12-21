@@ -5,7 +5,8 @@
 #ifndef OOD_USERREPOSITORYINTERFACE_H
 #define OOD_USERREPOSITORYINTERFACE_H
 
-#include "User/Domain/Types/User.h"
+#include "../Entity/User.h"
+#include <optional>
 
 class UserRepositoryInterface
 {

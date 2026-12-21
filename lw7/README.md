@@ -8,7 +8,7 @@
 
 | Команда                     | Действие                                              |
 |-----------------------------|-------------------------------------------------------|
-| `login <логин> <пароль>`    | Войти или сменить пользователя                        |
+| `login <логин> <пароль>`    | Войти после завершения предыдущего сеанса                        |
 | `logout`                    | Завершить сеанс                                       |
 | `show name`                 | Показать имя вошедшего пользователя                   |
 | `create <логин> <название>` | Создать праздник для указанного именинника            |
@@ -16,8 +16,8 @@
 | `birthdays`                 | Показать номера, названия и даты доступных праздников |
 | `wishes <номер>`            | Прочитать пожелания именинника                        |
 | `people <номер>`            | Показать адреса и статусы приглашений                 |
-| `invite <номер> <почта>`    | Создать приглашение для адреса                        |
-| `accept <номер>`            | Принять приглашение на свой подтверждённый адрес      |
+| `invite <номер> <почта>`    | Пригласить другого человека по почте                        |
+| `accept <номер>`            | Принять приглашение на адрес из профиля      |
 | `post <номер> <текст>`      | Написать в чат от своего имени                        |
 | `chat <номер>`              | Прочитать переписку с именами авторов                 |
 | `inbox`                     | Прочитать личные уведомления                          |
@@ -33,7 +33,7 @@
 В `User` хранятся профили пользователей. `UserRepository` ищет профиль по логину.
 В `Authorize` сервис `AuthorizeDomainService` управляет входом и выходом.
 `AuthorizeRepository` проверяет учебный пароль, находит профиль через `UserRepositoryInterface`
-и хранит текущего пользователя до выхода или следующего успешного входа.
+и хранит текущего пользователя до выхода. Для смены пользователя сначала выполните `logout`.
 
 Команды `login`, `logout` и `show name` обрабатывает `AuthorizeController`.
 Метод `GetCurrentUserName()` выводит имя из результата `AuthorizeAppService.GetCurrent()`.
@@ -115,15 +115,15 @@ classDiagram
         -UserId m_birthdayBoyId
         -map m_invitations
         +GetInvitations(userId)
-        +Invite(userId, email)
-        +Accept(user, email) bool
+        +Invite(sender, email)
+        +Accept(user) bool
         +HasGuestAccess(userId) bool
         +Create(author, text)
         +GetParticipationMessages(userId)
     }
     class User {
         +UserId m_userId
-        +optional~string~ m_confirmedEmail
+        +string m_email
         +string m_name
     }
     class Message {
@@ -153,7 +153,6 @@ classDiagram
         +Login(login, password)
         +Logout()
         +GetCurrent() User
-        +ConfirmedEmail() string
     }
     class UserAppService {
         +Resolve(login) User
