@@ -84,7 +84,7 @@ void Participation::RequireParticipationAccess(const UserId userId) const
 void Participation::Create(const User& author, std::string text)
 {
 	RequireParticipationAccess(author.m_userId);
-	if (text.find_first_not_of(" \t\r\n") == std::string::npos)
+	if (text.empty())
 	{
 		throw std::invalid_argument("Введите текст сообщения");
 	}

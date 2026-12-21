@@ -35,7 +35,7 @@ void BirthdayController::ListBirthdays() const
 	const auto birthdays = m_queryService.GetVisibleBirthdays();
 	if (birthdays.empty())
 	{
-		std::cout << "Доступных праздников пока нет\n";
+		std::cout << "Доступных праздников пока нет" << std::endl;
 	}
 	for (const auto& birthday : birthdays)
 	{
@@ -49,7 +49,7 @@ void BirthdayController::AddWish(std::istream& args) const
 	std::string wish;
 	std::getline(args >> std::ws, wish);
 	m_service.AddWish(id, std::move(wish));
-	std::cout << "Пожелание добавлено\n";
+	std::cout << "Пожелание добавлено" << std::endl;
 }
 
 void BirthdayController::RemoveWish(std::istream& args) const
@@ -62,7 +62,7 @@ void BirthdayController::RemoveWish(std::istream& args) const
 		throw std::invalid_argument("Укажите номер праздника и номер пожелания");
 	}
 	m_service.RemoveWish(id, number);
-	std::cout << "Пожелание удалено\n";
+	std::cout << "Пожелание удалено" << std::endl;
 }
 
 void BirthdayController::ShowWishes(std::istream& args) const
@@ -70,10 +70,10 @@ void BirthdayController::ShowWishes(std::istream& args) const
 	const auto wishes = m_queryService.GetWishes(ReadArgument<int>(args));
 	if (wishes.empty())
 	{
-		std::cout << "Список пожеланий пуст\n";
+		std::cout << "Список пожеланий пуст" << std::endl;
 	}
 	for (std::size_t i = 0; i < wishes.size(); ++i)
 	{
-		std::cout << i + 1 << ". " << wishes[i] << '\n';
+		std::cout << i + 1 << ". " << wishes[i] << std::endl;
 	}
 }
