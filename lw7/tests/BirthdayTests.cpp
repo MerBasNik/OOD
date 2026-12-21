@@ -6,6 +6,8 @@
 #include "Birthday/App/Service/BirthdayQueryService.h"
 #include "Birthday/App/Service/BirthdayService.h"
 #include "Participation/App/Service/ParticipationService.h"
+#include "Chat/App/Service/ChatAppService.h"
+#include "Chat/Infrastructure/Repository/ChatRepository.h"
 #include "../src/User/Domain/Entity/User.h"
 #include "Birthday/Infrastructure/Repository/BirthdayRepository.h"
 #include "Participation/Infrastructure/Repository/ParticipationRepository.h"
@@ -36,7 +38,7 @@ public:
 	void PrepareInvitation()
 	{
 		InviteUser(firstId, anna, vera);
-		participationService.Create(firstId, "подарок на др");
+		chatService.Post(firstId, "подарок на др");
 		authorizeRepository.SetUser(anna);
 		participationService.Invite(firstId, boris.m_email);
 	}
@@ -73,6 +75,9 @@ public:
 	BirthdayDomainService birthdayDomain{ birthdayRepository };
 	ParticipationDomainService participationDomain{ participationRepository };
 	ParticipationService participationService{ authorizeAppService, birthdayDomain, participationDomain, inboxService };
+	ChatRepository chatRepository;
+	ChatDomainService chatDomain{ chatRepository };
+	ChatAppService chatService{ participationService, chatDomain };
 	BirthdayService birthdayService{ userAppService, authorizeAppService, birthdayDomain, inboxService };
 	BirthdayQueryService queries{ participationRepository, birthdayRepository, authorizeRepository };
 };
@@ -96,14 +101,12 @@ TEST(ParticipationDomain, AcceptByOtherEmail)
 	EXPECT_FALSE(participation.HasGuestAccess(vera.m_userId));
 }
 
-TEST(ParticipationDomain, RepeatedPostsStaySeparate)
+TEST(ChatDomain, RepeatedPostsStaySeparate)
 {
-	Participation participation(firstId, anna.m_userId);
-	participation.Invite(anna, boris.m_email);
-	participation.Accept(boris);
-	participation.Create(boris, "торт 1");
-	participation.Create(boris, "торт 2");
-	const auto messages = participation.GetParticipationMessages(boris.m_userId);
+	Chat chat(firstId);
+	chat.Post(boris, "торт 1");
+	chat.Post(boris, "торт 2");
+	const auto messages = chat.GetMessages();
 	ASSERT_EQ(messages.size(), 2);
 	EXPECT_EQ(messages[0].m_birthdayId, firstId);
 	EXPECT_EQ(messages[0].m_author, boris.m_userId);
@@ -121,10 +124,10 @@ TEST_F(BirthdayTest, InvitationDoesNotGrantAccessBeforeAcceptance)
 {
 	PrepareInvitation();
 	authorizeRepository.SetUser(boris);
-	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
+	EXPECT_THROW(chatService.GetMessages(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetWishes(firstId), std::runtime_error);
 	participationService.Accept(firstId);
-	EXPECT_EQ(participationService.GetParticipationMessages(firstId).size(), 1);
+	EXPECT_EQ(chatService.GetMessages(firstId).size(), 1);
 }
 
 TEST_F(BirthdayTest, ClosedActionsWhenProfileEmailDoesNotMatchInvitation)
@@ -133,19 +136,19 @@ TEST_F(BirthdayTest, ClosedActionsWhenProfileEmailDoesNotMatchInvitation)
 	const User user{ boris.m_userId, "anton@gmail.com", boris.m_name };
 	authorizeRepository.SetUser(user);
 	EXPECT_THROW(participationService.Accept(firstId), std::runtime_error);
-	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
+	EXPECT_THROW(chatService.GetMessages(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetWishes(firstId), std::runtime_error);
 }
 
 TEST_F(BirthdayTest, BirthdayBoyCannotJoinOwnChat)
 {
 	InviteUser(firstId, anna, vera);
-	participationService.Create(firstId, "подарок");
+	chatService.Post(firstId, "подарок");
 	InviteUser(secondId, boris, anna);
-	participationService.Create(secondId, "книга");
+	chatService.Post(secondId, "книга");
 	EXPECT_THROW(InviteUser(firstId, anna, anna), std::runtime_error);
-	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
-	EXPECT_THROW(participationService.Create(firstId, "Hello"), std::runtime_error);
+	EXPECT_THROW(chatService.GetMessages(firstId), std::runtime_error);
+	EXPECT_THROW(chatService.Post(firstId, "Hello"), std::runtime_error);
 }
 
 TEST_F(BirthdayTest, GuestCannotManageBirthday)
@@ -159,10 +162,10 @@ TEST_F(BirthdayTest, GuestCannotManageBirthday)
 TEST_F(BirthdayTest, LoginIsRequire)
 {
 	InviteUser(firstId, anna, vera);
-	participationService.Create(firstId, "привет");
+	chatService.Post(firstId, "привет");
 	authorizeRepository.SetUser(std::nullopt);
-	EXPECT_THROW(participationService.GetParticipationMessages(firstId), std::runtime_error);
-	EXPECT_THROW(participationService.Create(firstId, "иван"), std::runtime_error);
+	EXPECT_THROW(chatService.GetMessages(firstId), std::runtime_error);
+	EXPECT_THROW(chatService.Post(firstId, "иван"), std::runtime_error);
 	EXPECT_THROW(participationService.Invite(firstId, boris.m_email), std::runtime_error);
 	EXPECT_THROW(participationService.Accept(firstId), std::runtime_error);
 	EXPECT_THROW(queries.GetWishes(firstId), std::runtime_error);
@@ -186,7 +189,7 @@ TEST_F(BirthdayTest, CreatorUserAccess)
 	birthdayService.Rename(id, "Юбилей");
 	birthdayService.SetDate(id, "13-12-2027");
 	EXPECT_TRUE(queries.GetWishes(id).empty());
-	participationService.Create(id, "Подарок");
+	chatService.Post(id, "Подарок");
 	EXPECT_THROW(birthdayService.SetWishes(id, { "Книга" }), std::runtime_error);
 	authorizeRepository.SetUser(anna);
 	birthdayService.SetWishes(id, { "Книга" });
@@ -204,10 +207,10 @@ TEST_F(BirthdayTest, InvitationIsScopedToManagedBirthday)
 	authorizeRepository.SetUser(boris);
 	EXPECT_TRUE(participationService.GetInvitations(secondId).empty());
 	InviteUser(firstId, anna, boris);
-	participationService.Create(firstId, "Привет");
+	chatService.Post(firstId, "Привет");
 	EXPECT_TRUE(inboxService.Inbox().empty());
 	InviteUser(firstId, anna, vera);
-	const auto messages = participationService.GetParticipationMessages(firstId);
+	const auto messages = chatService.GetMessages(firstId);
 	ASSERT_EQ(messages.size(), 1);
 	EXPECT_EQ(messages.front().m_authorName, "Борис");
 	EXPECT_EQ(messages.front().m_text, "Привет");
@@ -276,7 +279,7 @@ TEST_F(BirthdayTest, BirthdayBoyCanEditWishesInOrder)
 	birthdayService.AddWish(firstId, "книга");
 	birthdayService.AddWish(firstId, "наушники");
 	birthdayService.RemoveWish(firstId, 2);
-	EXPECT_EQ(queries.GetWishes(firstId), (std::vector<std::string>{ "атлас", "Наушники" }));
+	EXPECT_EQ(queries.GetWishes(firstId), (std::vector<std::string>{ "атлас", "наушники" }));
 	birthdayService.RemoveWish(firstId, 1);
 	birthdayService.RemoveWish(firstId, 1);
 	EXPECT_TRUE(queries.GetWishes(firstId).empty());

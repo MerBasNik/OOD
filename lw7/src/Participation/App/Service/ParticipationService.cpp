@@ -43,18 +43,12 @@ void ParticipationService::Accept(const int id) const
 	}
 }
 
-void ParticipationService::Create(const int id, std::string text) const
+User ParticipationService::RequireChatAccess(const int id) const
 {
 	const auto user = m_authorizeAppService.GetCurrent();
-	auto participation = m_participationService.Load(m_birthdayService.Require(id));
-	participation.Create(user, std::move(text));
-	m_participationService.Save(participation);
-}
-
-std::vector<Message> ParticipationService::GetParticipationMessages(const int id) const
-{
-	const auto user = m_authorizeAppService.GetCurrent();
-	return m_participationService.Load(m_birthdayService.Require(id)).GetParticipationMessages(user.m_userId);
+	const auto participation = m_participationService.Load(m_birthdayService.Require(id));
+	participation.RequireChatAccess(user.m_userId);
+	return user;
 }
 
 std::vector<int> ParticipationService::GetGuestBirthdayIds(const UserId userId) const

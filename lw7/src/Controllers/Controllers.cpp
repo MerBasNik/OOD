@@ -33,7 +33,8 @@ void Run(
 	const AuthorizeController& authorizeController,
 	const NotificationsController& notificationsController,
 	const BirthdayController& birthdayController,
-	const ParticipationController& participationController
+	const ParticipationController& participationController,
+	const ChatController& chatController
 )
 {
 	if (command == "help")
@@ -94,11 +95,11 @@ void Run(
 	}
 	else if (command == "post")
 	{
-		participationController.Post(args);
+		chatController.Post(args);
 	}
 	else if (command == "chat")
 	{
-		participationController.ShowChat(args);
+		chatController.ShowChat(args);
 	}
 	else
 	{

@@ -9,6 +9,7 @@
 #include "Controllers/NotificationsController.h"
 #include "Controllers/BirthdayController.h"
 #include "Controllers/ParticipationController.h"
+#include "Controllers/ChatController.h"
 #include <string>
 
 void Help();
@@ -18,7 +19,8 @@ void Run(
 	const AuthorizeController& authorizeController,
 	const NotificationsController& notificationsController,
 	const BirthdayController& birthdayController,
-	const ParticipationController& participationController
+	const ParticipationController& participationController,
+	const ChatController& chatController
 );
 
 #endif // OOD_CONTROLLERS_H

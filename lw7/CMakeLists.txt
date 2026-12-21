@@ -4,6 +4,10 @@ project(BirthdayService LANGUAGES CXX)
 enable_testing()
 find_package(GTest CONFIG REQUIRED)
 add_library(birthday
+        src/Chat/App/Service/ChatAppService.cpp
+        src/Chat/Domain/Entity/Chat.cpp
+        src/Chat/Domain/Service/ChatDomainService.cpp
+        src/Chat/Infrastructure/Repository/ChatRepository.cpp
         src/Authorize/App/Service/AuthorizeAppService.cpp
         src/Authorize/Domain/Service/AuthorizeDomainService.cpp
         src/Authorize/Infrastructure/Repository/AuthorizeRepository.cpp
@@ -29,6 +33,7 @@ target_include_directories(birthday PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 add_executable(birthday_service
         src/main.cpp
+        src/Controllers/ChatController.cpp
         src/Authorize/Data/MockPasswords.cpp
         src/Controllers/AuthorizeController.cpp
         src/Controllers/Controllers.cpp

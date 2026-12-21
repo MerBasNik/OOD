@@ -36,25 +36,3 @@ void ParticipationController::Accept(std::istream& args) const
 	m_service.Accept(ReadArgument<int>(args));
 	std::cout << "Приглашение принято"  << std::endl;
 }
-
-void ParticipationController::Post(std::istream& args) const
-{
-	const int id = ReadArgument<int>(args);
-	std::string text;
-	std::getline(args >> std::ws, text);
-	m_service.Create(id, text);
-	std::cout << "Сообщение отправлено" << std::endl;
-}
-
-void ParticipationController::ShowChat(std::istream& args) const
-{
-	const auto messages = m_service.GetParticipationMessages(ReadArgument<int>(args));
-	if (messages.empty())
-	{
-		std::cout << "В обсуждении пока нет сообщений" << std::endl;
-	}
-	for (const auto& message : messages)
-	{
-		std::cout << message.m_authorName << ": " << message.m_text << std::endl;
-	}
-}

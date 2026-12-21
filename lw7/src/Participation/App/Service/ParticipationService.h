@@ -23,8 +23,7 @@ public:
 	std::map<std::string, std::optional<UserId>> GetInvitations(int id) const;
 	void Invite(int id, std::string email) const;
 	void Accept(int id) const;
-	void Create(int id, std::string text) const;
-	std::vector<Message> GetParticipationMessages(int id) const;
+	User RequireChatAccess(int id) const;
 	bool HasAccess(int id, UserId userId) const;
 
 private:

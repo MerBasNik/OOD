@@ -15,8 +15,6 @@ public:
 	void ShowPeople(std::istream& args) const;
 	void Invite(std::istream& args) const;
 	void Accept(std::istream& args) const;
-	void Post(std::istream& args) const;
-	void ShowChat(std::istream& args) const;
 
 private:
 	const ParticipationService& m_service;

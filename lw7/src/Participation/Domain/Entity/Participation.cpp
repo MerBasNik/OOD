@@ -69,7 +69,7 @@ bool Participation::HasGuestAccess(const UserId userId) const
 	return false;
 }
 
-void Participation::RequireParticipationAccess(const UserId userId) const
+void Participation::RequireChatAccess(const UserId userId) const
 {
 	if (userId == m_birthdayBoyId)
 	{
@@ -79,22 +79,6 @@ void Participation::RequireParticipationAccess(const UserId userId) const
 	{
 		throw std::runtime_error("Сначала примите приглашение на этот праздник");
 	}
-}
-
-void Participation::Create(const User& author, std::string text)
-{
-	RequireParticipationAccess(author.m_userId);
-	if (text.empty())
-	{
-		throw std::invalid_argument("Введите текст сообщения");
-	}
-	m_messages.push_back({ GetBirthdayId(), author.m_userId, author.m_name, std::move(text) });
-}
-
-const std::vector<Message>& Participation::GetParticipationMessages(const UserId userId) const
-{
-	RequireParticipationAccess(userId);
-	return m_messages;
 }
 
 int Participation::GetBirthdayId() const

@@ -5,6 +5,8 @@
 #include "Birthday/App/Service/BirthdayQueryService.h"
 #include "Birthday/App/Service/BirthdayService.h"
 #include "Participation/App/Service/ParticipationService.h"
+#include "Chat/App/Service/ChatAppService.h"
+#include "Chat/Infrastructure/Repository/ChatRepository.h"
 #include "Authorize/App/Service/AuthorizeAppService.h"
 #include "Authorize/Infrastructure/Repository/AuthorizeRepository.h"
 #include "User/App/Service/UserAppService.h"
@@ -42,6 +44,9 @@ int main()
 	BirthdayDomainService birthdayDomain{ birthdayRepository };
 	ParticipationDomainService participationDomain{ participationRepository };
 	ParticipationService participationService{ authorizeAppService, birthdayDomain, participationDomain, inboxService };
+	ChatRepository chatRepository;
+	ChatDomainService chatDomain{ chatRepository };
+	ChatAppService chatService{ participationService, chatDomain };
 	BirthdayService birthdayService{ userAppService, authorizeAppService, birthdayDomain, inboxService };
 	BirthdayQueryService queries{ participationRepository, birthdayRepository, authorizeRepository };
 	LoadMockBirthdays(birthdayDomain);
@@ -50,6 +55,7 @@ int main()
 	const NotificationsController notificationsController{ inboxService };
 	const BirthdayController birthdayController{ birthdayService, queries };
 	const ParticipationController participationController{ participationService };
+	const ChatController chatController{ chatService };
 
 	std::cout << "Праздник Анны - 1, Бориса - 2.\nУчебные адреса: anna@gmail.com, boris@gmail.com, vera@gmail.com" << std::endl;
 	Help();
@@ -66,7 +72,7 @@ int main()
 		try
 		{
 			Run(command, args, authorizeController, notificationsController,
-				birthdayController, participationController);
+				birthdayController, participationController, chatController);
 		}
 		catch (const std::exception& error)
 		{

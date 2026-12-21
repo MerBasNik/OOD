@@ -55,7 +55,7 @@ flowchart TB
     CLI -->|login, logout, show_name| AC["AuthorizeController"]
     CLI -->|inbox| NC["NotificationsController"]
     CLI -->|create, date, birthdays, wishes, addWish, removeWish| BC["BirthdayController"]
-    CLI -->|people, invite, accept, post, chat| PC["ParticipationController"]
+    CLI -->|people, invite, accept| PC["ParticipationController"]
     subgraph Birthday["Birthday · мероприятия"]
         Commands["BirthdayService"]
         Queries["BirthdayQueryService"]
@@ -64,7 +64,9 @@ flowchart TB
         Commands --> Birthdays --> Store
         Queries -.-> Store
     end
-    Guests["Participation · приглашения и чат"]
+    CLI -->|post, chat| CC["ChatController"]
+    CC --> Chat["Chat · переписка"]
+    Chat -->|проверка доступа| Guests["Participation · приглашения и доступ"]
     Users["User · профили"]
     Auth["Authorize · аутентификация"]
     Inbox["Notifications · личные уведомления"]
@@ -122,8 +124,13 @@ classDiagram
         +Invite(sender, email)
         +Accept(user) bool
         +HasGuestAccess(userId) bool
-        +Create(author, text)
-        +GetParticipationMessages(userId)
+        +RequireChatAccess(userId)
+    }
+    class Chat {
+        -int m_birthdayId
+        -vector~Message~ m_messages
+        +Post(author, text)
+        +GetMessages()
     }
     class User {
         +UserId m_userId
@@ -139,10 +146,20 @@ classDiagram
     Birthday "0..*" --> "1" User: m_organizerId
     Birthday "0..*" --> "1" User: m_birthdayBoyId
     Birthday "1" -- "0..1" Participation: m_birthdayId
-    Participation "1" *-- "0..*" Message: m_messages
-    Participation ..> User: Accept, Create
+    Birthday "1" -- "0..1" Chat : m_birthdayId
+    Chat "1" *-- "0..*" Message : m_messages
+    Participation ..> User : Invite, Accept
+    Chat ..> User : Post
     Message "0..*" --> "1" User: m_author
 ```
+
+### Доступ к чату
+
+Перед каждой командой `post` или `chat` сервис `ChatAppService` вызывает
+`ParticipationService::RequireChatAccess`. Сервис проверяет текущего пользователя и его роль
+на выбранном празднике. При отправке сообщения проверенный пользователь становится автором.
+`ChatRepository` хранит отдельную переписку для каждого номера праздника.
+Чтение до первой публикации возвращает пустой список.
 
 ### Сервисы и запросы
 
@@ -170,6 +187,9 @@ classDiagram
     BirthdayService --> UserAppService
     BirthdayService --> AuthorizeAppService
     BirthdayService --> InboxAppService
+    ChatController --> ChatAppService
+    ChatAppService --> ParticipationService : RequireChatAccess
+    ChatAppService --> ChatDomainService
     ParticipationService --> BirthdayDomainService
     ParticipationService --> ParticipationDomainService
     ParticipationService --> AuthorizeAppService
@@ -196,6 +216,9 @@ classDiagram
     BirthdayRepository ..|> BirthdayRepositoryInterface
     BirthdayRepositoryInterface --|> BirthdayReadRepositoryInterface
     BirthdayReadRepositoryInterface ..> Birthday
+    ChatDomainService --> ChatRepositoryInterface
+    ChatRepository ..|> ChatRepositoryInterface
+    ChatRepositoryInterface ..> Chat
     ParticipationDomainService --> ParticipationRepositoryInterface
     ParticipationRepository ..|> ParticipationRepositoryInterface
     ParticipationRepositoryInterface --|> ParticipationReadRepositoryInterface
