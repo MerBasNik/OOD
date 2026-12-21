@@ -16,6 +16,8 @@ void Help()
 		<< "create <логин именинника> <название> - создать праздник и обсуждение\n"
 		<< "date <номер> <дд-мм-гггг> - изменить дату\n"
 		<< "birthdays - доступные праздники\n"
+		<< "addWish <праздник> <текст> - добавить пожелание\n"
+		<< "removeWish <праздник> <номер> - удалить пожелание по номеру\n"
 		<< "wishes <праздник> - открыть пожелания\n"
 		<< "people <номер> - участники и приглашенные\n"
 		<< "invite <праздник> <почта> - пригласить\n"
@@ -65,6 +67,14 @@ void Run(
 	else if (command == "birthdays")
 	{
 		birthdayController.ListBirthdays();
+	}
+	else if (command == "addWish")
+	{
+		birthdayController.AddWish(args);
+	}
+	else if (command == "removeWish")
+	{
+		birthdayController.RemoveWish(args);
 	}
 	else if (command == "wishes")
 	{

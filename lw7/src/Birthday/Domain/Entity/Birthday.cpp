@@ -36,6 +36,26 @@ void Birthday::SetWishes(const UserId userId, std::vector<std::string> wishes)
 	m_wishes = std::move(wishes);
 }
 
+void Birthday::AddWish(const UserId userId, std::string wish)
+{
+	RequireBirthdayBoy(userId);
+	if (wish.empty())
+	{
+		throw std::invalid_argument("Введите текст пожелания");
+	}
+	m_wishes.push_back(std::move(wish));
+}
+
+void Birthday::RemoveWish(const UserId userId, const int number)
+{
+	RequireBirthdayBoy(userId);
+	if (number < 1 || m_wishes.size() < number)
+	{
+		throw std::out_of_range("Пожелания с таким номером нет");
+	}
+	m_wishes.erase(m_wishes.begin() + (number - 1));
+}
+
 int Birthday::GetId() const
 {
 	return m_birthdayId;

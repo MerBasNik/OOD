@@ -43,6 +43,22 @@ void BirthdayService::SetWishes(const int id, std::vector<std::string> wishes) c
 	m_birthdayService.Save(birthday);
 }
 
+void BirthdayService::AddWish(const int id, std::string wish) const
+{
+	const auto user = m_authorizeAppService.GetCurrent();
+	auto birthday = m_birthdayService.Require(id);
+	birthday.AddWish(user.m_userId, std::move(wish));
+	m_birthdayService.Save(birthday);
+}
+
+void BirthdayService::RemoveWish(const int id, const int number) const
+{
+	const auto user = m_authorizeAppService.GetCurrent();
+	auto birthday = m_birthdayService.Require(id);
+	birthday.RemoveWish(user.m_userId, number);
+	m_birthdayService.Save(birthday);
+}
+
 void BirthdayService::CreateFor(const std::string& login, const std::string& name) const
 {
 	const auto organizer = m_authorizeAppService.GetCurrent();

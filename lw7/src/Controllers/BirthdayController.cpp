@@ -5,6 +5,7 @@
 #include "Controllers/BirthdayController.h"
 #include "Controllers/CommandInput.h"
 #include <iostream>
+#include <utility>
 
 BirthdayController::BirthdayController(const BirthdayService& service, const BirthdayQueryService& queryService)
 	: m_service(service)
@@ -42,10 +43,37 @@ void BirthdayController::ListBirthdays() const
 	}
 }
 
+void BirthdayController::AddWish(std::istream& args) const
+{
+	const int id = ReadArgument<int>(args);
+	std::string wish;
+	std::getline(args >> std::ws, wish);
+	m_service.AddWish(id, std::move(wish));
+	std::cout << "Пожелание добавлено\n";
+}
+
+void BirthdayController::RemoveWish(std::istream& args) const
+{
+	const int id = ReadArgument<int>(args);
+	const int number = ReadArgument<int>(args);
+	std::string extra;
+	if (args >> extra)
+	{
+		throw std::invalid_argument("Укажите номер праздника и номер пожелания");
+	}
+	m_service.RemoveWish(id, number);
+	std::cout << "Пожелание удалено\n";
+}
+
 void BirthdayController::ShowWishes(std::istream& args) const
 {
-	for (const auto& wish : m_queryService.GetWishes(ReadArgument<int>(args)))
+	const auto wishes = m_queryService.GetWishes(ReadArgument<int>(args));
+	if (wishes.empty())
 	{
-		std::cout << wish << std::endl;
+		std::cout << "Список пожеланий пуст\n";
+	}
+	for (std::size_t i = 0; i < wishes.size(); ++i)
+	{
+		std::cout << i + 1 << ". " << wishes[i] << '\n';
 	}
 }

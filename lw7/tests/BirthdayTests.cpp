@@ -269,3 +269,15 @@ TEST(ParticipationDomain, BirthdayBoyCannotAcceptEvenWhenInvitedByOrganizer)
 	EXPECT_THROW(participation.Accept(anna), std::runtime_error);
 	EXPECT_FALSE(participation.GetInvitations(boris.m_userId).at(anna.m_email).has_value());
 }
+
+TEST_F(BirthdayTest, BirthdayBoyCanEditWishesInOrder)
+{
+	authorizeRepository.SetUser(anna);
+	birthdayService.AddWish(firstId, "книга");
+	birthdayService.AddWish(firstId, "наушники");
+	birthdayService.RemoveWish(firstId, 2);
+	EXPECT_EQ(queries.GetWishes(firstId), (std::vector<std::string>{ "атлас", "Наушники" }));
+	birthdayService.RemoveWish(firstId, 1);
+	birthdayService.RemoveWish(firstId, 1);
+	EXPECT_TRUE(queries.GetWishes(firstId).empty());
+}

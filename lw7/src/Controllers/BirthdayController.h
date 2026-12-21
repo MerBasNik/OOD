@@ -16,6 +16,8 @@ public:
 	void Create(std::istream& args) const;
 	void SetDate(std::istream& args) const;
 	void ListBirthdays() const;
+	void AddWish(std::istream& args) const;
+	void RemoveWish(std::istream& args) const;
 	void ShowWishes(std::istream& args) const;
 
 private:

@@ -25,6 +25,8 @@ public:
 	void SetDate(int id, const std::string& date) const;
 	void Rename(int id, std::string name) const;
 	void SetWishes(int id, std::vector<std::string> wishes) const;
+	void AddWish(int id, std::string wish) const;
+	void RemoveWish(int id, int number) const;
 
 private:
 	const UserAppService& m_userAppService;

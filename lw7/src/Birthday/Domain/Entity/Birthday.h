@@ -21,11 +21,6 @@ public:
 	void SetDate(UserId user, const std::string& date);
 	const std::string& GetDate() const;
 	int GetId() const;
-
-
-
-
-
 	UserId GetBirthdayBoyId() const;
 	bool IsBirthdayBoy(UserId userId) const;
 	void RequireBirthdayBoy(UserId userId) const;
@@ -33,6 +28,8 @@ public:
 	std::vector<std::string> GetWishes() const;
 	void Rename(UserId userId, std::string name);
 	void SetWishes(UserId userId, std::vector<std::string> wishes);
+	void AddWish(UserId userId, std::string wish);
+	void RemoveWish(UserId userId, int number);
 
 private:
 	int m_birthdayId;
