@@ -8,7 +8,7 @@
 #include "Birthday/Domain/Service/BirthdayDomainService.h"
 #include "Participation/Domain/Service/ParticipationDomainService.h"
 #include "Authorize/App/Service/AuthorizeAppService.h"
-#include "Notifications/App/Service/InboxAppService.h"
+#include "Notifications/App/Service/NotificationAppService.h"
 
 class ParticipationService
 {
@@ -17,7 +17,7 @@ public:
 		const AuthorizeAppService& authorizeAppService,
 		const BirthdayDomainService& birthdayService,
 		const ParticipationDomainService& participationService,
-		InboxAppService& inboxService
+		NotificationAppService& inboxService
 	);
 	std::vector<int> GetGuestBirthdayIds(UserId userId) const;
 	std::map<std::string, std::optional<UserId>> GetInvitations(int id) const;
@@ -30,7 +30,7 @@ private:
 	const AuthorizeAppService& m_authorizeAppService;
 	const BirthdayDomainService& m_birthdayService;
 	const ParticipationDomainService& m_participationService;
-	InboxAppService& m_inboxService;
+	NotificationAppService& m_inboxService;
 };
 
 #endif

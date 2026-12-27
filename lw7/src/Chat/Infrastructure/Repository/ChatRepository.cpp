@@ -14,5 +14,8 @@ Chat* ChatRepository::GetChat(const int birthdayId)
 void ChatRepository::Save(Chat chat)
 {
 	const int birthdayId = chat.GetBirthdayId();
-	m_chats.insert_or_assign(birthdayId, std::move(chat));
+	if (!m_chats.contains(birthdayId))
+	{
+		m_chats.insert({ birthdayId, std::move(chat) });
+	}
 }

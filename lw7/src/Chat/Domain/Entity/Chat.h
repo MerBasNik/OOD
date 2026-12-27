@@ -15,6 +15,7 @@ public:
 	explicit Chat(int birthdayId);
 	int GetBirthdayId() const;
 	void Post(const User& author, std::string text);
+	// TODO отдельный репозиторий для сообщений
 	const std::vector<Message>& GetMessages() const;
 
 private:

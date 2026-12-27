@@ -7,6 +7,7 @@
 
 #include "Authorize/Domain/Repository/AuthorizeReadRepositoryInterface.h"
 
+// TODO нужен ли отдельный контекст для авторизации? или можно перенести в контекст юзера?
 class AuthorizeRepositoryInterface : public AuthorizeReadRepositoryInterface
 {
 public:

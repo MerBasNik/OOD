@@ -27,6 +27,7 @@ private:
 	int m_birthdayId;
 	UserId m_organizerId;
 	UserId m_birthdayBoyId;
+	// TODO почему map
 	std::map<std::string, std::optional<UserId>> m_invitations;
 
 	void RequireManager(UserId userId) const;

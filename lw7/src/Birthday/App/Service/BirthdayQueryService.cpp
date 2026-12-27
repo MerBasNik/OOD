@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-BirthdayQueryService::BirthdayQueryService(const ParticipationRepositoryInterface& participationRepository, const BirthdayRepositoryInterface& birthdayRepository, const AuthorizeReadRepositoryInterface& authorizeRepository)
+BirthdayQueryService::BirthdayQueryService(const ParticipationRepositoryInterface& participationRepository, const IBirthdayRepository& birthdayRepository, const AuthorizeReadRepositoryInterface& authorizeRepository)
 	: m_participationsRepository(participationRepository)
 	, m_birthdaysRepository(birthdayRepository)
 	, m_authorizeRepository(authorizeRepository)

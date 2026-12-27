@@ -2,17 +2,17 @@
 // Created by Вадим Патрушев on 12.12.2026.
 //
 
-#ifndef OOD_USERREPOSITORYINTERFACE_H
-#define OOD_USERREPOSITORYINTERFACE_H
+#ifndef OOD_IUSERREPOSITORY_H
+#define OOD_IUSERREPOSITORY_H
 
 #include "../Entity/User.h"
 #include <optional>
 
-class UserRepositoryInterface
+class IUserRepository
 {
 public:
-	virtual ~UserRepositoryInterface() = default;
+	virtual ~IUserRepository() = default;
 	virtual std::optional<User> Find(const std::string& login) const = 0;
 };
 
-#endif // OOD_USERREPOSITORYINTERFACE_H
+#endif // OOD_IUSERREPOSITORY_H

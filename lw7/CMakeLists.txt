@@ -11,15 +11,15 @@ add_library(birthday
         src/Authorize/App/Service/AuthorizeAppService.cpp
         src/Authorize/Domain/Service/AuthorizeDomainService.cpp
         src/Authorize/Infrastructure/Repository/AuthorizeRepository.cpp
-        src/Notifications/App/Service/InboxAppService.cpp
-        src/Notifications/Domain/Service/InboxDomainService.cpp
+        src/Notifications/App/Service/NotificationAppService.cpp
+        src/Notifications/Domain/Service/NotificationDomainService.cpp
         src/Birthday/App/Input/CreateBirthdayInput.cpp
         src/Birthday/Domain/Entity/Birthday.cpp
         src/User/Domain/Service/UserDomainService.cpp
         src/User/App/Service/UserAppService.cpp
         src/Birthday/Domain/Service/BirthdayDomainService.cpp
         src/Participation/Domain/Service/ParticipationDomainService.cpp
-        src/Notifications/Infrastructure/Repository/InboxRepository.cpp
+        src/Notifications/Infrastructure/Repository/NotificationRepository.cpp
         src/User/Infrastructure/Repository/UserRepository.cpp
         src/Birthday/Infrastructure/Repository/BirthdayRepository.cpp
         src/Participation/Infrastructure/Repository/ParticipationRepository.cpp

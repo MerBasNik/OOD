@@ -4,7 +4,7 @@
 
 #include "Birthday/Domain/Service/BirthdayDomainService.h"
 
-BirthdayDomainService::BirthdayDomainService(BirthdayRepositoryInterface& birthdays)
+BirthdayDomainService::BirthdayDomainService(IBirthdayRepository& birthdays)
 	: m_birthdaysRepository(birthdays)
 {
 }

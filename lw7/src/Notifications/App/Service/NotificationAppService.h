@@ -6,18 +6,22 @@
 #define OOD_INBOXAPPSERVICE_H
 
 #include "Authorize/App/Service/AuthorizeAppService.h"
-#include "Notifications/Domain/Service/InboxDomainService.h"
+#include "Notifications/Domain/Service/NotificationDomainService.h"
+
 #include <vector>
 
-class InboxAppService
+class NotificationAppService
 {
 public:
-	InboxAppService(const InboxDomainService& inboxDomainService, const AuthorizeAppService& authorizeAppService);
+	NotificationAppService(
+		const NotificationDomainService& notificationDomainService,
+		const AuthorizeAppService& authorizeAppService
+	);
 	void Notify(UserId user, const std::string &message)const;
 	std::vector<std::string> Inbox() const;
 
 private:
-	const InboxDomainService& m_inboxDomainService;
+	const NotificationDomainService& m_notificationDomainService;
 	const AuthorizeAppService& m_authorizeAppService;
 };
 

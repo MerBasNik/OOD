@@ -3,13 +3,14 @@
 //
 
 #include "Participation/App/Service/ParticipationService.h"
+#include "Notifications/App/Service/NotificationAppService.h"
 #include <utility>
 
 ParticipationService::ParticipationService(
 	const AuthorizeAppService& authorizeAppService,
 	const BirthdayDomainService& birthdayService,
 	const ParticipationDomainService& participationService,
-	InboxAppService& inboxService
+	NotificationAppService& inboxService
 )
 	: m_authorizeAppService(authorizeAppService)
 	, m_birthdayService(birthdayService)

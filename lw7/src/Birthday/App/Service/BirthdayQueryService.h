@@ -13,7 +13,7 @@
 class BirthdayQueryService
 {
 public:
-	BirthdayQueryService(const ParticipationRepositoryInterface& participationRepository, const BirthdayRepositoryInterface& birthdayRepository, const AuthorizeReadRepositoryInterface& authorizeRepository);
+	BirthdayQueryService(const ParticipationRepositoryInterface& participationRepository, const IBirthdayRepository& birthdayRepository, const AuthorizeReadRepositoryInterface& authorizeRepository);
 	std::vector<BirthdayData> GetVisibleBirthdays() const;
 	std::vector<std::string> GetWishes(int id) const;
 
@@ -23,7 +23,7 @@ private:
 	bool HasAccess(int id, UserId user) const;
 
 	const ParticipationRepositoryInterface& m_participationsRepository;
-	const BirthdayRepositoryInterface& m_birthdaysRepository;
+	const IBirthdayRepository& m_birthdaysRepository;
 	const AuthorizeReadRepositoryInterface& m_authorizeRepository;
 };
 

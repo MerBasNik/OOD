@@ -10,7 +10,7 @@
 
 #include <map>
 
-class BirthdayRepository : public BirthdayRepositoryInterface
+class BirthdayRepository : public IBirthdayRepository
 {
 public:
 	std::optional<Birthday> GetById(int birthdayId) const override;
