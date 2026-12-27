@@ -1,3 +1,7 @@
+//
+// Created by Вадим Патрушев on 27.12.2026.
+//
+
 #ifndef OOD_SIMULATION_CLOCK_H
 #define OOD_SIMULATION_CLOCK_H
 
@@ -15,7 +19,7 @@ public:
 		m_accumulator += seconds * speed;
 		while (m_accumulator + 1e-10 >= DT)
 		{
-			world.Step();
+			world.Update();
 			m_accumulator -= DT;
 		}
 	}

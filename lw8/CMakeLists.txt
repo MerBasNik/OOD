@@ -5,11 +5,16 @@ enable_testing()
 find_package(GTest CONFIG REQUIRED)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics)
 
-add_library(life_model src/Model/World.cpp src/Model/Behavior.cpp src/Model/Reproduction.cpp)
+add_library(life_model
+    src/Model/World.cpp
+    src/Model/Systems/EnergyAndLifetime.cpp
+    src/Model/Systems/Behavior.cpp
+    src/Model/Systems/Reproduction.cpp
+)
 target_compile_features(life_model PUBLIC cxx_std_20)
 target_include_directories(life_model PUBLIC src)
 
-add_executable(life src/main.cpp src/Application.cpp src/Rendering.cpp)
+add_executable(life src/main.cpp src/Application.cpp src/Rendering.cpp src/Landscape.cpp)
 target_link_libraries(life PRIVATE life_model SFML::Graphics)
 
 add_executable(life_benchmark tests/Benchmark.cpp)

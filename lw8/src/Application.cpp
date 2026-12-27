@@ -1,4 +1,9 @@
+//
+// Created by Вадим Патрушев on 27.12.2026.
+//
+
 #include "Application.h"
+#include <random>
 
 void Application::Run()
 {
@@ -25,17 +30,17 @@ void Application::Run()
 				auto p = (m_window.mapPixelToCoords(click->position) - ORIGIN) / SCALE;
 				if (p.x >= 0 && p.x <= WIDTH && p.y >= 0 && p.y <= HEIGHT)
 				{
-					m_world.Spawn(PRESETS[m_selected], { p.x, p.y });
+					m_world.CreateOrganism(PRESETS[m_selected], { p.x, p.y });
 				}
 			}
 		}
-		Draw();
+		RenderSystem();
 	}
 }
 
 void Application::Restart()
 {
-	m_world = World();
+	m_world = World(std::random_device{}());
 	m_world.Populate(m_counts[0], m_counts[1], m_counts[2]);
 	m_clock = {};
 }
@@ -51,7 +56,7 @@ void Application::HandleKey(sf::Keyboard::Key key)
 	case Key::N:
 		if (m_clock.paused)
 		{
-			m_world.Step();
+			m_world.Update();
 		}
 		break;
 	case Key::R:

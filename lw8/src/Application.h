@@ -1,6 +1,11 @@
+//
+// Created by Вадим Патрушев on 27.12.2026.
+//
+
 #ifndef OOD_LIFE_APPLICATION_H
 #define OOD_LIFE_APPLICATION_H
 
+#include "Landscape.h"
 #include "SimulationClock.h"
 #include <SFML/Graphics.hpp>
 #include <array>
@@ -11,24 +16,31 @@ public:
 	void Run();
 
 private:
-	inline static constexpr float SCALE = 4;
-	inline static constexpr sf::Vector2f ORIGIN{ 16, 20 };
-	inline static constexpr sf::Color GREEN{ 106, 222, 144 }, BLUE{ 100, 179, 255 }, RED{ 255, 113, 99 }, WHITE{ 228, 238, 245 };
-	inline static constexpr std::array COLORS{ GREEN, BLUE, RED };
-	inline static constexpr std::array PRESETS{ Preset::Plant, Preset::Herbivore, Preset::Predator };
+	static constexpr float SCALE = 4;
+	static constexpr sf::Vector2f ORIGIN{ 16, 20 };
+	static constexpr sf::Color GREEN{ 175, 219, 112 };
+	static constexpr sf::Color CREAM{ 255, 240, 197 };
+	static constexpr sf::Color RED{ 255, 113, 99 };
+	static constexpr sf::Color WHITE{ 228, 238, 245 };
+	static constexpr std::array COLORS{ GREEN, CREAM, RED };
+	static constexpr std::array PRESETS{ Preset::Plant, Preset::Herbivore, Preset::Predator };
 
 	void Restart();
 	void HandleKey(sf::Keyboard::Key key);
-	void Draw();
+	void RenderSystem();
+	void DrawTrails(const Registry& registry);
 	void Label(float y, const sf::String& value, sf::Color color = WHITE, unsigned size = 16);
 	void DrawBox(sf::Vector2f p, sf::Vector2f size, sf::Color color);
-	void DrawOrganism(const Organisms& organisms, Entity id, sf::Color color);
+	void DrawOrganism(const Registry& registry, Entity entity, int index);
+	void DrawSprite(int index, sf::Vector2f center, bool left = false, SpriteRow row = SpriteRow::Normal);
 
 	sf::RenderWindow m_window{ sf::VideoMode({ 1280, 680 }), "Artificial Life", sf::Style::Titlebar | sf::Style::Close };
+	sf::Texture m_meadow{ CreateMeadow({ static_cast<unsigned>(WIDTH * SCALE), static_cast<unsigned>(HEIGHT* SCALE) }) };
+	sf::Texture m_atlas{ CreateOrganismAtlas() };
 	sf::Font m_font{ "/System/Library/Fonts/Helvetica.ttc" };
 	World m_world;
 	SimulationClock m_clock;
-	std::array<int, 3> m_counts{ 160, 35, 6 };
+	std::array<int, 3> m_counts{ 40, 65, 10 };
 	int m_selected = 0;
 };
 #endif

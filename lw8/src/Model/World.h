@@ -1,6 +1,11 @@
+//
+// Created by Вадим Патрушев on 27.12.2026.
+//
+
 #ifndef OOD_WORLD_H
 #define OOD_WORLD_H
 
+#include "Components.h"
 #include "Grid.h"
 #include <random>
 
@@ -10,31 +15,27 @@ enum class Preset
 	Herbivore,
 	Predator
 };
+struct PopulationStats
+{
+	int total = 0, plants = 0, herbivores = 0, predators = 0;
+	int photosynthetic = 0, moving = 0, mutants = 0;
+};
+
 class World
 {
 public:
 	explicit World(unsigned seed = 42, double mutationChance = 0.08);
-	Entity Spawn(Preset preset, Position position);
+	Entity CreateOrganism(Preset preset, Position position);
 	void Populate(int plants, int herbivores, int predators);
-	void Step();
+	void Update();
+	PopulationStats GetPopulationStats() const;
 	double GetTime() const { return m_steps * DT; }
-	Organisms& GetOrganisms() { return m_organisms; }
-	const Organisms& GetOrganisms() const { return m_organisms; }
+	Registry& GetRegistry() noexcept { return m_registry; }
+	const Registry& GetRegistry() const noexcept { return m_registry; }
 
 private:
 	double Random(double limit);
-	void UpdateEnergy();
-	void ChooseVelocity();
-	bool Escape(Entity id, Position p, Velocity& velocity);
-	bool CanEat(Entity eater, Entity target) const;
-	std::optional<Entity> FindFood(Entity id, double radius) const;
-	void Move();
-	void Feed();
-	void Reproduce();
-	void CreateChild(Entity parent, Position p, double energy);
-	void RemoveDead();
-
-	Organisms m_organisms;
+	Registry m_registry;
 	Grid m_grid;
 	std::mt19937 m_random;
 	double m_mutationChance;

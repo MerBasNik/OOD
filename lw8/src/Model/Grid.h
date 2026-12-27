@@ -1,7 +1,12 @@
+//
+// Created by Вадим Патрушев on 27.12.2026.
+//
+
 #ifndef OOD_GRID_H
 #define OOD_GRID_H
 
-#include "Components.h"
+#include "Components/Position.h"
+#include "Registry.h"
 #include <array>
 
 class Grid
@@ -14,32 +19,34 @@ public:
 	static int Row(double y) { return std::clamp(int(y / CELL_SIZE), 0, ROWS - 1); }
 	static int Index(Position p) { return Row(p.y) * COLUMNS + Column(p.x); }
 
-	void Rebuild(const Organisms& organisms)
+	void Insert(Entity entity, Position position) { m_cells[Index(position)].push_back(entity); }
+	void Remove(Entity entity, Position position) { std::erase(m_cells[Index(position)], entity); }
+
+	void Rebuild(const Registry& registry)
 	{
 		for (auto& cell : m_cells)
 		{
 			cell.clear();
 		}
-		for (auto id : organisms.Select<Position>())
-		{
-			m_cells[Index(organisms.Get<Position>(id))].push_back(id);
-		}
+		registry.Each<Position>([&](Entity entity, Position position) {
+			Insert(entity, position);
+		});
 	}
 
 	template <typename Visitor>
-	void Visit(const Organisms& organisms, Position center, double radius, Visitor visit) const
+	void Visit(const Registry& registry, Position center, double radius, Visitor visit) const
 	{
 		for (int y = Row(center.y - radius); y <= Row(center.y + radius); ++y)
 		{
 			for (int x = Column(center.x - radius); x <= Column(center.x + radius); ++x)
 			{
-				for (auto id : m_cells[y * COLUMNS + x])
+				for (auto entity : m_cells[y * COLUMNS + x])
 				{
-					auto p = organisms.Get<Position>(id);
+					auto p = registry.GetComponent<Position>(entity);
 					double distance = Distance(center, p);
 					if (distance <= radius)
 					{
-						visit(id, p, distance);
+						visit(entity, p, distance);
 					}
 				}
 			}
