@@ -7,7 +7,9 @@
 
 struct Velocity
 {
-	double x = 0, y = 0, secondsRemaining = 0;
+	double x = 0;
+	double y = 0;
+	double secondsRemaining = 0;
 };
 
 #endif

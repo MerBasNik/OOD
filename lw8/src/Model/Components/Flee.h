@@ -7,7 +7,8 @@
 
 struct Flee
 {
-	double radius, speed;
+	double radius;
+	double speed;
 };
 
 #endif

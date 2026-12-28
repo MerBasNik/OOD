@@ -17,8 +17,13 @@ enum class Preset
 };
 struct PopulationStats
 {
-	int total = 0, plants = 0, herbivores = 0, predators = 0;
-	int photosynthetic = 0, moving = 0, mutants = 0;
+	int total = 0;
+	int plants = 0;
+	int herbivores = 0;
+	int predators = 0;
+	int photosynthetic = 0;
+	int moving = 0;
+	int mutants = 0;
 };
 
 class World
@@ -29,9 +34,18 @@ public:
 	void Populate(int plants, int herbivores, int predators);
 	void Update();
 	PopulationStats GetPopulationStats() const;
-	double GetTime() const { return m_steps * DT; }
-	Registry& GetRegistry() noexcept { return m_registry; }
-	const Registry& GetRegistry() const noexcept { return m_registry; }
+	double GetTime() const
+	{
+		return m_steps * DT;
+	}
+	Registry& GetRegistry() noexcept
+	{
+		return m_registry;
+	}
+	const Registry& GetRegistry() const noexcept
+	{
+		return m_registry;
+	}
 
 private:
 	double Random(double limit);

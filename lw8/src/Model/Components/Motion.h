@@ -7,7 +7,8 @@
 
 struct Motion
 {
-	double speed, cost;
+	double speed;
+	double cost;
 };
 
 #endif

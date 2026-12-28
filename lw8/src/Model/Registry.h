@@ -138,7 +138,10 @@ public:
 	}
 
 	template <typename T>
-	bool HasComponent(Entity entity) const { return FindComponent<T>(entity) != nullptr; }
+	bool HasComponent(Entity entity) const
+	{
+		return FindComponent<T>(entity) != nullptr;
+	}
 
 	template <typename T>
 	const T& GetComponent(Entity entity) const
