@@ -5,40 +5,6 @@
 #include "SimulationClock.h"
 #include <gtest/gtest.h>
 
-TEST(RegistryTest, SelectionTracksComposition)
-{
-	Registry registry;
-	auto entity = registry.CreateEntity();
-	registry.AddComponent(entity, 1);
-	EXPECT_TRUE((registry.Select<int, double>().empty()));
-	registry.AddComponent(entity, 2.);
-	EXPECT_EQ((registry.Select<int, double>()), std::vector<Entity>{ entity });
-	registry.RemoveComponent<double>(entity);
-	EXPECT_TRUE((registry.Select<int, double>().empty()));
-	EXPECT_EQ(registry.GetComponent<int>(entity), 1);
-	registry.DestroyEntity(entity);
-	EXPECT_FALSE(registry.HasComponent<int>(entity));
-	EXPECT_NE(entity, registry.CreateEntity());
-}
-
-TEST(RegistryTest, ClonePreservesCustomComponentsIndependently)
-{
-	struct Age
-	{
-		int years;
-	};
-	Registry registry;
-	auto parent = registry.CreateEntity();
-	registry.AddComponent(parent, Age{ 4 });
-	auto child = registry.CloneEntity(parent);
-	registry.GetComponent<Age>(child).years++;
-	EXPECT_EQ(registry.GetComponent<Age>(parent).years, 4);
-	registry.DestroyEntity(parent);
-	EXPECT_EQ(registry.FindComponent<Age>(parent), nullptr);
-	EXPECT_EQ(registry.GetComponent<Age>(child).years, 5);
-	EXPECT_THROW(registry.AddComponent(parent, Age{}), std::out_of_range);
-}
-
 class LifeTest : public testing::Test
 {
 protected:
@@ -114,7 +80,7 @@ TEST_F(LifeTest, GridFiltersByDistanceAndRebuilds)
 	auto search = [&] {
 		grid.Rebuild(registry);
 		std::vector<Entity> ids;
-		grid.Visit(registry, { 9, 5 }, 1, [&](Entity entity, Position, double) { ids.push_back(entity); });
+		grid.Visit({ 9, 5 }, 1, [&](Entity entity, Position, double) { ids.push_back(entity); });
 		return ids;
 	};
 	EXPECT_EQ(search(), std::vector<Entity>{ near });

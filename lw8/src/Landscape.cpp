@@ -45,8 +45,6 @@ static void Paint(sf::Image& image, unsigned x, unsigned y, std::initializer_lis
 sf::Image CreateOrganismAtlas()
 {
 	sf::Image image({ 3 * SPRITE_SIZE, 3 * SPRITE_SIZE }, sf::Color::Transparent);
-	// clang-format off
-	// Куст
 	Paint(image, 2, 3, {
 		".......ooo......",
 		"......ohhbo.....",
@@ -62,7 +60,6 @@ sf::Image CreateOrganismAtlas()
 		".....oao........",
 		".....ooo........"
 	});
-	// Овца
 	Paint(image, SPRITE_SIZE, 3, {
 		".....###..###.......",
 		"...##www##www##.....",
@@ -79,7 +76,6 @@ sf::Image CreateOrganismAtlas()
 		"...#d#...#d#........",
 		"...###...###........"
 	});
-	// Волк
 	Paint(image, 2 * SPRITE_SIZE, 2, {
 		"............#...#...",
 		"...........#d#.#d#..",
@@ -97,8 +93,6 @@ sf::Image CreateOrganismAtlas()
 		"..#lg#......#ll#....",
 		"..####......####...."
 	});
-	// clang-format on
-	// Во второй строке атласа сохраняем светотень спрайтов в фиолетовых тонах.
 	for (unsigned y = 0; y < SPRITE_SIZE; ++y)
 	{
 		for (unsigned x = 0; x < image.getSize().x; ++x)
@@ -125,7 +119,6 @@ sf::Image CreateMeadow(sf::Vector2u size)
 {
 	sf::Image image(size);
 	std::mt19937 random(17);
-	// Крупные пятна травы и мелкая фактура не зависят от генератора модели.
 	for (unsigned y = 0; y < size.y; ++y)
 	{
 		for (unsigned x = 0; x < size.x; ++x)

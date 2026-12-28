@@ -31,7 +31,7 @@ private:
 	void DrawTrails(const Registry& registry);
 	void Label(float y, const sf::String& value, sf::Color color = WHITE, unsigned size = 16);
 	void DrawBox(sf::Vector2f p, sf::Vector2f size, sf::Color color);
-	void DrawOrganism(const Registry& registry, Entity entity, int index);
+	void DrawOrganism(const Registry& registry, Entity entity, Position p, const Energy& energy, int index);
 	void DrawSprite(int index, sf::Vector2f center, bool left = false, SpriteRow row = SpriteRow::Normal);
 
 	sf::RenderWindow m_window{ sf::VideoMode({ 1280, 680 }), "Artificial Life", sf::Style::Titlebar | sf::Style::Close };

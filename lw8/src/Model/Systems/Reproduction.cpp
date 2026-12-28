@@ -31,9 +31,9 @@ static Entity CreateChild(Registry& registry, std::mt19937& random, double mutat
 		registry.AddComponent(child, Mutated{});
 		registry.AddComponent(child, Motion{ 3, 0.2 });
 	}
-	if (registry.HasComponent<Trail>(child))
+	if (auto* trail = registry.FindComponent<Trail>(child))
 	{
-		registry.GetComponent<Trail>(child) = {};
+		*trail = {};
 	}
 	if (registry.HasComponent<Motion>(child))
 	{
@@ -44,12 +44,11 @@ static Entity CreateChild(Registry& registry, std::mt19937& random, double mutat
 
 static double PlantSpacing(int plantCount)
 {
-	// В редкой популяции сохраняем прежний шаг, в густой оставляем больше места.
 	const double density = std::clamp((plantCount - 80) / 100., 0., 1.);
 	return 8. + 6. * density;
 }
 
-static bool CanPlacePlant(const Grid& plants, const Registry& registry, Position point, Entity ignored, const std::vector<Position>& reserved, double spacing)
+static bool CanPlacePlant(const Grid& plants, Position point, Entity ignored, const std::vector<Position>& reserved, double spacing)
 {
 	for (auto other : reserved)
 	{
@@ -59,7 +58,7 @@ static bool CanPlacePlant(const Grid& plants, const Registry& registry, Position
 		}
 	}
 	bool free = true;
-	plants.Visit(registry, point, spacing, [&](Entity other, Position, double distance) {
+	plants.Visit(point, spacing, [&](Entity other, Position, double distance) {
 		if (other != ignored && distance < spacing)
 		{
 			free = false;
@@ -70,6 +69,18 @@ static bool CanPlacePlant(const Grid& plants, const Registry& registry, Position
 
 void UpdateReproduction(Registry& registry, std::mt19937& random, double mutationChance)
 {
+	std::vector<Entity> parents;
+	registry.Each<Reproduction, Energy, Position>([&](Entity entity, Reproduction& reproduction, const Energy& energy, const Position&) {
+		reproduction.elapsed += DT;
+		if (reproduction.elapsed + 1e-9 >= reproduction.interval && energy.current > reproduction.threshold && !registry.HasComponent<Poisoning>(entity))
+		{
+			parents.push_back(entity);
+		}
+	});
+	if (parents.empty())
+	{
+		return;
+	}
 	Grid plants;
 	int plantCount = 0;
 	registry.Each<Position, FoodSource>([&](Entity entity, Position position, const FoodSource& food) {
@@ -80,23 +91,17 @@ void UpdateReproduction(Registry& registry, std::mt19937& random, double mutatio
 		}
 	});
 
-	// Снимок родителей исключает повторное размножение потомков на этом шаге.
-	for (auto entity : registry.Select<Position, Energy, Reproduction>())
+	for (auto entity : parents)
 	{
 		auto& reproduction = registry.GetComponent<Reproduction>(entity);
 		auto& energy = registry.GetComponent<Energy>(entity);
-		reproduction.elapsed += DT;
-		if (reproduction.elapsed + 1e-9 < reproduction.interval || energy.current <= reproduction.threshold || registry.HasComponent<Poisoning>(entity))
-		{
-			continue;
-		}
 		auto p = registry.GetComponent<Position>(entity);
 		bool division = reproduction.method == Method::Division;
 		auto food = registry.FindComponent<FoodSource>(entity);
 		bool plant = food && food->kind == Food::Plant;
 		std::size_t count = division ? 2 : 1;
 		std::vector<Position> positions;
-		// Равномерная выборка из пересечения круга с полем без прижатия точек к границе.
+		const double spacing = PlantSpacing(plantCount);
 		const double radius = reproduction.radius;
 		std::uniform_real_distribution<double> x(std::max(0., p.x - radius), std::min(WIDTH, p.x + radius));
 		std::uniform_real_distribution<double> y(std::max(0., p.y - radius), std::min(HEIGHT, p.y + radius));
@@ -107,7 +112,7 @@ void UpdateReproduction(Registry& registry, std::mt19937& random, double mutatio
 			{
 				continue;
 			}
-			if (plant && !CanPlacePlant(plants, registry, next, division ? entity : Entity{}, positions, PlantSpacing(plantCount)))
+			if (plant && !CanPlacePlant(plants, next, division ? entity : Entity{}, positions, spacing))
 			{
 				continue;
 			}

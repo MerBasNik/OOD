@@ -10,35 +10,43 @@
 #include "../Components/FoodSource.h"
 #include "../Components/Motion.h"
 #include "../Components/Mutated.h"
-#include "../Components/Orientation.h"
 #include "../Components/PendingPoisoning.h"
 #include "../Components/Poisoning.h"
 #include "../Components/Position.h"
-#include "../Components/Trail.h"
 #include "../Components/Velocity.h"
 #include "../Direction.h"
 #include "Systems.h"
 #include <numbers>
 #include <optional>
 
-static bool CanEat(const Registry& registry, Entity eater, Entity target)
+static bool CanEat(const Registry& registry, Food diet, Entity target)
 {
-	if (eater == target || !registry.HasComponent<Diet>(eater) || !registry.HasComponent<FoodSource>(target)
-		|| !registry.HasComponent<Energy>(target) || registry.GetComponent<Energy>(target).current <= 0)
+	const auto* source = registry.FindComponent<FoodSource>(target);
+	if (!source || source->kind != diet)
 	{
 		return false;
 	}
-	auto food = registry.GetComponent<Diet>(eater).kind;
-	return food == registry.GetComponent<FoodSource>(target).kind
-		&& (food != Food::Animal || !registry.HasComponent<Diet>(target) || registry.GetComponent<Diet>(target).kind != Food::Animal);
+	const auto* energy = registry.FindComponent<Energy>(target);
+	if (!energy || energy->current <= 0)
+	{
+		return false;
+	}
+	if (diet == Food::Animal)
+	{
+		const auto* targetDiet = registry.FindComponent<Diet>(target);
+		if (targetDiet && targetDiet->kind == Food::Animal)
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
-static std::optional<Entity> FindFood(const Registry& registry, const Grid& grid, Entity entity, double radius)
+static std::optional<Entity> FindFood(const Registry& registry, const Grid& grid, Entity entity, Position center, Food diet, double radius)
 {
 	std::optional<Entity> result;
-	auto center = registry.GetComponent<Position>(entity);
-	grid.Visit(registry, center, radius, [&](Entity other, Position, double distance) {
-		if (distance <= radius && CanEat(registry, entity, other))
+	grid.Visit(center, radius, [&](Entity other, Position, double distance) {
+		if (other != entity && distance <= radius && CanEat(registry, diet, other))
 		{
 			result = other;
 			radius = distance;
@@ -49,15 +57,17 @@ static std::optional<Entity> FindFood(const Registry& registry, const Grid& grid
 
 static bool Escape(const Registry& registry, const Grid& grid, Entity entity, Position p, Velocity& velocity)
 {
-	if (!registry.HasComponent<Flee>(entity))
+	const auto* flee = registry.FindComponent<Flee>(entity);
+	if (!flee)
 	{
 		return false;
 	}
-	auto flee = registry.GetComponent<Flee>(entity);
+
 	Position away{};
 	bool danger = false;
-	grid.Visit(registry, p, flee.radius, [&](Entity other, Position threat, double) {
-		if (CanEat(registry, other, entity))
+	grid.Visit(p, flee->radius, [&](Entity other, Position threat, double) {
+		const auto* diet = registry.FindComponent<Diet>(other);
+		if (other != entity && diet && CanEat(registry, diet->kind, entity))
 		{
 			danger = true;
 			away.x += p.x - threat.x;
@@ -66,20 +76,19 @@ static bool Escape(const Registry& registry, const Grid& grid, Entity entity, Po
 	});
 	if (danger)
 	{
-		velocity = Direction(away.x, away.y, flee.speed);
+		velocity = Direction(away.x, away.y, flee->speed);
 	}
 	return danger;
 }
 
-static std::optional<Position> FindDistantFood(const Registry& registry, const Grid& grid, Entity entity, double sight)
+static std::optional<Position> FindDistantFood(const Registry& registry, const Grid& grid, Entity entity, Position center, const Diet& diet)
 {
-	// Расширяем поиск только при выборе нового направления.
 	const double diagonal = std::hypot(WIDTH, HEIGHT);
-	double radius = std::max(sight, double(Grid::CELL_SIZE));
+	double radius = std::max(diet.sight, double(Grid::CELL_SIZE));
 	while (radius < diagonal)
 	{
 		radius = std::min(diagonal, radius * 2);
-		if (auto target = FindFood(registry, grid, entity, radius))
+		if (auto target = FindFood(registry, grid, entity, center, diet.kind, radius))
 		{
 			return registry.GetComponent<Position>(*target);
 		}
@@ -99,7 +108,7 @@ void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 		const auto* diet = registry.FindComponent<Diet>(entity);
 		if (diet && energy.current < energy.maximum)
 		{
-			if (auto target = FindFood(registry, grid, entity, diet->sight))
+			if (auto target = FindFood(registry, grid, entity, p, diet->kind, diet->sight))
 			{
 				auto food = registry.GetComponent<Position>(*target);
 				velocity = Distance(p, food) <= diet->reach ? Velocity{} : Direction(food.x - p.x, food.y - p.y, speed);
@@ -110,7 +119,7 @@ void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 		{
 			if (diet && energy.current < energy.maximum * HUNGER_THRESHOLD)
 			{
-				if (auto food = FindDistantFood(registry, grid, entity, diet->sight))
+				if (auto food = FindDistantFood(registry, grid, entity, p, *diet))
 				{
 					velocity = Direction(food->x - p.x, food->y - p.y, speed);
 					velocity.secondsRemaining = 1. - DT;
@@ -124,70 +133,14 @@ void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 	});
 }
 
-static void UpdateTrail(Trail& trail, Position start, Position end, double distance)
+struct Bite
 {
-	for (auto& print : trail.prints)
-	{
-		print.remaining = std::max(0., print.remaining - DT);
-	}
-	constexpr double stride = 2.5;
-	trail.distance += distance;
-	if (trail.distance < stride)
-	{
-		return;
-	}
-	trail.distance = std::fmod(trail.distance, stride);
-	double angle = std::atan2(end.y - start.y, end.x - start.x);
-	double side = trail.next % 2 == 0 ? 0.65 : -0.65;
-	Position point{ end.x - side * std::sin(angle), end.y + side * std::cos(angle) };
-	trail.prints[trail.next] = { Clamp(point), angle, Trail::lifetime };
-	trail.next = (trail.next + 1) % trail.prints.size();
-}
+	Entity source;
+	Entity consumer;
+};
 
-void UpdateMovement(Registry& registry)
+static void ApplyFeedingEffects(Registry& registry, const std::vector<Bite>& bites, const std::vector<Entity>& consumed)
 {
-	registry.Each<Position, Energy, Motion, Velocity>([&](Entity entity, Position& p, Energy& energy, const Motion& movement, const Velocity& v) {
-		auto next = Clamp({ p.x + v.x * DT, p.y + v.y * DT });
-		double distance = Distance(p, next);
-		if (auto orientation = registry.FindComponent<Orientation>(entity); orientation && next.x != p.x)
-		{
-			orientation->facingLeft = next.x < p.x;
-		}
-		if (auto trail = registry.FindComponent<Trail>(entity))
-		{
-			UpdateTrail(*trail, p, next, distance);
-		}
-		energy.current = std::max(0., energy.current - distance * movement.cost);
-		p = next;
-	});
-}
-
-void UpdateFeeding(Registry& registry, const Grid& grid)
-{
-	std::vector<std::pair<Entity, Entity>> bites;
-	std::vector<Entity> consumed;
-	registry.Each<Position, Diet, Energy>([&](Entity entity, const Position&, const Diet& diet, Energy& energy) {
-		if (energy.current <= 0 || energy.current >= energy.maximum)
-		{
-			return;
-		}
-		if (auto target = FindFood(registry, grid, entity, diet.reach))
-		{
-			auto& source = registry.GetComponent<Energy>(*target);
-			double amount = std::min({ source.current, energy.maximum - energy.current, diet.rate * DT });
-			source.current -= amount;
-			energy.current += amount;
-			if (amount > 0 && (diet.kind == Food::Animal || registry.HasComponent<Mutated>(*target)))
-			{
-				bites.emplace_back(*target, entity);
-				if (source.current <= 0)
-				{
-					consumed.push_back(*target);
-				}
-			}
-		}
-	});
-	// Записываем все укусы шага до обработки последней порции.
 	for (auto [source, consumer] : bites)
 	{
 		auto history = registry.FindComponent<FeedingHistory>(source);
@@ -222,4 +175,32 @@ void UpdateFeeding(Registry& registry, const Grid& grid)
 			}
 		}
 	}
+}
+
+void UpdateFeeding(Registry& registry, const Grid& grid)
+{
+	std::vector<Bite> bites;
+	std::vector<Entity> consumed;
+	registry.Each<Position, Diet, Energy>([&](Entity entity, const Position& position, const Diet& diet, Energy& energy) {
+		if (energy.current <= 0 || energy.current >= energy.maximum)
+		{
+			return;
+		}
+		if (auto target = FindFood(registry, grid, entity, position, diet.kind, diet.reach))
+		{
+			auto& source = registry.GetComponent<Energy>(*target);
+			double amount = std::min({ source.current, energy.maximum - energy.current, diet.rate * DT });
+			source.current -= amount;
+			energy.current += amount;
+			if (amount > 0 && (diet.kind == Food::Animal || registry.HasComponent<Mutated>(*target)))
+			{
+				bites.push_back({ *target, entity });
+				if (source.current <= 0)
+				{
+					consumed.push_back(*target);
+				}
+			}
+		}
+	});
+	ApplyFeedingEffects(registry, bites, consumed);
 }

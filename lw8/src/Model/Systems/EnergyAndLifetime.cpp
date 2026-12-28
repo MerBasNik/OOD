@@ -32,7 +32,6 @@ void UpdateEnergy(Registry& registry)
 		registry.RemoveComponent<Poisoning>(entity);
 	}
 
-	// Сначала проходит полная секунда без урона. Первый расход энергии — на следующем шаге.
 	std::vector<Entity> activated;
 	registry.Each<PendingPoisoning>([&](Entity entity, PendingPoisoning& pending) {
 		pending.secondsRemaining -= DT;

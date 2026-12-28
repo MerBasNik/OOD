@@ -8,9 +8,16 @@
 #include "Components/Position.h"
 #include "Registry.h"
 #include <array>
+#include <vector>
 
 class Grid
 {
+	struct Entry
+	{
+		Entity entity;
+		Position position;
+	};
+
 public:
 	static constexpr int CELL_SIZE = 10;
 	static constexpr int COLUMNS = int(WIDTH) / CELL_SIZE;
@@ -19,8 +26,11 @@ public:
 	static int Row(double y) { return std::clamp(int(y / CELL_SIZE), 0, ROWS - 1); }
 	static int Index(Position p) { return Row(p.y) * COLUMNS + Column(p.x); }
 
-	void Insert(Entity entity, Position position) { m_cells[Index(position)].push_back(entity); }
-	void Remove(Entity entity, Position position) { std::erase(m_cells[Index(position)], entity); }
+	void Insert(Entity entity, Position position) { m_cells[Index(position)].push_back({ entity, position }); }
+	void Remove(Entity entity, Position position)
+	{
+		std::erase_if(m_cells[Index(position)], [entity](const Entry& entry) { return entry.entity == entity; });
+	}
 
 	void Rebuild(const Registry& registry)
 	{
@@ -34,15 +44,14 @@ public:
 	}
 
 	template <typename Visitor>
-	void Visit(const Registry& registry, Position center, double radius, Visitor visit) const
+	void Visit(Position center, double radius, Visitor visit) const
 	{
 		for (int y = Row(center.y - radius); y <= Row(center.y + radius); ++y)
 		{
 			for (int x = Column(center.x - radius); x <= Column(center.x + radius); ++x)
 			{
-				for (auto entity : m_cells[y * COLUMNS + x])
+				for (const auto& [entity, p] : m_cells[y * COLUMNS + x])
 				{
-					auto p = registry.GetComponent<Position>(entity);
 					double distance = Distance(center, p);
 					if (distance <= radius)
 					{
@@ -54,6 +63,6 @@ public:
 	}
 
 private:
-	std::array<std::vector<Entity>, COLUMNS * ROWS> m_cells;
+	std::array<std::vector<Entry>, COLUMNS * ROWS> m_cells;
 };
 #endif

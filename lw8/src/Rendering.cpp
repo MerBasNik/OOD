@@ -26,9 +26,8 @@ void Application::DrawSprite(int index, sf::Vector2f center, bool left, SpriteRo
 	m_window.draw(sprite);
 }
 
-void Application::DrawOrganism(const Registry& registry, Entity entity, int index)
+void Application::DrawOrganism(const Registry& registry, Entity entity, Position p, const Energy& energy, int index)
 {
-	auto p = registry.GetComponent<Position>(entity);
 	auto center = ORIGIN + sf::Vector2f(std::round(float(p.x) * SCALE), std::round(float(p.y) * SCALE));
 	sf::CircleShape shadow(7, 12);
 	shadow.setScale({ 1, .4f });
@@ -49,7 +48,6 @@ void Application::DrawOrganism(const Registry& registry, Entity entity, int inde
 		mark.setPosition(center + sf::Vector2f(8, -18));
 		m_window.draw(mark);
 	}
-	const auto& energy = registry.GetComponent<Energy>(entity);
 	auto bar = center - sf::Vector2f(7, 12);
 	DrawBox(bar, { 14, 3 }, { 34, 53, 39 });
 	DrawBox(bar + sf::Vector2f(1, 1), { float(std::round(12 * energy.current / energy.maximum)), 1 }, COLORS[index]);
@@ -92,10 +90,10 @@ void Application::RenderSystem()
 	const auto& registry = m_world.GetRegistry();
 	DrawTrails(registry);
 	const auto stats = m_world.GetPopulationStats();
-	registry.Each<Position, Energy, FoodSource>([&](Entity entity, const Position&, const Energy&, const FoodSource& food) {
+	registry.Each<Position, Energy, FoodSource>([&](Entity entity, Position position, const Energy& energy, const FoodSource& food) {
 		const auto* diet = registry.FindComponent<Diet>(entity);
 		int index = food.kind == Food::Plant ? 0 : (diet && diet->kind == Food::Animal ? 2 : 1);
-		DrawOrganism(registry, entity, index);
+		DrawOrganism(registry, entity, position, energy, index);
 	});
 	Label(18, U"Искусственная жизнь", WHITE, 22);
 	std::ostringstream status;
@@ -121,6 +119,6 @@ void Application::RenderSystem()
 		DrawSprite(i, { 1246, y + 10 });
 		Label(y, sf::String(names[i]) + "     " + std::to_string(m_counts[i]), COLORS[i]);
 	}
-	Label(458, U"1–3     Выбрать шаблон\nКлик   Добавить на поле\n↑ ↓       Изменить число\nR         Перезапустить\n\nПробел    Старт / пауза\nN             Один шаг\n← →        Скорость");
+	Label(458, U"1-3     Выбрать шаблон\nКлик   Добавить на поле\nUP DOWN       Изменить число\nR         Перезапустить\n\nПробел    Старт / пауза\nN             Один шаг\nLEFT RIGHT        Скорость");
 	m_window.display();
 }

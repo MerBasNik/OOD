@@ -5,7 +5,7 @@
 #ifndef OOD_LIFE_FEEDING_HISTORY_H
 #define OOD_LIFE_FEEDING_HISTORY_H
 
-#include "../Registry.h"
+#include "../Entity.h"
 #include <set>
 
 struct FeedingHistory
