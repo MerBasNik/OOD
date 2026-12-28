@@ -22,11 +22,26 @@ public:
 	static constexpr int CELL_SIZE = 10;
 	static constexpr int COLUMNS = int(WIDTH) / CELL_SIZE;
 	static constexpr int ROWS = int(HEIGHT) / CELL_SIZE;
-	static int Column(double x) { return std::clamp(int(x / CELL_SIZE), 0, COLUMNS - 1); }
-	static int Row(double y) { return std::clamp(int(y / CELL_SIZE), 0, ROWS - 1); }
-	static int Index(Position p) { return Row(p.y) * COLUMNS + Column(p.x); }
+	static int Column(double x)
+	{
+		return std::clamp(int(x / CELL_SIZE), 0, COLUMNS - 1);
+	}
 
-	void Insert(Entity entity, Position position) { m_cells[Index(position)].push_back({ entity, position }); }
+	static int Row(double y)
+	{
+		return std::clamp(int(y / CELL_SIZE), 0, ROWS - 1);
+	}
+
+	static int Index(Position p)
+	{
+		return Row(p.y) * COLUMNS + Column(p.x);
+	}
+
+	void Insert(Entity entity, Position position)
+	{
+		m_cells[Index(position)].push_back({ entity, position });
+	}
+
 	void Remove(Entity entity, Position position)
 	{
 		std::erase_if(m_cells[Index(position)], [entity](const Entry& entry) { return entry.entity == entity; });

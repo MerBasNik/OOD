@@ -20,6 +20,6 @@ int main()
 			world.Update();
 		}
 		std::chrono::duration<double, std::milli> elapsed = Clock::now() - start;
-		std::cout << count << " -> " << world.GetRegistry().Select<>().size() << ": " << elapsed.count() / STEPS << " ms\n";
+		std::cout << world.GetRegistry().Select<>().size() << ": " << elapsed.count() / STEPS << " ms\n";
 	}
 }

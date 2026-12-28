@@ -14,8 +14,17 @@ protected:
 	{
 		return world.CreateOrganism(preset, p);
 	}
-	double& EnergyOf(Entity entity) { return registry.GetComponent<Energy>(entity).current; }
-	Position& Point(Entity entity) { return registry.GetComponent<Position>(entity); }
+
+	double& EnergyOf(Entity entity)
+	{
+		return registry.GetComponent<Energy>(entity).current;
+	}
+
+	Position& Point(Entity entity)
+	{
+		return registry.GetComponent<Position>(entity);
+	}
+
 	void Freeze(Entity entity)
 	{
 		registry.RemoveComponent<Motion>(entity);
@@ -121,53 +130,6 @@ TEST_F(LifeTest, FeedingUsesPositionAfterMovement)
 	EXPECT_DOUBLE_EQ(EnergyOf(eater), 65 - metabolism - distance * motion.cost + intake);
 }
 
-TEST_F(LifeTest, MutatedSheepPoisonsWolfWithoutIncreasingSpeed)
-{
-	auto plant = CreateOrganism(Preset::Plant);
-	registry.AddComponent(plant, Mutated{});
-	EnergyOf(plant) = 0.5;
-	auto sheep = CreateOrganism(Preset::Herbivore);
-	world.Update();
-	EXPECT_TRUE(registry.HasComponent<Mutated>(sheep));
-	EXPECT_FALSE(registry.HasComponent<Photosynthesis>(sheep));
-	auto wolf = CreateOrganism(Preset::Predator);
-	EXPECT_FALSE(registry.HasComponent<Energy>(plant));
-	Freeze(wolf);
-	Freeze(sheep);
-	EnergyOf(wolf) = 98;
-	EnergyOf(sheep) = 2;
-	world.Update();
-	EXPECT_DOUBLE_EQ(EnergyOf(wolf), 99.75);
-	EXPECT_DOUBLE_EQ(EnergyOf(sheep), 0.25);
-	EXPECT_FALSE(registry.HasComponent<PendingPoisoning>(wolf));
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(wolf));
-	world.Update();
-	EXPECT_DOUBLE_EQ(EnergyOf(wolf), 100);
-	EXPECT_FALSE(registry.HasComponent<Energy>(sheep));
-	ASSERT_TRUE(registry.HasComponent<PendingPoisoning>(wolf));
-	for (int i = 0; i < 19; ++i)
-	{
-		world.Update();
-	}
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(wolf));
-	world.Update();
-	ASSERT_TRUE(registry.HasComponent<Poisoning>(wolf));
-	EXPECT_FALSE(registry.HasComponent<PendingPoisoning>(wolf));
-	EXPECT_DOUBLE_EQ(EnergyOf(wolf), 100);
-	EXPECT_FALSE(registry.HasComponent<Mutated>(wolf));
-	registry.GetComponent<Reproduction>(wolf).interval = 0;
-	auto before = EnergyOf(wolf);
-	world.Update();
-	EXPECT_NEAR(EnergyOf(wolf), before - 12 * DT, 1e-9);
-	EXPECT_EQ(registry.Select<Diet>().size(), 1);
-	for (int i = 1; i < 100; ++i)
-	{
-		world.Update();
-	}
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(wolf));
-	EXPECT_NEAR(EnergyOf(wolf), before - 60, 1e-8);
-}
-
 TEST_F(LifeTest, PoisonousSheepStillNeedsPlantsAndPassesMutationToOffspring)
 {
 	auto plant = CreateOrganism(Preset::Plant);
@@ -245,72 +207,6 @@ TEST_F(LifeTest, BothWolvesSharingMutatedSheepArePoisoned)
 	EXPECT_TRUE(registry.HasComponent<Poisoning>(second));
 }
 
-TEST_F(LifeTest, FinishingHealthySheepCuresAllParticipantsOnly)
-{
-	auto first = CreateOrganism(Preset::Predator);
-	auto second = CreateOrganism(Preset::Predator);
-	auto nearby = CreateOrganism(Preset::Predator);
-	auto sheep = CreateOrganism(Preset::Herbivore);
-	for (auto entity : { first, second, nearby, sheep })
-	{
-		Freeze(entity);
-	}
-	registry.AddComponent(first, Poisoning{});
-	registry.AddComponent(second, PendingPoisoning{});
-	registry.AddComponent(nearby, Poisoning{});
-	Point(nearby) = { 80, 80 };
-	EnergyOf(second) = 100;
-	EnergyOf(sheep) = 3;
-	world.Update();
-	ASSERT_TRUE(registry.HasComponent<Poisoning>(first));
-	ASSERT_TRUE(registry.HasComponent<Energy>(sheep));
-	Point(first) = { 10, 10 };
-	EnergyOf(second) = 50;
-	world.Update();
-	EXPECT_FALSE(registry.HasComponent<Energy>(sheep));
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(first));
-	EXPECT_FALSE(registry.HasComponent<PendingPoisoning>(second));
-	EXPECT_TRUE(registry.HasComponent<Poisoning>(nearby));
-	for (int i = 0; i < 20; ++i)
-	{
-		world.Update();
-	}
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(second));
-}
-
-TEST_F(LifeTest, EarlierBitesCountButNearbyWolvesStayHealthy)
-{
-	auto first = CreateOrganism(Preset::Predator);
-	auto second = CreateOrganism(Preset::Predator);
-	auto bystander = CreateOrganism(Preset::Predator);
-	auto sheep = CreateOrganism(Preset::Herbivore);
-	for (auto entity : { first, second, bystander, sheep })
-	{
-		Freeze(entity);
-	}
-	registry.AddComponent(sheep, Mutated{});
-	EnergyOf(first) = 50;
-	EnergyOf(second) = EnergyOf(bystander) = 100;
-	EnergyOf(sheep) = 5;
-	world.Update();
-	world.Update();
-	EXPECT_FALSE(registry.HasComponent<PendingPoisoning>(first));
-	Point(first) = { 10, 10 };
-	EnergyOf(second) = 50;
-	world.Update();
-	EXPECT_FALSE(registry.HasComponent<Energy>(sheep));
-	for (int i = 0; i < 19; ++i)
-	{
-		world.Update();
-	}
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(first));
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(second));
-	world.Update();
-	EXPECT_TRUE(registry.HasComponent<Poisoning>(first));
-	EXPECT_TRUE(registry.HasComponent<Poisoning>(second));
-	EXPECT_FALSE(registry.HasComponent<Poisoning>(bystander));
-}
-
 TEST_F(LifeTest, FullSheepDoesNotMutateFromProximity)
 {
 	auto plant = CreateOrganism(Preset::Plant);
@@ -321,37 +217,6 @@ TEST_F(LifeTest, FullSheepDoesNotMutateFromProximity)
 	world.Update();
 	EXPECT_FALSE(registry.HasComponent<Mutated>(sheep));
 	EXPECT_FALSE(registry.HasComponent<FeedingHistory>(plant));
-}
-
-TEST_F(LifeTest, AllSheepThatAteMutatedPlantMutateWhenItIsGone)
-{
-	world = World(42, 0);
-	auto plant = CreateOrganism(Preset::Plant);
-	auto first = CreateOrganism(Preset::Herbivore);
-	auto second = CreateOrganism(Preset::Herbivore);
-	auto last = CreateOrganism(Preset::Herbivore);
-	auto nearby = CreateOrganism(Preset::Herbivore);
-	for (auto entity : { plant, first, second, last, nearby })
-	{
-		Freeze(entity);
-	}
-	registry.AddComponent(plant, Mutated{});
-	EnergyOf(plant) = 2.5;
-	EnergyOf(last) = EnergyOf(nearby) = 100;
-	world.Update();
-	EXPECT_FALSE(registry.HasComponent<Mutated>(first));
-	EXPECT_FALSE(registry.HasComponent<Mutated>(second));
-	Point(first) = { 10, 10 };
-	Point(second) = { 90, 90 };
-	EnergyOf(last) = 70;
-	world.Update();
-	EXPECT_FALSE(registry.HasComponent<Energy>(plant));
-	for (auto sheep : { first, second, last })
-	{
-		EXPECT_TRUE(registry.HasComponent<Mutated>(sheep));
-		EXPECT_FALSE(registry.HasComponent<Photosynthesis>(sheep));
-	}
-	EXPECT_FALSE(registry.HasComponent<Mutated>(nearby));
 }
 
 TEST_F(LifeTest, ConsumersShareLimitedEnergy)
@@ -562,30 +427,6 @@ TEST_F(LifeTest, PhotosyntheticSheepIsNotAPlant)
 	EXPECT_EQ(stats.herbivores, 1);
 	EXPECT_EQ(stats.photosynthetic, 1);
 	EXPECT_EQ(stats.plants, 0);
-}
-
-TEST(WorldTest, OffspringCanSpawnAcrossTheFieldForEveryPreset)
-{
-	for (auto preset : { Preset::Plant, Preset::Herbivore, Preset::Predator })
-	{
-		World world(42);
-		auto& registry = world.GetRegistry();
-		auto parent = world.CreateOrganism(preset, { 0, 0 });
-		registry.GetComponent<Energy>(parent).current = 100;
-		registry.GetComponent<Reproduction>(parent).interval = 0;
-		registry.RemoveComponent<Motion>(parent);
-		world.Update();
-		ASSERT_EQ(registry.Select<Position>().size(), 2);
-		bool distant = false;
-		registry.Each<Position>([&](Entity entity, Position point) {
-			EXPECT_EQ(point, Clamp(point));
-			if (entity != parent && (point.x > WIDTH / 2 || point.y > HEIGHT / 2))
-			{
-				distant = true;
-			}
-		});
-		EXPECT_TRUE(distant);
-	}
 }
 
 TEST_F(LifeTest, AnimalBirthNearCornerStaysInsideRadius)

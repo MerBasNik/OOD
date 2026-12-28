@@ -12,7 +12,8 @@
 struct Reproduction
 {
 	Method method;
-	double threshold, interval;
+	double threshold;
+	double interval;
 	double radius = std::hypot(WIDTH, HEIGHT);
 	double elapsed = 0;
 };

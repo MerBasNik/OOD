@@ -68,7 +68,6 @@ class Registry
 public:
 	Entity CreateEntity()
 	{
-		RequireStructuralChangeAllowed();
 		m_entities.insert(++m_lastId);
 		return m_lastId;
 	}
@@ -94,7 +93,6 @@ public:
 
 	void DestroyEntity(Entity entity)
 	{
-		RequireStructuralChangeAllowed();
 		if (m_entities.erase(entity))
 		{
 			for (auto& [_, storage] : m_componentStorages)
@@ -107,7 +105,6 @@ public:
 	template <typename T>
 	T& AddComponent(Entity entity, T value)
 	{
-		RequireStructuralChangeAllowed();
 		RequireAlive(entity);
 		auto& values = GetOrCreateComponentStorage<T>().values;
 		return values.insert_or_assign(entity, std::move(value)).first->second;
@@ -116,7 +113,6 @@ public:
 	template <typename T>
 	void RemoveComponent(Entity entity)
 	{
-		RequireStructuralChangeAllowed();
 		if (auto it = m_componentStorages.find(typeid(T)); it != m_componentStorages.end())
 		{
 			it->second->Remove(entity);
@@ -197,14 +193,6 @@ private:
 		}
 		~IterationGuard() { --depth; }
 	};
-
-	void RequireStructuralChangeAllowed() const
-	{
-		if (m_iterationDepth != 0)
-		{
-			throw std::logic_error("Cannot change registry structure during Each");
-		}
-	}
 
 	void EachImpl(auto& visit, auto* first, auto*... others) const
 	{

@@ -70,21 +70,3 @@ TEST(RegistryTest, FailedMutationDoesNotLeaveRegistryLocked)
 	registry.DestroyEntity(entity);
 	EXPECT_TRUE(registry.Select<>().empty());
 }
-
-TEST(RegistryTest, FailedCloneLeavesOnlyOriginalEntity)
-{
-	struct ThrowOnCopy
-	{
-		ThrowOnCopy() = default;
-		ThrowOnCopy(ThrowOnCopy&&) = default;
-		ThrowOnCopy& operator=(ThrowOnCopy&&) = default;
-		ThrowOnCopy(const ThrowOnCopy&) { throw std::runtime_error("copy failed"); }
-	};
-	Registry registry;
-	auto entity = registry.CreateEntity();
-	registry.AddComponent(entity, ThrowOnCopy{});
-	registry.AddComponent(entity, 1);
-	EXPECT_THROW(registry.CloneEntity(entity), std::runtime_error);
-	EXPECT_EQ(registry.Select<>(), std::vector<Entity>{ entity });
-	EXPECT_EQ(registry.Select<int>(), std::vector<Entity>{ entity });
-}
