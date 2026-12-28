@@ -111,7 +111,14 @@ sf::Image CreateOrganismAtlas()
 			image.setPixel({ x, y + SPRITE_SIZE }, sf::Color(std::min(255, light * 3 / 2), light * 3 / 4, std::min(255, light * 2 + 15)));
 		}
 	}
-	Paint(image, 0, 2 * SPRITE_SIZE, { "..##..", "....##", "###...", "###...", "....##", "..##.." });
+	Paint(image, 0, 2 * SPRITE_SIZE, {
+		"..##..",
+		"....##",
+		"###...",
+		"###...",
+		"....##",
+		"..##.."
+	});
 	return image;
 }
 
@@ -142,7 +149,12 @@ sf::Image CreateMeadow(sf::Vector2u size)
 		}
 		if (i % 139 == 0)
 		{
-			Paint(image, x, y, { "..ccc...", ".cssss..", "sssssgg.", "ggggggg." });
+			Paint(image, x, y, {
+				"..ccc...",
+				".cssss..",
+				"sssssgg.",
+				"ggggggg."
+			});
 		}
 	}
 	return image;

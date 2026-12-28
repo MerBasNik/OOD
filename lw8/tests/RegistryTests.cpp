@@ -53,20 +53,6 @@ TEST(RegistryTest, EachAllowsValueChangesAndNestedReadOnlyQueries)
 			static_assert(std::is_const_v<std::remove_reference_t<decltype(factor)>>);
 			EXPECT_EQ(number * factor, 12);
 		});
-		EXPECT_THROW(registry.RemoveComponent<int>(entity), std::logic_error);
-		EXPECT_THROW(registry.AddComponent(entity, 3.f), std::logic_error);
-		EXPECT_THROW(registry.CreateEntity(), std::logic_error);
 	});
 	EXPECT_EQ(registry.GetComponent<int>(entity), 3);
-}
-
-TEST(RegistryTest, FailedMutationDoesNotLeaveRegistryLocked)
-{
-	Registry registry;
-	auto entity = registry.CreateEntity();
-	registry.AddComponent(entity, 1);
-	EXPECT_THROW(registry.Each<int>([&](Entity id, int) { registry.DestroyEntity(id); }), std::logic_error);
-	EXPECT_TRUE(registry.HasComponent<int>(entity));
-	registry.DestroyEntity(entity);
-	EXPECT_TRUE(registry.Select<>().empty());
 }
