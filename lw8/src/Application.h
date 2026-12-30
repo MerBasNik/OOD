@@ -33,6 +33,17 @@ private:
 	void Restart();
 	void HandleKey(sf::Keyboard::Key key);
 	void RenderSystem();
+	void DrawField();
+	void DrawStatistics();
+	void DrawPresetSelector();
+	void DrawControlHints();
+	bool ProcessEvents();
+	Position FieldPoint(sf::Vector2i pixel) const;
+	bool HandleCameraKey(sf::Keyboard::Key key);
+	bool HandleDebugKey(sf::Keyboard::Key key);
+	bool HandleSimulationKey(sf::Keyboard::Key key);
+	bool HandlePresetKey(sf::Keyboard::Key key);
+
 	void DrawDebug(const Registry& registry);
 	void SetFieldView();
 	void DrawTrails(const Registry& registry);

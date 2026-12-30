@@ -75,8 +75,8 @@ static void CreateChild(
 	const double mutationChance,
 	const Entity parent,
 	const Position p,
-	const double energy
-) {
+	const double energy)
+{
 	const auto child = registry.CloneEntity(parent);
 	registry.RemoveComponent<PendingPoisoning>(child);
 	registry.RemoveComponent<FeedingHistory>(child);
@@ -109,8 +109,8 @@ static bool CanPlacePlant(
 	const Position point,
 	const Entity ignored,
 	const std::vector<Position>& reserved,
-	const double spacing
-) {
+	const double spacing)
+{
 	for (const auto other : reserved)
 	{
 		if (Distance(point, other) < spacing)
@@ -129,7 +129,7 @@ static bool CanPlacePlant(
 	return free;
 }
 
-void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, const double mutationChance)
+static std::vector<Entity> CollectReadyParents(Registry& registry)
 {
 	std::vector<Entity> parents;
 	registry.Each<Reproduction, Energy, const Position>([&](const Entity entity, Reproduction& reproduction, const Energy& energy, const Position&) {
@@ -139,10 +139,11 @@ void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, co
 			parents.push_back(entity);
 		}
 	});
-	if (parents.empty())
-	{
-		return;
-	}
+	return parents;
+}
+
+static int CountPlants(const Registry& registry)
+{
 	int plantCount = 0;
 	registry.Each<FoodSource>([&](Entity, const FoodSource& food) {
 		if (food.kind == Food::Plant)
@@ -151,51 +152,79 @@ void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, co
 		}
 	});
 
-	for (const auto entity : parents)
+	return plantCount;
+}
+
+static std::vector<Position> FindChildPositions(const Registry& registry, const Grid& grid, std::mt19937& random, Entity entity, bool plant, double spacing)
+{
+	const auto p = registry.GetComponent<Position>(entity);
+	const auto& reproduction = registry.GetComponent<Reproduction>(entity);
+	const auto radius = reproduction.radius;
+	const bool division = reproduction.method == Method::Division;
+	const std::size_t count = division ? 2 : 1;
+	std::vector<Position> positions;
+
+	std::uniform_real_distribution<double> x(std::max(0., p.x - radius), std::min(WIDTH, p.x + radius));
+	std::uniform_real_distribution<double> y(std::max(0., p.y - radius), std::min(HEIGHT, p.y + radius));
+	for (int attempt = 0; attempt < MAX_PLACEMENT_ATTEMPTS && positions.size() < count; ++attempt)
 	{
-		auto& reproduction = registry.GetComponent<Reproduction>(entity);
-		auto& energy = registry.GetComponent<Energy>(entity);
-		auto p = std::as_const(registry).GetComponent<Position>(entity);
-		bool division = reproduction.method == Method::Division;
-		auto food = registry.FindComponent<FoodSource>(entity);
-		bool plant = food && food->kind == Food::Plant;
-		std::size_t count = division ? 2 : 1;
-		std::vector<Position> positions;
-		const double spacing = PlantSpacing(plantCount);
-		const double radius = reproduction.radius;
-		std::uniform_real_distribution<double> x(std::max(0., p.x - radius), std::min(WIDTH, p.x + radius));
-		std::uniform_real_distribution<double> y(std::max(0., p.y - radius), std::min(HEIGHT, p.y + radius));
-		for (int attempt = 0; attempt < MAX_PLACEMENT_ATTEMPTS && positions.size() < count; ++attempt)
-		{
-			Position next{ x(random), y(random) };
-			if (Distance(p, next) > radius)
-			{
-				continue;
-			}
-			if (plant && !CanPlacePlant(registry, grid, next, division ? entity : Entity{}, positions, spacing))
-			{
-				continue;
-			}
-			positions.push_back(next);
-		}
-		if (positions.size() != count)
+		Position next{ x(random), y(random) };
+		if (Distance(p, next) > radius)
 		{
 			continue;
 		}
-		if (plant)
+		if (plant && !CanPlacePlant(registry, grid, next, division ? entity : Entity{}, positions, spacing))
 		{
-			++plantCount;
+			continue;
 		}
-		energy.current /= 2;
-		reproduction.elapsed = 0;
-		for (const auto next : positions)
-		{
-			CreateChild(registry, random, mutationChance, entity, next, energy.current);
-		}
-		if (division)
-		{
-			registry.DestroyEntity(entity);
-		}
-		grid.Update(registry);
+		positions.push_back(next);
+	}
+	if (positions.size() != count)
+	{
+		positions.clear();
+	}
+	return positions;
+}
+
+static void Reproduce(Registry& registry, Grid& grid, std::mt19937& random, double mutationChance, Entity entity, int& plantCount)
+{
+	auto& reproduction = registry.GetComponent<Reproduction>(entity);
+	auto& energy = registry.GetComponent<Energy>(entity);
+	bool division = reproduction.method == Method::Division;
+	auto food = registry.FindComponent<FoodSource>(entity);
+	bool plant = food && food->kind == Food::Plant;
+	auto positions = FindChildPositions(registry, grid, random, entity, plant, PlantSpacing(plantCount));
+	if (positions.empty())
+	{
+		return;
+	}
+	if (plant)
+	{
+		++plantCount;
+	}
+	energy.current /= 2;
+	reproduction.elapsed = 0;
+	for (const auto next : positions)
+	{
+		CreateChild(registry, random, mutationChance, entity, next, energy.current);
+	}
+	if (division)
+	{
+		registry.DestroyEntity(entity);
+	}
+	grid.Update(registry);
+}
+
+void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, const double mutationChance)
+{
+	auto parents = CollectReadyParents(registry);
+	if (parents.empty())
+	{
+		return;
+	}
+	int plantCount = CountPlants(registry);
+	for (const auto entity : parents)
+	{
+		Reproduce(registry, grid, random, mutationChance, entity, plantCount);
 	}
 }

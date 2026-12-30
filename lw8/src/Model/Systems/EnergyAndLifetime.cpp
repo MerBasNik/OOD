@@ -10,14 +10,8 @@
 #include "Poison.h"
 #include "Systems.h"
 
-void UpdateEnergy(Registry& registry)
+static void ApplyPoisonDamage(Registry& registry)
 {
-	registry.Each<Photosynthesis, Energy>([](Entity, const Photosynthesis& photo, Energy& energy) {
-		energy.current = std::min(energy.maximum, energy.current + photo.rate * DT);
-	});
-	registry.Each<Metabolism, Energy>([](Entity, const Metabolism& metabolism, Energy& energy) {
-		energy.current = std::max(0., energy.current - metabolism.rate * DT);
-	});
 	std::vector<Entity> recovered;
 	registry.Each<Poisoning, Energy>([&](const Entity entity, Poisoning& poison, Energy& energy) {
 		double duration = std::min(DT, poison.secondsRemaining);
@@ -33,7 +27,10 @@ void UpdateEnergy(Registry& registry)
 	{
 		registry.RemoveComponent<Poisoning>(entity);
 	}
+}
 
+static void ActivatePendingPoisoning(Registry& registry)
+{
 	std::vector<Entity> activated;
 	registry.Each<PendingPoisoning>([&](const Entity entity, PendingPoisoning& pending) {
 		pending.secondsRemaining -= DT;
@@ -47,6 +44,18 @@ void UpdateEnergy(Registry& registry)
 		registry.RemoveComponent<PendingPoisoning>(entity);
 		registry.AddComponent(entity, Poisoning{});
 	}
+}
+
+void UpdateEnergy(Registry& registry)
+{
+	registry.Each<Photosynthesis, Energy>([](Entity, const Photosynthesis& photo, Energy& energy) {
+		energy.current = std::min(energy.maximum, energy.current + photo.rate * DT);
+	});
+	registry.Each<Metabolism, Energy>([](Entity, const Metabolism& metabolism, Energy& energy) {
+		energy.current = std::max(0., energy.current - metabolism.rate * DT);
+	});
+	ApplyPoisonDamage(registry);
+	ActivatePendingPoisoning(registry);
 }
 
 void UpdateLifetime(Registry& registry)

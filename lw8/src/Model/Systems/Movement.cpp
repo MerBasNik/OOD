@@ -34,7 +34,13 @@ static void UpdateTrail(Trail& trail, const Position start, const Position end, 
 
 void UpdateMovement(Registry& registry)
 {
-	registry.Each<Position, Energy, Motion, Velocity>([&](Entity entity, Position& p, Energy& energy, const Motion& movement, const Velocity& v) {
+	registry.Each<Position, Energy, Motion, Velocity>([&](
+		const Entity entity,
+		Position& p,
+		Energy& energy,
+		const Motion& movement,
+		const Velocity& v
+	) {
 		const auto next = Clamp({ p.x + v.x * DT, p.y + v.y * DT });
 		const double distance = Distance(p, next);
 		if (const auto orientation = registry.FindComponent<Orientation>(entity); orientation && next.x != p.x)

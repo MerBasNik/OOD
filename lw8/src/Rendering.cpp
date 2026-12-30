@@ -162,17 +162,14 @@ void Application::DrawDebug(const Registry& registry)
 	});
 }
 
-void Application::RenderSystem()
+void Application::DrawField()
 {
-	m_window.clear({ 21, 40, 34 });
-	DrawBox({ PANEL_X, 0 }, { WINDOW_SIZE.x - PANEL_X, WINDOW_SIZE.y }, { 30, 52, 45 });
 	SetFieldView();
 	sf::Sprite meadow(m_meadow);
 	meadow.setPosition(ORIGIN);
 	m_window.draw(meadow);
 	const auto& registry = m_world.GetRegistry();
 	DrawTrails(registry);
-	const auto stats = m_world.GetPopulationStats();
 	registry.Each<Position, Energy, FoodSource>([&](Entity entity, Position position, const Energy& energy, const FoodSource& food) {
 		const auto* diet = registry.FindComponent<Diet>(entity);
 		int index = food.kind == Food::Plant ? 0 : (diet && diet->kind == Food::Animal ? 2 : 1);
@@ -180,6 +177,11 @@ void Application::RenderSystem()
 	});
 	DrawDebug(registry);
 	m_window.setView(m_window.getDefaultView());
+}
+
+void Application::DrawStatistics()
+{
+	const auto stats = m_world.GetPopulationStats();
 	Label(TITLE_Y, U"Искусственная жизнь", WHITE, TITLE_FONT_SIZE);
 	std::ostringstream status;
 	status << std::fixed << std::setprecision(2) << m_world.GetTime() << " s    " << m_clock.speed << "x";
@@ -192,6 +194,10 @@ void Application::RenderSystem()
 	Label(PHOTOSYNTHESIS_Y, sf::String(U"С фотосинтезом     ") + std::to_string(stats.photosynthetic));
 	Label(MOVING_Y, sf::String(U"Подвижные     ") + std::to_string(stats.moving));
 	Label(MUTANTS_Y, sf::String(U"Мутанты     ") + std::to_string(stats.mutants), { 227, 175, 255 });
+}
+
+void Application::DrawPresetSelector()
+{
 	Label(POPULATION_Y, U"Начальная численность", WHITE, SECTION_FONT_SIZE);
 	const std::array names{ U"1   Куст", U"2   Овца", U"3   Волк" };
 	for (int i = 0; i < static_cast<int>(PRESETS.size()); ++i)
@@ -204,10 +210,24 @@ void Application::RenderSystem()
 		DrawSprite(i, { PRESET_ICON_X, y + 10 });
 		Label(y, sf::String(names[i]) + "     " + std::to_string(m_counts[i]), COLORS[i]);
 	}
+}
+
+void Application::DrawControlHints()
+{
 	Label(CONTROLS_Y, U"1–3   Шаблон     Клик   Добавить\n↑ ↓   Численность     R   Заново\nПробел   Пауза    N   Шаг\n← →   Скорость\nКолесо   Масштаб    0   Сброс\nW A S D   Перемещение", WHITE, HINT_FONT_SIZE);
 	Label(GRID_Y, U"G    Сетка", m_debug.grid ? GREEN : WHITE, HINT_FONT_SIZE);
 	Label(SIGHT_Y, U"F    Поиск пищи", m_debug.radiusEat ? sf::Color(100, 220, 255) : WHITE, HINT_FONT_SIZE);
 	Label(REACH_Y, U"E    Питание", m_debug.reach ? sf::Color(255, 225, 85) : WHITE, HINT_FONT_SIZE);
 	Label(DANGER_Y, U"T    Опасность", m_debug.danger ? RED : WHITE, HINT_FONT_SIZE);
+}
+
+void Application::RenderSystem()
+{
+	m_window.clear({ 21, 40, 34 });
+	DrawBox({ PANEL_X, 0 }, { WINDOW_SIZE.x - PANEL_X, WINDOW_SIZE.y }, { 30, 52, 45 });
+	DrawField();
+	DrawStatistics();
+	DrawPresetSelector();
+	DrawControlHints();
 	m_window.display();
 }

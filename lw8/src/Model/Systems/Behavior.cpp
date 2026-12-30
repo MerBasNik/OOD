@@ -63,8 +63,8 @@ static std::optional<Entity> FindFood(
 	const Entity entity,
 	const Position center,
 	const Food diet,
-	const double radius
-) {
+	const double radius)
+{
 	std::optional<Entity> result;
 	double best = 0;
 	grid.Visit(center, radius, [&](Entity other, Position, const double distance) {
@@ -113,8 +113,8 @@ static std::optional<Position> FindDistantFood(
 	const Grid& grid,
 	const Entity entity,
 	const Position center,
-	const Diet& diet
-) {
+	const Diet& diet)
+{
 	const double diagonal = std::hypot(WIDTH, HEIGHT);
 	double radius = std::max(diet.radius, double(Grid::CELL_SIZE));
 	while (radius < diagonal)
@@ -170,7 +170,7 @@ void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 	});
 }
 
-static void ApplyFeedingEffects(Registry& registry, const std::vector<FeedData>& feedData, const std::vector<Entity>& consumed)
+static void RecordFeedingHistory(Registry& registry, const std::vector<FeedData>& feedData)
 {
 	for (auto [source, consumer] : feedData)
 	{
@@ -181,6 +181,10 @@ static void ApplyFeedingEffects(Registry& registry, const std::vector<FeedData>&
 		}
 		history->consumers.insert(consumer);
 	}
+}
+
+static void ApplyFeedingEffects(Registry& registry, const std::vector<Entity>& consumed)
+{
 	for (const auto source : consumed)
 	{
 		const auto food = registry.GetComponent<FoodSource>(source).kind;
@@ -235,5 +239,6 @@ void UpdateFeeding(Registry& registry, const Grid& grid)
 			}
 		}
 	});
-	ApplyFeedingEffects(registry, feedData, consumed);
+	RecordFeedingHistory(registry, feedData);
+	ApplyFeedingEffects(registry, consumed);
 }

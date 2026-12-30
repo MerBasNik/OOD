@@ -21,40 +21,51 @@ void Application::Run()
 	{
 		const double seconds = clock.restart().asSeconds();
 		m_clock.Advance(m_world, seconds);
-		while (const auto event = m_window.pollEvent())
+		if (!ProcessEvents())
 		{
-			if (event->is<sf::Event::Closed>())
-			{
-				m_window.close();
-				return;
-			}
-			if (auto key = event->getIf<sf::Event::KeyPressed>())
-			{
-				HandleKey(key->code);
-			}
-			auto cursor = [&](sf::Vector2i pixel) {
-				auto p = (m_window.mapPixelToCoords(pixel, m_window.getDefaultView()) - ORIGIN) / SCALE;
-				return Position{ p.x, p.y };
-			};
-			if (auto wheel = event->getIf<sf::Event::MouseWheelScrolled>())
-			{
-				auto p = cursor(wheel->position);
-				if (Clamp(p) == p)
-				{
-					m_camera.ZoomAt(p, std::pow(WHEEL_ZOOM_FACTOR, wheel->delta));
-				}
-			}
-			if (auto click = event->getIf<sf::Event::MouseButtonPressed>(); click && click->button == sf::Mouse::Button::Left)
-			{
-				auto p = cursor(click->position);
-				if (Clamp(p) == p)
-				{
-					m_world.CreateOrganism(PRESETS[m_selected], m_camera.WorldPoint(p));
-				}
-			}
+			return;
 		}
 		RenderSystem();
 	}
+}
+
+Position Application::FieldPoint(const sf::Vector2i pixel) const
+{
+	auto p = (m_window.mapPixelToCoords(pixel, m_window.getDefaultView()) - ORIGIN) / SCALE;
+	return { p.x, p.y };
+}
+
+bool Application::ProcessEvents()
+{
+	while (const auto event = m_window.pollEvent())
+	{
+		if (event->is<sf::Event::Closed>())
+		{
+			m_window.close();
+			return false;
+		}
+		if (auto key = event->getIf<sf::Event::KeyPressed>())
+		{
+			HandleKey(key->code);
+		}
+		if (auto wheel = event->getIf<sf::Event::MouseWheelScrolled>())
+		{
+			auto p = FieldPoint(wheel->position);
+			if (Clamp(p) == p)
+			{
+				m_camera.ZoomAt(p, std::pow(WHEEL_ZOOM_FACTOR, wheel->delta));
+			}
+		}
+		if (auto click = event->getIf<sf::Event::MouseButtonPressed>(); click && click->button == sf::Mouse::Button::Left)
+		{
+			auto p = FieldPoint(click->position);
+			if (Clamp(p) == p)
+			{
+				m_world.CreateOrganism(PRESETS[m_selected], m_camera.WorldPoint(p));
+			}
+		}
+	}
+	return true;
 }
 
 void Application::Restart()
@@ -64,7 +75,7 @@ void Application::Restart()
 	m_clock = {};
 }
 
-void Application::HandleKey(const sf::Keyboard::Key key)
+bool Application::HandleCameraKey(const sf::Keyboard::Key key)
 {
 	using Key = sf::Keyboard::Key;
 	const double step = CAMERA_STEP / m_camera.Zoom();
@@ -72,65 +83,104 @@ void Application::HandleKey(const sf::Keyboard::Key key)
 	{
 	case Key::W:
 		m_camera.Step({ 0, -step });
-		break;
+		return true;
 	case Key::S:
 		m_camera.Step({ 0, step });
-		break;
+		return true;
 	case Key::A:
 		m_camera.Step({ -step, 0 });
-		break;
+		return true;
 	case Key::D:
 		m_camera.Step({ step, 0 });
-		break;
+		return true;
 	case Key::Num0:
 		m_camera = {};
-		break;
+		return true;
+	default:
+		return false;
+	}
+}
+
+bool Application::HandleDebugKey(const sf::Keyboard::Key key)
+{
+	using Key = sf::Keyboard::Key;
+	switch (key)
+	{
 	case Key::G:
 		m_debug.grid = !m_debug.grid;
-		break;
+		return true;
 	case Key::F:
 		m_debug.radiusEat = !m_debug.radiusEat;
-		break;
+		return true;
 	case Key::E:
 		m_debug.reach = !m_debug.reach;
-		break;
+		return true;
 	case Key::T:
 		m_debug.danger = !m_debug.danger;
-		break;
+		return true;
+	default:
+		return false;
+	}
+}
+
+bool Application::HandleSimulationKey(const sf::Keyboard::Key key)
+{
+	using Key = sf::Keyboard::Key;
+	switch (key)
+	{
 	case Key::Space:
 		m_clock.paused = !m_clock.paused;
-		break;
+		return true;
 	case Key::N:
 		if (m_clock.paused)
 		{
 			m_world.Update();
 		}
-		break;
+		return true;
 	case Key::R:
 		Restart();
-		break;
+		return true;
 	case Key::Left:
 		m_clock.speed = std::max(MIN_SIMULATION_SPEED, m_clock.speed / SPEED_FACTOR);
-		break;
+		return true;
 	case Key::Right:
 		m_clock.speed = std::min(MAX_SIMULATION_SPEED, m_clock.speed * SPEED_FACTOR);
-		break;
+		return true;
+	default:
+		return false;
+	}
+}
+
+bool Application::HandlePresetKey(const sf::Keyboard::Key key)
+{
+	using Key = sf::Keyboard::Key;
+	switch (key)
+	{
 	case Key::Num1:
 		m_selected = 0;
-		break;
+		return true;
 	case Key::Num2:
 		m_selected = 1;
-		break;
+		return true;
 	case Key::Num3:
 		m_selected = 2;
-		break;
+		return true;
 	case Key::Up:
 		++m_counts[m_selected];
-		break;
+		return true;
 	case Key::Down:
 		m_counts[m_selected] = std::max(0, m_counts[m_selected] - 1);
-		break;
+		return true;
 	default:
-		break;
+		return false;
 	}
+}
+
+void Application::HandleKey(const sf::Keyboard::Key key)
+{
+	if (HandleCameraKey(key) || HandleDebugKey(key) || HandleSimulationKey(key))
+	{
+		return;
+	}
+	HandlePresetKey(key);
 }

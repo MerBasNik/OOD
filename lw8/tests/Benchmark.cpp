@@ -15,10 +15,10 @@ constexpr auto BENCHMARK_MOTION = Motion{ 10, 0.2 };
 
 static double checksum = 0;
 
-static double Time(int steps, auto run)
+static double Time(const int steps, auto run)
 {
 	using Clock = std::chrono::steady_clock;
-	auto start = Clock::now();
+	const auto start = Clock::now();
 	for (int step = 0; step < steps; ++step)
 	{
 		run();
@@ -27,7 +27,7 @@ static double Time(int steps, auto run)
 	return elapsed.count() / steps;
 }
 
-static double MeasureGrid(int count, bool incremental)
+static double MeasureGrid(const int count, const bool incremental)
 {
 	Grid grid;
 	Registry registry;
@@ -56,7 +56,7 @@ static double MeasureGrid(int count, bool incremental)
 		}
 	};
 	sync();
-	auto result = Time(QUERY_STEPS, [&] {
+	const auto result = Time(QUERY_STEPS, [&] {
 		sync();
 		registry.Each<Motion, Position>([](Entity, const Motion& motion, Position& p) {
 			p.x = std::fmod(p.x + motion.speed * DT, WIDTH);
