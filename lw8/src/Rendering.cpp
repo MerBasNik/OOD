@@ -6,6 +6,37 @@
 #include <iomanip>
 #include <sstream>
 
+constexpr auto TITLE_Y = 18;
+constexpr auto STATUS_Y = 60;
+constexpr auto TIME_Y = 86;
+constexpr auto TOTAL_Y = 115;
+constexpr auto PLANTS_Y = 140;
+constexpr auto HERBIVORES_Y = 165;
+constexpr auto PREDATORS_Y = 190;
+constexpr auto PHOTOSYNTHESIS_Y = 218;
+constexpr auto MOVING_Y = 243;
+constexpr auto MUTANTS_Y = 268;
+constexpr auto POPULATION_Y = 302;
+constexpr auto CONTROLS_Y = 448;
+constexpr auto GRID_Y = 568;
+constexpr auto SIGHT_Y = 592;
+constexpr auto REACH_Y = 616;
+constexpr auto DANGER_Y = 640;
+constexpr auto FIRST_PRESET_Y = 344;
+constexpr auto PRESET_ROW_HEIGHT = 32;
+constexpr auto HINT_FONT_SIZE = 15;
+constexpr auto TITLE_FONT_SIZE = 22;
+constexpr auto SECTION_FONT_SIZE = 19;
+constexpr auto LABEL_X = 1010;
+constexpr auto PRESET_ICON_X = 1246;
+constexpr auto FOOTPRINT_ALPHA = 180;
+constexpr auto RADIUS_SEGMENTS = 64;
+constexpr auto SHADOW_RADIUS = 7;
+constexpr auto SHADOW_SEGMENTS = 12;
+constexpr auto POISON_MARK_SIZE = 14;
+constexpr auto ENERGY_BAR_INNER_WIDTH = 12;
+constexpr float PANEL_X = 992;
+
 void Application::DrawBox(sf::Vector2f p, sf::Vector2f size, sf::Color color)
 {
 	sf::RectangleShape box(size);
@@ -29,7 +60,7 @@ void Application::DrawSprite(int index, sf::Vector2f center, bool left, SpriteRo
 void Application::DrawOrganism(const Registry& registry, Entity entity, Position p, const Energy& energy, int index)
 {
 	auto center = ORIGIN + sf::Vector2f(std::round(float(p.x) * SCALE), std::round(float(p.y) * SCALE));
-	sf::CircleShape shadow(7, 12);
+	sf::CircleShape shadow(SHADOW_RADIUS, SHADOW_SEGMENTS);
 	shadow.setScale({ 1, .4f });
 	shadow.setPosition(center + sf::Vector2f(-7, 4));
 	shadow.setFillColor({ 26, 49, 32, 90 });
@@ -41,7 +72,7 @@ void Application::DrawOrganism(const Registry& registry, Entity entity, Position
 	DrawSprite(index, center, left, poisoned ? SpriteRow::Poisoned : row);
 	if (poisoned)
 	{
-		sf::Text mark(m_font, "!", 14);
+		sf::Text mark(m_font, "!", POISON_MARK_SIZE);
 		mark.setFillColor({ 99, 255, 86 });
 		mark.setOutlineColor({ 16, 48, 28 });
 		mark.setOutlineThickness(1.5f);
@@ -50,13 +81,13 @@ void Application::DrawOrganism(const Registry& registry, Entity entity, Position
 	}
 	auto bar = center - sf::Vector2f(7, 12);
 	DrawBox(bar, { 14, 3 }, { 34, 53, 39 });
-	DrawBox(bar + sf::Vector2f(1, 1), { float(std::round(12 * energy.current / energy.maximum)), 1 }, COLORS[index]);
+	DrawBox(bar + sf::Vector2f(1, 1), { float(std::round(ENERGY_BAR_INNER_WIDTH * energy.current / energy.maximum)), 1 }, COLORS[index]);
 }
 
 void Application::Label(float y, const sf::String& value, sf::Color color, unsigned size)
 {
 	sf::Text text(m_font, value, size);
-	text.setPosition({ 1010, y });
+	text.setPosition({ LABEL_X, y });
 	text.setFillColor(color);
 	m_window.draw(text);
 }
@@ -74,7 +105,7 @@ void Application::DrawTrails(const Registry& registry)
 			paw.setOrigin({ 3, 3 });
 			paw.setPosition(ORIGIN + sf::Vector2f(print.position.x, print.position.y) * SCALE);
 			paw.setRotation(sf::radians(float(print.angle)));
-			paw.setColor({ 255, 255, 255, static_cast<std::uint8_t>(180 * print.time / Trail::lifetime) });
+			paw.setColor({ 255, 255, 255, static_cast<std::uint8_t>(FOOTPRINT_ALPHA * print.time / Trail::lifetime) });
 			m_window.draw(paw);
 		}
 	});
@@ -107,7 +138,7 @@ void Application::DrawDebug(const Registry& registry)
 	}
 	auto circle = [&](Position p, double radius, sf::Color color) {
 		const float r = float(radius) * SCALE;
-		sf::CircleShape shape(r, 64);
+		sf::CircleShape shape(r, RADIUS_SEGMENTS);
 		shape.setOrigin({ r, r });
 		shape.setPosition(ORIGIN + sf::Vector2f(p.x, p.y) * SCALE);
 		shape.setFillColor(sf::Color::Transparent);
@@ -118,7 +149,7 @@ void Application::DrawDebug(const Registry& registry)
 	m_debug.VisitRadii(registry, [&](Position p, double radius, DebugLayers::Radius type) {
 		switch (type)
 		{
-		case DebugLayers::Radius::Sight:
+		case DebugLayers::Radius::RadiusEat:
 			circle(p, radius, { 100, 220, 255, 180 });
 			break;
 		case DebugLayers::Radius::Reach:
@@ -134,7 +165,7 @@ void Application::DrawDebug(const Registry& registry)
 void Application::RenderSystem()
 {
 	m_window.clear({ 21, 40, 34 });
-	DrawBox({ 992, 0 }, { 288, 680 }, { 30, 52, 45 });
+	DrawBox({ PANEL_X, 0 }, { WINDOW_SIZE.x - PANEL_X, WINDOW_SIZE.y }, { 30, 52, 45 });
 	SetFieldView();
 	sf::Sprite meadow(m_meadow);
 	meadow.setPosition(ORIGIN);
@@ -149,34 +180,34 @@ void Application::RenderSystem()
 	});
 	DrawDebug(registry);
 	m_window.setView(m_window.getDefaultView());
-	Label(18, U"Искусственная жизнь", WHITE, 22);
+	Label(TITLE_Y, U"Искусственная жизнь", WHITE, TITLE_FONT_SIZE);
 	std::ostringstream status;
 	status << std::fixed << std::setprecision(2) << m_world.GetTime() << " s    " << m_clock.speed << "x";
-	Label(60, m_clock.paused ? U"Пауза" : U"Симуляция", GREEN);
-	Label(86, status.str());
-	Label(115, sf::String(U"Всего живых     ") + std::to_string(stats.total));
-	Label(140, sf::String(U"Кусты     ") + std::to_string(stats.plants), GREEN);
-	Label(165, sf::String(U"Овцы     ") + std::to_string(stats.herbivores), CREAM);
-	Label(190, sf::String(U"Волки     ") + std::to_string(stats.predators), RED);
-	Label(218, sf::String(U"С фотосинтезом     ") + std::to_string(stats.photosynthetic));
-	Label(243, sf::String(U"Подвижные     ") + std::to_string(stats.moving));
-	Label(268, sf::String(U"Мутанты     ") + std::to_string(stats.mutants), { 227, 175, 255 });
-	Label(302, U"Начальная численность", WHITE, 19);
+	Label(STATUS_Y, m_clock.paused ? U"Пауза" : U"Симуляция", GREEN);
+	Label(TIME_Y, status.str());
+	Label(TOTAL_Y, sf::String(U"Всего живых     ") + std::to_string(stats.total));
+	Label(PLANTS_Y, sf::String(U"Кусты     ") + std::to_string(stats.plants), GREEN);
+	Label(HERBIVORES_Y, sf::String(U"Овцы     ") + std::to_string(stats.herbivores), CREAM);
+	Label(PREDATORS_Y, sf::String(U"Волки     ") + std::to_string(stats.predators), RED);
+	Label(PHOTOSYNTHESIS_Y, sf::String(U"С фотосинтезом     ") + std::to_string(stats.photosynthetic));
+	Label(MOVING_Y, sf::String(U"Подвижные     ") + std::to_string(stats.moving));
+	Label(MUTANTS_Y, sf::String(U"Мутанты     ") + std::to_string(stats.mutants), { 227, 175, 255 });
+	Label(POPULATION_Y, U"Начальная численность", WHITE, SECTION_FONT_SIZE);
 	const std::array names{ U"1   Куст", U"2   Овца", U"3   Волк" };
-	for (int i = 0; i < 3; ++i)
+	for (int i = 0; i < static_cast<int>(PRESETS.size()); ++i)
 	{
-		float y = 344 + i * 32;
+		float y = FIRST_PRESET_Y + i * PRESET_ROW_HEIGHT;
 		if (i == m_selected)
 		{
 			DrawBox({ 1002, y - 3 }, { 265, 28 }, { 54, 80, 65 });
 		}
-		DrawSprite(i, { 1246, y + 10 });
+		DrawSprite(i, { PRESET_ICON_X, y + 10 });
 		Label(y, sf::String(names[i]) + "     " + std::to_string(m_counts[i]), COLORS[i]);
 	}
-	Label(448, U"1–3   Шаблон     Клик   Добавить\n↑ ↓   Численность     R   Заново\nПробел   Пауза    N   Шаг\n← →   Скорость\nКолесо   Масштаб    0   Сброс\nW A S D   Перемещение", WHITE, 15);
-	Label(568, U"G    Сетка", m_debug.grid ? GREEN : WHITE, 15);
-	Label(592, U"F    Поиск пищи", m_debug.sight ? sf::Color(100, 220, 255) : WHITE, 15);
-	Label(616, U"E    Питание", m_debug.reach ? sf::Color(255, 225, 85) : WHITE, 15);
-	Label(640, U"T    Опасность", m_debug.danger ? RED : WHITE, 15);
+	Label(CONTROLS_Y, U"1–3   Шаблон     Клик   Добавить\n↑ ↓   Численность     R   Заново\nПробел   Пауза    N   Шаг\n← →   Скорость\nКолесо   Масштаб    0   Сброс\nW A S D   Перемещение", WHITE, HINT_FONT_SIZE);
+	Label(GRID_Y, U"G    Сетка", m_debug.grid ? GREEN : WHITE, HINT_FONT_SIZE);
+	Label(SIGHT_Y, U"F    Поиск пищи", m_debug.radiusEat ? sf::Color(100, 220, 255) : WHITE, HINT_FONT_SIZE);
+	Label(REACH_Y, U"E    Питание", m_debug.reach ? sf::Color(255, 225, 85) : WHITE, HINT_FONT_SIZE);
+	Label(DANGER_Y, U"T    Опасность", m_debug.danger ? RED : WHITE, HINT_FONT_SIZE);
 	m_window.display();
 }

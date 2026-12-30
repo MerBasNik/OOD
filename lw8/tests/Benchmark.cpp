@@ -8,6 +8,11 @@
 #include <iostream>
 #include <map>
 
+constexpr auto QUERY_STEPS = 200;
+constexpr auto WORLD_STEPS = 10;
+constexpr auto PLACEMENT_SEED = 42;
+constexpr auto BENCHMARK_MOTION = Motion{ 10, 0.2 };
+
 static double checksum = 0;
 
 static double Time(int steps, auto run)
@@ -30,14 +35,14 @@ static double MeasureGrid(int count, bool incremental)
 	{
 		registry.TrackChanges<Position>();
 	}
-	std::mt19937 random(42);
+	std::mt19937 random(PLACEMENT_SEED);
 	for (int i = 0; i < count; ++i)
 	{
 		auto id = registry.CreateEntity();
 		registry.AddComponent(id, Position{ std::uniform_real_distribution<double>(0, WIDTH)(random), std::uniform_real_distribution<double>(0, HEIGHT)(random) });
 		if (i % 10 < 3)
 		{
-			registry.AddComponent(id, Motion{ 10, 0.2 });
+			registry.AddComponent(id, BENCHMARK_MOTION);
 		}
 	}
 	auto sync = [&] {
@@ -51,7 +56,7 @@ static double MeasureGrid(int count, bool incremental)
 		}
 	};
 	sync();
-	auto result = Time(200, [&] {
+	auto result = Time(QUERY_STEPS, [&] {
 		sync();
 		registry.Each<Motion, Position>([](Entity, const Motion& motion, Position& p) {
 			p.x = std::fmod(p.x + motion.speed * DT, WIDTH);
@@ -70,7 +75,7 @@ static void MeasureQuery(const Registry& registry)
 		positions.emplace(id, p);
 		energies.emplace(id, e);
 	});
-	auto tree = Time(200, [&] {
+	auto tree = Time(QUERY_STEPS, [&] {
 		double sum = 0;
 		for (auto [id, p] : positions)
 		{
@@ -81,7 +86,7 @@ static void MeasureQuery(const Registry& registry)
 		}
 		checksum += sum;
 	});
-	auto indexed = Time(200, [&] {
+	auto indexed = Time(QUERY_STEPS, [&] {
 		double sum = 0;
 		registry.Each<Position, Energy>([&](Entity, Position p, Energy e) { sum += e.current * p.x; });
 		checksum += sum;
@@ -99,7 +104,7 @@ int main()
 		world.Populate(count * 7 / 10, count / 5, count / 10);
 		std::cout << count << " " << MeasureGrid(count, false) << " " << MeasureGrid(count, true) << " ";
 		MeasureQuery(world.GetRegistry());
-		auto elapsed = Time(10, [&] { world.Update(); });
+		auto elapsed = Time(WORLD_STEPS, [&] { world.Update(); });
 		std::cout << elapsed << " " << world.GetRegistry().Select<>().size() << "\n";
 	}
 	std::cout << "Checksum: " << checksum << "\n";

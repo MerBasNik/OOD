@@ -11,25 +11,25 @@
 struct DebugLayers
 {
 	bool grid = false;
-	bool sight = false;
+	bool radiusEat = false;
 	bool reach = false;
 	bool danger = false;
 
 	enum class Radius
 	{
-		Sight,
+		RadiusEat,
 		Reach,
 		Danger
 	};
 
 	void VisitRadii(const Registry& registry, auto draw) const
 	{
-		if (sight || reach)
+		if (radiusEat || reach)
 		{
 			registry.Each<Position, Diet>([&](Entity, Position p, const Diet& diet) {
-				if (sight)
+				if (radiusEat)
 				{
-					draw(p, diet.radius, Radius::Sight);
+					draw(p, diet.radius, Radius::RadiusEat);
 				}
 				if (reach)
 				{

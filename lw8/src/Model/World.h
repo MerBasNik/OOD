@@ -30,7 +30,9 @@ struct PopulationStats
 class World
 {
 public:
-	explicit World(unsigned seed = 42, double mutationChance = 0.08);
+	static constexpr unsigned DEFAULT_SEED = 42;
+	static constexpr double DEFAULT_MUTATION_CHANCE = 0.08;
+	explicit World(unsigned seed = DEFAULT_SEED, double mutationChance = DEFAULT_MUTATION_CHANCE);
 	Entity CreateOrganism(Preset preset, Position position);
 	void Populate(int plants, int herbivores, int predators);
 	void Update();

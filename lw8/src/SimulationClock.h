@@ -17,7 +17,7 @@ public:
 			return;
 		}
 		m_accumulator += seconds * speed;
-		while (m_accumulator + 1e-10 >= DT)
+		while (m_accumulator + STEP_TOLERANCE >= DT)
 		{
 			world.Update();
 			m_accumulator -= DT;
@@ -27,6 +27,7 @@ public:
 	double speed = 1;
 
 private:
+	static constexpr auto STEP_TOLERANCE = 1e-10;
 	double m_accumulator = 0;
 };
 #endif

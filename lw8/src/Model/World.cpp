@@ -5,6 +5,21 @@
 #include "World.h"
 #include "Systems/Systems.h"
 
+constexpr auto PLANT_PHOTOSYNTHESIS = Photosynthesis{ 2 };
+constexpr auto ANIMAL_METABOLISM = Metabolism{ 3 };
+constexpr auto PREDATOR_DIET = Diet{ Food::Animal, 24, 4, 35 };
+constexpr auto HERBIVORE_DIET = Diet{ Food::Plant, 18, 2, 18 };
+constexpr auto HERBIVORE_ESCAPE = Flee{ 12, 12 };
+constexpr auto DIVISION_THRESHOLD = 60;
+constexpr auto DIVISION_INTERVAL = 8;
+constexpr auto PREDATOR_SPEED = 16.;
+constexpr auto HERBIVORE_SPEED = 8.;
+constexpr auto MOVEMENT_COST = 0.2;
+constexpr auto PREDATOR_BIRTH_THRESHOLD = 50.;
+constexpr auto HERBIVORE_BIRTH_THRESHOLD = 70.;
+constexpr auto PREDATOR_BIRTH_INTERVAL = 12.;
+constexpr auto HERBIVORE_BIRTH_INTERVAL = 20.;
+
 World::World(const unsigned seed, const double mutationChance)
 	: m_random(seed)
 	, m_mutationChance(mutationChance)
@@ -26,26 +41,26 @@ Entity World::CreateOrganism(Preset preset, Position position)
 	if (preset == Preset::Plant)
 	{
 		registry.AddComponent(entity, FoodSource{ Food::Plant });
-		registry.AddComponent(entity, Photosynthesis{ 2 });
-		registry.AddComponent(entity, Reproduction{ Method::Division, 60, 8 });
+		registry.AddComponent(entity, PLANT_PHOTOSYNTHESIS);
+		registry.AddComponent(entity, Reproduction{ Method::Division, DIVISION_THRESHOLD, DIVISION_INTERVAL });
 		return entity;
 	}
 	bool predator = preset == Preset::Predator;
 	registry.AddComponent(entity, Orientation{});
 	registry.AddComponent(entity, Trail{});
 	registry.AddComponent(entity, FoodSource{ Food::Animal });
-	registry.AddComponent(entity, Metabolism{ 3 });
-	registry.AddComponent(entity, Motion{ predator ? 16. : 8., 0.2 });
+	registry.AddComponent(entity, ANIMAL_METABOLISM);
+	registry.AddComponent(entity, Motion{ predator ? PREDATOR_SPEED : HERBIVORE_SPEED, MOVEMENT_COST });
 	registry.AddComponent(entity, Velocity{});
-	registry.AddComponent(entity, Reproduction{ Method::Birth, predator ? 50. : 70., predator ? 12. : 20. });
+	registry.AddComponent(entity, Reproduction{ Method::Birth, predator ? PREDATOR_BIRTH_THRESHOLD : HERBIVORE_BIRTH_THRESHOLD, predator ? PREDATOR_BIRTH_INTERVAL : HERBIVORE_BIRTH_INTERVAL });
 	if (predator)
 	{
-		registry.AddComponent(entity, Diet{ Food::Animal, 24, 4, 35 });
+		registry.AddComponent(entity, PREDATOR_DIET);
 	}
 	else
 	{
-		registry.AddComponent(entity, Diet{ Food::Plant, 18, 2, 18 });
-		registry.AddComponent(entity, Flee{ 12, 12 });
+		registry.AddComponent(entity, HERBIVORE_DIET);
+		registry.AddComponent(entity, HERBIVORE_ESCAPE);
 	}
 	return entity;
 }

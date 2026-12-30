@@ -9,6 +9,13 @@
 #include <random>
 #include <string_view>
 
+constexpr auto MEADOW_SEED = 17;
+constexpr auto MEADOW_PATTERN_WIDTH = 75.;
+constexpr auto MEADOW_PATTERN_HEIGHT = 60.;
+constexpr auto PIXELS_PER_GRASS_PATCH = 140;
+constexpr auto FLOWER_INTERVAL = 57;
+constexpr auto ROCK_INTERVAL = 139;
+
 static void Paint(sf::Image& image, unsigned x, unsigned y, std::initializer_list<std::string_view> rows)
 {
 	static const auto palette = [] {
@@ -125,29 +132,29 @@ sf::Image CreateOrganismAtlas()
 sf::Image CreateMeadow(sf::Vector2u size)
 {
 	sf::Image image(size);
-	std::mt19937 random(17);
+	std::mt19937 random(MEADOW_SEED);
 	for (unsigned y = 0; y < size.y; ++y)
 	{
 		for (unsigned x = 0; x < size.x; ++x)
 		{
-			double u = x / 75., v = y / 60.;
+			double u = x / MEADOW_PATTERN_WIDTH, v = y / MEADOW_PATTERN_HEIGHT;
 			int light = int(8 * std::sin(u + std::sin(2 * v)) + 6 * std::cos(v + u * .6) + 4 * std::sin(4 * u + v) * std::cos(3 * v)) + int(random() % 9) - 4;
 			image.setPixel({ x, y }, sf::Color(132 + light, 165 + light, 89 + light / 2));
 		}
 	}
-	for (unsigned i = 0; i < size.x * size.y / 140; ++i)
+	for (unsigned i = 0; i < size.x * size.y / PIXELS_PER_GRASS_PATCH; ++i)
 	{
 		unsigned x = random() % (size.x - 8), y = random() % (size.y - 6);
 		auto grass = random() % 2 ? sf::Color(105, 143, 72) : sf::Color(161, 187, 101);
 		image.setPixel({ x, y }, grass);
 		image.setPixel({ x + 1, y + 1 }, grass);
 		image.setPixel({ x + 3, y }, grass);
-		if (i % 57 == 0)
+		if (i % FLOWER_INTERVAL == 0)
 		{
 			image.setPixel({ x + 1, y }, i % 2 ? sf::Color(253, 218, 101) : sf::Color(239, 236, 202));
 			image.setPixel({ x + 4, y + 2 }, sf::Color(249, 231, 173));
 		}
-		if (i % 139 == 0)
+		if (i % ROCK_INTERVAL == 0)
 		{
 			Paint(image, x, y, {
 				"..ccc...",

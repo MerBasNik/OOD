@@ -21,6 +21,11 @@
 #include <numbers>
 #include <optional>
 
+constexpr auto FOOD_DISTANCE_OFFSET = 1;
+constexpr auto MIN_THREAT_DISTANCE_SQUARED = 1e-6;
+constexpr auto SEARCH_RADIUS_FACTOR = 2;
+constexpr auto PURSUIT_SECONDS = 1.;
+constexpr auto WANDER_SECONDS = 2;
 constexpr double HUNGRY_THRESHOLD = 0.45;
 
 struct FeedData
@@ -65,7 +70,7 @@ static std::optional<Entity> FindFood(
 	grid.Visit(center, radius, [&](Entity other, Position, const double distance) {
 		if (auto energy = EdibleEnergy(registry, diet, other); other != entity && energy)
 		{
-			const double score = energy->current / (1 + distance);
+			const double score = energy->current / (FOOD_DISTANCE_OFFSET + distance);
 			if (!result || score > best || (score == best && other < *result))
 			{
 				result = other;
@@ -91,7 +96,7 @@ static bool Escape(const Registry& registry, const Grid& grid, const Entity enti
 		if (other != entity && diet && EdibleEnergy(registry, diet->kind, entity))
 		{
 			danger = true;
-			const double weight = 1 / std::max(1e-6, distance * distance);
+			const double weight = 1 / std::max(MIN_THREAT_DISTANCE_SQUARED, distance * distance);
 			away.x += (p.x - threat.x) * weight;
 			away.y += (p.y - threat.y) * weight;
 		}
@@ -114,7 +119,7 @@ static std::optional<Position> FindDistantFood(
 	double radius = std::max(diet.radius, double(Grid::CELL_SIZE));
 	while (radius < diagonal)
 	{
-		radius = std::min(diagonal, radius * 2);
+		radius = std::min(diagonal, radius * SEARCH_RADIUS_FACTOR);
 		if (auto target = FindFood(registry, grid, entity, center, diet.kind, radius))
 		{
 			return registry.GetComponent<Position>(*target);
@@ -125,7 +130,13 @@ static std::optional<Position> FindDistantFood(
 
 void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 {
-	registry.Each<const Position, Energy, Motion, Velocity>([&](Entity entity, Position p, const Energy& energy, const Motion& movement, Velocity& velocity) {
+	registry.Each<const Position, Energy, Motion, Velocity>([&](
+		const Entity entity,
+		const Position p,
+		const Energy& energy,
+		const Motion& movement,
+		Velocity& velocity
+	) {
 		if (Escape(registry, grid, entity, p, velocity))
 		{
 			return;
@@ -134,9 +145,9 @@ void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 		const auto* diet = registry.FindComponent<Diet>(entity);
 		if (diet && energy.current < energy.maximum)
 		{
-			if (auto target = FindFood(registry, grid, entity, p, diet->kind, diet->radius))
+			if (const auto target = FindFood(registry, grid, entity, p, diet->kind, diet->radius))
 			{
-				auto food = std::as_const(registry).GetComponent<Position>(*target);
+				const auto food = std::as_const(registry).GetComponent<Position>(*target);
 				velocity = Distance(p, food) <= diet->radiusEat ? Velocity{} : Direction(food.x - p.x, food.y - p.y, speed);
 				return;
 			}
@@ -148,12 +159,12 @@ void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 				if (auto food = FindDistantFood(registry, grid, entity, p, *diet))
 				{
 					velocity = Direction(food->x - p.x, food->y - p.y, speed);
-					velocity.secondsRemaining = 1. - DT;
+					velocity.secondsRemaining = PURSUIT_SECONDS - DT;
 					return;
 				}
 			}
-			double angle = std::uniform_real_distribution<double>(0, 2 * std::numbers::pi)(random);
-			velocity = { speed * std::cos(angle), speed * std::sin(angle), 2 };
+			const double angle = std::uniform_real_distribution<double>(0, 2 * std::numbers::pi)(random);
+			velocity = { speed * std::cos(angle), speed * std::sin(angle), WANDER_SECONDS };
 		}
 		velocity.secondsRemaining -= DT;
 	});

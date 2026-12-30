@@ -10,6 +10,8 @@
 #include "Systems.h"
 #include <cmath>
 
+constexpr auto FOOTPRINT_OFFSET = 0.65;
+
 static void UpdateTrail(Trail& trail, const Position start, const Position end, const double distance)
 {
 	for (auto& print : trail.prints)
@@ -24,7 +26,7 @@ static void UpdateTrail(Trail& trail, const Position start, const Position end, 
 	}
 	trail.distance = std::fmod(trail.distance, stride);
 	const double angle = std::atan2(end.y - start.y, end.x - start.x);
-	const double side = trail.next % 2 == 0 ? 0.65 : -0.65;
+	const double side = trail.next % 2 == 0 ? FOOTPRINT_OFFSET : -FOOTPRINT_OFFSET;
 	const Position point{ end.x - side * std::sin(angle), end.y + side * std::cos(angle) };
 	trail.prints[trail.next] = { Clamp(point), angle, Trail::lifetime };
 	trail.next = (trail.next + 1) % trail.prints.size();

@@ -11,7 +11,6 @@
 #include <optional>
 #include <set>
 #include <stdexcept>
-#include <type_traits>
 #include <typeindex>
 #include <unordered_map>
 #include <utility>
@@ -29,7 +28,6 @@ class Registry
 	template <typename T>
 	struct ComponentStorage final : IComponentStorage
 	{
-		static_assert(std::is_same_v<T, std::remove_cvref_t<T>>, "Component type must be unqualified");
 		struct Entry
 		{
 			Entity entity;
@@ -56,6 +54,17 @@ class Registry
 			}
 		}
 
+		const T& GetValue(const Entry& entry) const
+		{
+			return entry.value;
+		}
+
+		T& GetValue(Entry& entry)
+		{
+			Track(entry);
+			return entry.value;
+		}
+
 		const T* Find(Entity entity) const
 		{
 			auto it = lookup.find(entity);
@@ -69,8 +78,7 @@ class Registry
 			{
 				return nullptr;
 			}
-			Track(*it->second);
-			return &it->second->value;
+			return &GetValue(*it->second);
 		}
 
 		T& Set(Entity entity, T value)
@@ -114,16 +122,40 @@ class Registry
 	};
 
 	template <typename T>
-	const ComponentStorage<T>* FindComponentStorage() const
+	struct StorageFor
 	{
-		const auto it = m_componentStorages.find(typeid(T));
-		return it == m_componentStorages.end() ? nullptr : static_cast<const ComponentStorage<T>*>(it->second.get());
+		using Type = ComponentStorage<T>;
+	};
+
+	template <typename T>
+	struct StorageFor<const T>
+	{
+		using Type = const ComponentStorage<T>;
+	};
+
+	template <typename T>
+	using Storage = typename StorageFor<T>::Type;
+
+	template <typename T>
+	const Storage<T>* FindComponentStorage() const
+	{
+		auto it = m_componentStorages.find(typeid(T));
+		if (it == m_componentStorages.end())
+		{
+			return nullptr;
+		}
+		return static_cast<const Storage<T>*>(it->second.get());
 	}
 
 	template <typename T>
-	ComponentStorage<T>* FindComponentStorage()
+	Storage<T>* FindComponentStorage()
 	{
-		return const_cast<ComponentStorage<T>*>(std::as_const(*this).FindComponentStorage<T>());
+		auto it = m_componentStorages.find(typeid(T));
+		if (it == m_componentStorages.end())
+		{
+			return nullptr;
+		}
+		return static_cast<Storage<T>*>(it->second.get());
 	}
 
 public:
@@ -250,79 +282,50 @@ public:
 		throw std::out_of_range("Missing component");
 	}
 
-	template <typename First, typename... Rest, typename Function>
+	template <typename... Required, typename Function>
 	void Each(Function&& visit) const
 	{
-		EachImpl(visit, FindComponentStorage<std::remove_const_t<First>>(), FindComponentStorage<std::remove_const_t<Rest>>()...);
+		EachImpl(visit, FindComponentStorage<Required>()...);
 	}
 
-	template <typename First, typename... Rest, typename Function>
+	template <typename... Required, typename Function>
 	void Each(Function&& visit)
 	{
-		EachImpl(visit, QueryStorage<First>(), QueryStorage<Rest>()...);
+		EachImpl(visit, FindComponentStorage<Required>()...);
 	}
 
 	template <typename... Required>
 	std::vector<Entity> Select() const
 	{
-		if constexpr (sizeof...(Required) == 0)
-		{
-			return { m_entities.begin(), m_entities.end() };
-		}
-		else
-		{
-			std::vector<Entity> ids;
-			Each<Required...>([&](Entity entity, const auto&...) { ids.push_back(entity); });
-			return ids;
-		}
+		std::vector<Entity> ids;
+		Each<Required...>([&](Entity entity, const auto&...) { ids.push_back(entity); });
+		return ids;
 	}
 
 private:
-	template <typename T>
-	auto* QueryStorage()
+	void EachImpl(auto& visit) const
 	{
-		if constexpr (std::is_const_v<T>)
+		for (Entity entity : m_entities)
 		{
-			return std::as_const(*this).FindComponentStorage<std::remove_const_t<T>>();
-		}
-		else
-		{
-			return FindComponentStorage<T>();
+			visit(entity);
 		}
 	}
 
-	struct IterationGuard
+	static void EachImpl(auto& visit, auto* first, auto*... others)
 	{
-		unsigned& depth;
-		explicit IterationGuard(unsigned& counter)
-			: depth(counter)
-		{
-			++depth;
-		}
-		~IterationGuard() { --depth; }
-	};
-
-	void EachImpl(auto& visit, auto* first, auto*... others) const
-	{
-		if (!first || ((others == nullptr) || ...))
+		if (!first || ((!others) || ...))
 		{
 			return;
 		}
-		IterationGuard guard(m_iterationDepth);
 		for (auto& entry : first->values)
 		{
-			auto entity = entry.entity;
 			auto invoke = [&](auto*... components) {
-				if (((components != nullptr) && ...))
+				if ((components && ...))
 				{
-					if constexpr (!std::is_const_v<std::remove_reference_t<decltype(*first)>>)
-					{
-						first->Track(entry);
-					}
-					visit(entity, entry.value, *components...);
+					visit(entry.entity, first->GetValue(entry), *components...);
 				}
 			};
-			invoke(others->Find(entity)...);
+			invoke(others->Find(entry.entity)...);
 		}
 	}
 
@@ -346,7 +349,6 @@ private:
 			throw std::out_of_range("Unknown entity");
 		}
 	}
-	mutable unsigned m_iterationDepth = 0;
 	Entity m_lastId = 0;
 	std::set<Entity> m_entities;
 	std::unordered_map<std::type_index, std::unique_ptr<IComponentStorage>> m_componentStorages;

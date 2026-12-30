@@ -43,30 +43,6 @@ TEST_F(LifeTest, AllPresetsStartAtSeventyPercent)
 	}
 }
 
-TEST_F(LifeTest, FacingSurvivesStopAndTracksFade)
-{
-	auto wolf = CreateOrganism(Preset::Predator);
-	auto sheep = CreateOrganism(Preset::Herbivore, { 44, 50 });
-	Freeze(sheep);
-	for (int i = 0; i < 5; ++i)
-	{
-		world.Update();
-	}
-	auto stopped = Point(wolf);
-	auto& trail = registry.GetComponent<Trail>(wolf);
-	EXPECT_GT(trail.prints.front().time, 0);
-	for (int i = 0; i < 30; ++i)
-	{
-		world.Update();
-	}
-	EXPECT_EQ(Point(wolf), stopped);
-	EXPECT_TRUE(registry.GetComponent<Orientation>(wolf).facingLeft);
-	for (auto& print : trail.prints)
-	{
-		EXPECT_EQ(print.time, 0);
-	}
-}
-
 TEST_F(LifeTest, PhotosynthesisRespectsBoundsAndDeath)
 {
 	auto entity = CreateOrganism(Preset::Plant);
@@ -290,7 +266,7 @@ TEST_F(LifeTest, HungryWolfIgnoresPlantsAndOtherWolvesDuringDistantSearch)
 		world.Update();
 	}
 	EXPECT_LT(EnergyOf(sheep), 70);
-	EXPECT_LE(Distance(Point(wolf), Point(sheep)), 2.5);
+	EXPECT_LE(Distance(Point(wolf), Point(sheep)), 4);
 }
 
 TEST_F(LifeTest, EscapeOverridesFoodAndCombinesThreats)

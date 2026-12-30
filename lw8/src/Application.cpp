@@ -5,9 +5,16 @@
 #include "Application.h"
 #include <random>
 
+constexpr auto FRAME_RATE_LIMIT = 60;
+constexpr auto WHEEL_ZOOM_FACTOR = 1.25;
+constexpr auto CAMERA_STEP = 16;
+constexpr auto MIN_SIMULATION_SPEED = 0.25;
+constexpr auto MAX_SIMULATION_SPEED = 4.;
+constexpr auto SPEED_FACTOR = 2;
+
 void Application::Run()
 {
-	m_window.setFramerateLimit(60);
+	m_window.setFramerateLimit(FRAME_RATE_LIMIT);
 	Restart();
 	sf::Clock clock;
 	while (m_window.isOpen())
@@ -34,7 +41,7 @@ void Application::Run()
 				auto p = cursor(wheel->position);
 				if (Clamp(p) == p)
 				{
-					m_camera.ZoomAt(p, std::pow(1.25, wheel->delta));
+					m_camera.ZoomAt(p, std::pow(WHEEL_ZOOM_FACTOR, wheel->delta));
 				}
 			}
 			if (auto click = event->getIf<sf::Event::MouseButtonPressed>(); click && click->button == sf::Mouse::Button::Left)
@@ -57,23 +64,23 @@ void Application::Restart()
 	m_clock = {};
 }
 
-void Application::HandleKey(sf::Keyboard::Key key)
+void Application::HandleKey(const sf::Keyboard::Key key)
 {
 	using Key = sf::Keyboard::Key;
-	const double step = 16 / m_camera.Zoom();
+	const double step = CAMERA_STEP / m_camera.Zoom();
 	switch (key)
 	{
 	case Key::W:
-		m_camera.Pan({ 0, -step });
+		m_camera.Step({ 0, -step });
 		break;
 	case Key::S:
-		m_camera.Pan({ 0, step });
+		m_camera.Step({ 0, step });
 		break;
 	case Key::A:
-		m_camera.Pan({ -step, 0 });
+		m_camera.Step({ -step, 0 });
 		break;
 	case Key::D:
-		m_camera.Pan({ step, 0 });
+		m_camera.Step({ step, 0 });
 		break;
 	case Key::Num0:
 		m_camera = {};
@@ -82,7 +89,7 @@ void Application::HandleKey(sf::Keyboard::Key key)
 		m_debug.grid = !m_debug.grid;
 		break;
 	case Key::F:
-		m_debug.sight = !m_debug.sight;
+		m_debug.radiusEat = !m_debug.radiusEat;
 		break;
 	case Key::E:
 		m_debug.reach = !m_debug.reach;
@@ -103,10 +110,10 @@ void Application::HandleKey(sf::Keyboard::Key key)
 		Restart();
 		break;
 	case Key::Left:
-		m_clock.speed = std::max(0.25, m_clock.speed / 2);
+		m_clock.speed = std::max(MIN_SIMULATION_SPEED, m_clock.speed / SPEED_FACTOR);
 		break;
 	case Key::Right:
-		m_clock.speed = std::min(4., m_clock.speed * 2);
+		m_clock.speed = std::min(MAX_SIMULATION_SPEED, m_clock.speed * SPEED_FACTOR);
 		break;
 	case Key::Num1:
 		m_selected = 0;

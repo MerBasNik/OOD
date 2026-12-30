@@ -70,7 +70,7 @@ TEST(CameraTest, ZoomAnchorsCursorAndPanStaysInsideWorld)
 	Position cursor{ 60, 40 };
 	camera.ZoomAt(cursor, 2);
 	EXPECT_EQ(camera.WorldPoint(cursor), cursor);
-	camera.Pan({ 500, 500 });
+	camera.Step({ 500, 500 });
 	EXPECT_EQ(camera.WorldPoint({ WIDTH, HEIGHT }), (Position{ WIDTH, HEIGHT }));
 	camera.ZoomAt(cursor, 20);
 	EXPECT_EQ(camera.Zoom(), 8);
@@ -95,9 +95,9 @@ TEST(DebugTest, RadiiFollowComponentsAndIndependentSwitches)
 		return radii;
 	};
 	EXPECT_TRUE(read().empty());
-	layers.sight = layers.danger = true;
+	layers.radiusEat = layers.danger = true;
 	EXPECT_EQ(read(), (std::vector<double>{ 33, 12 }));
-	layers.sight = false;
+	layers.radiusEat = false;
 	layers.reach = true;
 	registry.RemoveComponent<Flee>(id);
 	EXPECT_EQ(read(), (std::vector<double>{ 2 }));

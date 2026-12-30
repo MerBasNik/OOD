@@ -11,7 +11,8 @@
 
 struct Position
 {
-	double x, y;
+	double x;
+	double y;
 	bool operator==(const Position&) const = default;
 };
 

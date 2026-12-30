@@ -21,30 +21,45 @@
 #include "../Components/Velocity.h"
 #include "Systems.h"
 
+constexpr auto MUTANT_MOTION = Motion{ 3, 0.2 };
+constexpr auto TRAIT_PROBABILITY = 0.5;
+constexpr auto INCREASE_FACTOR = 1.15;
+constexpr auto DECREASE_FACTOR = 0.85;
+constexpr auto MIN_PHOTOSYNTHESIS_RATE = 0.5;
+constexpr auto MAX_PHOTOSYNTHESIS_RATE = 5.;
+constexpr auto MIN_MOVEMENT_SPEED = 1.;
+constexpr auto MAX_MOVEMENT_SPEED = 30.;
+constexpr auto MAX_FOOD_RADIUS = 50.;
+constexpr auto CROWDING_START = 80;
+constexpr auto CROWDING_RANGE = 100.;
+constexpr auto MIN_PLANT_SPACING = 8.;
+constexpr auto EXTRA_PLANT_SPACING = 6.;
+constexpr auto MAX_PLACEMENT_ATTEMPTS = 12;
+
 static void Mutate(Registry& registry, const Entity child, std::mt19937& random)
 {
 	registry.AddComponent(child, Mutated{});
 	auto* photo = registry.FindComponent<Photosynthesis>(child);
 	if (photo && !registry.HasComponent<Motion>(child))
 	{
-		registry.AddComponent(child, Motion{ 3, 0.2 });
+		registry.AddComponent(child, MUTANT_MOTION);
 	}
 
-	const double factor = std::bernoulli_distribution(0.5)(random) ? 1.15 : 0.85;
+	const double factor = std::bernoulli_distribution(TRAIT_PROBABILITY)(random) ? INCREASE_FACTOR : DECREASE_FACTOR;
 	if (photo)
 	{
-		photo->rate = std::clamp(photo->rate * factor, 0.5, 5.);
+		photo->rate = std::clamp(photo->rate * factor, MIN_PHOTOSYNTHESIS_RATE, MAX_PHOTOSYNTHESIS_RATE);
 	}
 	if (auto* motion = registry.FindComponent<Motion>(child))
 	{
-		motion->speed = std::clamp(motion->speed * factor, 1., 30.);
+		motion->speed = std::clamp(motion->speed * factor, MIN_MOVEMENT_SPEED, MAX_MOVEMENT_SPEED);
 	}
 	if (auto* diet = registry.FindComponent<Diet>(child))
 	{
-		diet->radius = std::clamp(diet->radius * factor, diet->radiusEat, std::max(diet->radiusEat, 50.));
+		diet->radius = std::clamp(diet->radius * factor, diet->radiusEat, std::max(diet->radiusEat, MAX_FOOD_RADIUS));
 	}
 
-	if (std::bernoulli_distribution(0.5)(random))
+	if (std::bernoulli_distribution(TRAIT_PROBABILITY)(random))
 	{
 		registry.AddComponent(child, Toxicity{});
 	}
@@ -84,8 +99,8 @@ static void CreateChild(
 
 static double PlantSpacing(const int plantCount)
 {
-	const double density = std::clamp((plantCount - 80) / 100., 0., 1.);
-	return 8. + 6. * density;
+	const double density = std::clamp((plantCount - CROWDING_START) / CROWDING_RANGE, 0., 1.);
+	return MIN_PLANT_SPACING + EXTRA_PLANT_SPACING * density;
 }
 
 static bool CanPlacePlant(
@@ -117,9 +132,9 @@ static bool CanPlacePlant(
 void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, const double mutationChance)
 {
 	std::vector<Entity> parents;
-	registry.Each<Reproduction, Energy, const Position>([&](Entity entity, Reproduction& reproduction, const Energy& energy, const Position&) {
+	registry.Each<Reproduction, Energy, const Position>([&](const Entity entity, Reproduction& reproduction, const Energy& energy, const Position&) {
 		reproduction.elapsed += DT;
-		if (reproduction.elapsed + 1e-9 >= reproduction.interval && energy.current > reproduction.threshold && !registry.HasComponent<Poisoning>(entity))
+		if (reproduction.elapsed + TIME_TOLERANCE >= reproduction.interval && energy.current > reproduction.threshold && !registry.HasComponent<Poisoning>(entity))
 		{
 			parents.push_back(entity);
 		}
@@ -150,7 +165,7 @@ void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, co
 		const double radius = reproduction.radius;
 		std::uniform_real_distribution<double> x(std::max(0., p.x - radius), std::min(WIDTH, p.x + radius));
 		std::uniform_real_distribution<double> y(std::max(0., p.y - radius), std::min(HEIGHT, p.y + radius));
-		for (int attempt = 0; attempt < 12 && positions.size() < count; ++attempt)
+		for (int attempt = 0; attempt < MAX_PLACEMENT_ATTEMPTS && positions.size() < count; ++attempt)
 		{
 			Position next{ x(random), y(random) };
 			if (Distance(p, next) > radius)

@@ -18,6 +18,9 @@ public:
 	void Run();
 
 private:
+	static constexpr sf::Vector2u WINDOW_SIZE{ 1280, 680 };
+	static constexpr unsigned LABEL_SIZE = 16;
+	static constexpr std::array DEFAULT_COUNTS{ 160, 40, 10 };
 	static constexpr float SCALE = 4;
 	static constexpr sf::Vector2f ORIGIN{ 16, 20 };
 	static constexpr sf::Color GREEN{ 175, 219, 112 };
@@ -33,12 +36,12 @@ private:
 	void DrawDebug(const Registry& registry);
 	void SetFieldView();
 	void DrawTrails(const Registry& registry);
-	void Label(float y, const sf::String& value, sf::Color color = WHITE, unsigned size = 16);
+	void Label(float y, const sf::String& value, sf::Color color = WHITE, unsigned size = LABEL_SIZE);
 	void DrawBox(sf::Vector2f p, sf::Vector2f size, sf::Color color);
 	void DrawOrganism(const Registry& registry, Entity entity, Position p, const Energy& energy, int index);
 	void DrawSprite(int index, sf::Vector2f center, bool left = false, SpriteRow row = SpriteRow::Normal);
 
-	sf::RenderWindow m_window{ sf::VideoMode({ 1280, 680 }), "Artificial Life", sf::Style::Titlebar | sf::Style::Close };
+	sf::RenderWindow m_window{ sf::VideoMode(WINDOW_SIZE), "Artificial Life", sf::Style::Titlebar | sf::Style::Close };
 	sf::Texture m_meadow{ CreateMeadow({ static_cast<unsigned>(WIDTH * SCALE), static_cast<unsigned>(HEIGHT* SCALE) }) };
 	sf::Texture m_atlas{ CreateOrganismAtlas() };
 	sf::Font m_font{ "/System/Library/Fonts/Helvetica.ttc" };
@@ -46,7 +49,7 @@ private:
 	DebugLayers m_debug;
 	World m_world;
 	SimulationClock m_clock;
-	std::array<int, 3> m_counts{ 160, 40, 10 };
+	std::array<int, PRESETS.size()> m_counts = DEFAULT_COUNTS;
 	int m_selected = 0;
 };
 #endif

@@ -24,7 +24,7 @@ void UpdateEnergy(Registry& registry)
 		const double vulnerability = PoisonVulnerability(registry, entity);
 		energy.current = std::max(0., energy.current - duration * poison.damagePerSecond * vulnerability);
 		poison.secondsRemaining -= duration;
-		if (poison.secondsRemaining < 1e-9 || vulnerability == 0)
+		if (poison.secondsRemaining < TIME_TOLERANCE || vulnerability == 0)
 		{
 			recovered.push_back(entity);
 		}
@@ -37,7 +37,7 @@ void UpdateEnergy(Registry& registry)
 	std::vector<Entity> activated;
 	registry.Each<PendingPoisoning>([&](const Entity entity, PendingPoisoning& pending) {
 		pending.secondsRemaining -= DT;
-		if (pending.secondsRemaining < 1e-9)
+		if (pending.secondsRemaining < TIME_TOLERANCE)
 		{
 			activated.push_back(entity);
 		}

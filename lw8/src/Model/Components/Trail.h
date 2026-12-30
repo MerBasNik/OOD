@@ -11,7 +11,8 @@
 struct Trail
 {
 	static constexpr double lifetime = 1.2;
-	std::array<Footprint, 6> prints{};
+	static constexpr unsigned CAPACITY = 6;
+	std::array<Footprint, CAPACITY> prints{};
 	unsigned next = 0;
 	double distance = 0;
 };
