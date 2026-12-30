@@ -7,6 +7,7 @@
 #include "../Components/PendingPoisoning.h"
 #include "../Components/Photosynthesis.h"
 #include "../Components/Poisoning.h"
+#include "Poison.h"
 #include "Systems.h"
 
 void UpdateEnergy(Registry& registry)
@@ -18,29 +19,30 @@ void UpdateEnergy(Registry& registry)
 		energy.current = std::max(0., energy.current - metabolism.rate * DT);
 	});
 	std::vector<Entity> recovered;
-	registry.Each<Poisoning, Energy>([&](Entity entity, Poisoning& poison, Energy& energy) {
+	registry.Each<Poisoning, Energy>([&](const Entity entity, Poisoning& poison, Energy& energy) {
 		double duration = std::min(DT, poison.secondsRemaining);
-		energy.current = std::max(0., energy.current - duration * poison.damagePerSecond);
+		const double vulnerability = PoisonVulnerability(registry, entity);
+		energy.current = std::max(0., energy.current - duration * poison.damagePerSecond * vulnerability);
 		poison.secondsRemaining -= duration;
-		if (poison.secondsRemaining < 1e-9)
+		if (poison.secondsRemaining < 1e-9 || vulnerability == 0)
 		{
 			recovered.push_back(entity);
 		}
 	});
-	for (auto entity : recovered)
+	for (const auto entity : recovered)
 	{
 		registry.RemoveComponent<Poisoning>(entity);
 	}
 
 	std::vector<Entity> activated;
-	registry.Each<PendingPoisoning>([&](Entity entity, PendingPoisoning& pending) {
+	registry.Each<PendingPoisoning>([&](const Entity entity, PendingPoisoning& pending) {
 		pending.secondsRemaining -= DT;
 		if (pending.secondsRemaining < 1e-9)
 		{
 			activated.push_back(entity);
 		}
 	});
-	for (auto entity : activated)
+	for (const auto entity : activated)
 	{
 		registry.RemoveComponent<PendingPoisoning>(entity);
 		registry.AddComponent(entity, Poisoning{});
@@ -50,13 +52,13 @@ void UpdateEnergy(Registry& registry)
 void UpdateLifetime(Registry& registry)
 {
 	std::vector<Entity> dead;
-	registry.Each<Energy>([&](Entity entity, const Energy& energy) {
+	registry.Each<Energy>([&](const Entity entity, const Energy& energy) {
 		if (energy.current <= 0)
 		{
 			dead.push_back(entity);
 		}
 	});
-	for (auto entity : dead)
+	for (const auto entity : dead)
 	{
 		registry.DestroyEntity(entity);
 	}

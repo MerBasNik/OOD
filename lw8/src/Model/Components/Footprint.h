@@ -11,7 +11,7 @@ struct Footprint
 {
 	Position position{};
 	double angle = 0;
-	double remaining = 0;
+	double time = 0;
 };
 
 #endif

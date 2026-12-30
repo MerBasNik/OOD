@@ -12,9 +12,9 @@ void Application::Run()
 	sf::Clock clock;
 	while (m_window.isOpen())
 	{
-		double seconds = clock.restart().asSeconds();
+		const double seconds = clock.restart().asSeconds();
 		m_clock.Advance(m_world, seconds);
-		while (auto event = m_window.pollEvent())
+		while (const auto event = m_window.pollEvent())
 		{
 			if (event->is<sf::Event::Closed>())
 			{
@@ -25,12 +25,24 @@ void Application::Run()
 			{
 				HandleKey(key->code);
 			}
+			auto cursor = [&](sf::Vector2i pixel) {
+				auto p = (m_window.mapPixelToCoords(pixel, m_window.getDefaultView()) - ORIGIN) / SCALE;
+				return Position{ p.x, p.y };
+			};
+			if (auto wheel = event->getIf<sf::Event::MouseWheelScrolled>())
+			{
+				auto p = cursor(wheel->position);
+				if (Clamp(p) == p)
+				{
+					m_camera.ZoomAt(p, std::pow(1.25, wheel->delta));
+				}
+			}
 			if (auto click = event->getIf<sf::Event::MouseButtonPressed>(); click && click->button == sf::Mouse::Button::Left)
 			{
-				auto p = (m_window.mapPixelToCoords(click->position) - ORIGIN) / SCALE;
-				if (p.x >= 0 && p.x <= WIDTH && p.y >= 0 && p.y <= HEIGHT)
+				auto p = cursor(click->position);
+				if (Clamp(p) == p)
 				{
-					m_world.CreateOrganism(PRESETS[m_selected], { p.x, p.y });
+					m_world.CreateOrganism(PRESETS[m_selected], m_camera.WorldPoint(p));
 				}
 			}
 		}
@@ -48,8 +60,36 @@ void Application::Restart()
 void Application::HandleKey(sf::Keyboard::Key key)
 {
 	using Key = sf::Keyboard::Key;
+	const double step = 16 / m_camera.Zoom();
 	switch (key)
 	{
+	case Key::W:
+		m_camera.Pan({ 0, -step });
+		break;
+	case Key::S:
+		m_camera.Pan({ 0, step });
+		break;
+	case Key::A:
+		m_camera.Pan({ -step, 0 });
+		break;
+	case Key::D:
+		m_camera.Pan({ step, 0 });
+		break;
+	case Key::Num0:
+		m_camera = {};
+		break;
+	case Key::G:
+		m_debug.grid = !m_debug.grid;
+		break;
+	case Key::F:
+		m_debug.sight = !m_debug.sight;
+		break;
+	case Key::E:
+		m_debug.reach = !m_debug.reach;
+		break;
+	case Key::T:
+		m_debug.danger = !m_debug.danger;
+		break;
 	case Key::Space:
 		m_clock.paused = !m_clock.paused;
 		break;

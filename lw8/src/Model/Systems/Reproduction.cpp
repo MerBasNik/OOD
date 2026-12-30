@@ -3,6 +3,7 @@
 //
 
 #include "../Components/Reproduction.h"
+#include "../Components/Diet.h"
 #include "../Components/Energy.h"
 #include "../Components/FeedingHistory.h"
 #include "../Components/Food.h"
@@ -12,24 +13,64 @@
 #include "../Components/Mutated.h"
 #include "../Components/PendingPoisoning.h"
 #include "../Components/Photosynthesis.h"
+#include "../Components/PoisonResistance.h"
 #include "../Components/Poisoning.h"
 #include "../Components/Position.h"
+#include "../Components/Toxicity.h"
 #include "../Components/Trail.h"
 #include "../Components/Velocity.h"
 #include "Systems.h"
 
-static Entity CreateChild(Registry& registry, std::mt19937& random, double mutationChance, Entity parent, Position p, double energy)
+static void Mutate(Registry& registry, const Entity child, std::mt19937& random)
 {
-	auto child = registry.CloneEntity(parent);
+	registry.AddComponent(child, Mutated{});
+	auto* photo = registry.FindComponent<Photosynthesis>(child);
+	if (photo && !registry.HasComponent<Motion>(child))
+	{
+		registry.AddComponent(child, Motion{ 3, 0.2 });
+	}
+
+	const double factor = std::bernoulli_distribution(0.5)(random) ? 1.15 : 0.85;
+	if (photo)
+	{
+		photo->rate = std::clamp(photo->rate * factor, 0.5, 5.);
+	}
+	if (auto* motion = registry.FindComponent<Motion>(child))
+	{
+		motion->speed = std::clamp(motion->speed * factor, 1., 30.);
+	}
+	if (auto* diet = registry.FindComponent<Diet>(child))
+	{
+		diet->radius = std::clamp(diet->radius * factor, diet->radiusEat, std::max(diet->radiusEat, 50.));
+	}
+
+	if (std::bernoulli_distribution(0.5)(random))
+	{
+		registry.AddComponent(child, Toxicity{});
+	}
+	else
+	{
+		registry.AddComponent(child, PoisonResistance{});
+	}
+}
+
+static void CreateChild(
+	Registry& registry,
+	std::mt19937& random,
+	const double mutationChance,
+	const Entity parent,
+	const Position p,
+	const double energy
+) {
+	const auto child = registry.CloneEntity(parent);
 	registry.RemoveComponent<PendingPoisoning>(child);
 	registry.RemoveComponent<FeedingHistory>(child);
 	registry.GetComponent<Position>(child) = p;
 	registry.GetComponent<Energy>(child).current = energy;
 	registry.GetComponent<Reproduction>(child).elapsed = 0;
-	if (!registry.HasComponent<Motion>(child) && registry.HasComponent<Photosynthesis>(child) && std::uniform_real_distribution<double>(0, 1)(random) < mutationChance)
+	if (std::uniform_real_distribution<double>(0, 1)(random) < mutationChance)
 	{
-		registry.AddComponent(child, Mutated{});
-		registry.AddComponent(child, Motion{ 3, 0.2 });
+		Mutate(registry, child, random);
 	}
 	if (auto* trail = registry.FindComponent<Trail>(child))
 	{
@@ -39,18 +80,23 @@ static Entity CreateChild(Registry& registry, std::mt19937& random, double mutat
 	{
 		registry.AddComponent(child, Velocity{});
 	}
-	return child;
 }
 
-static double PlantSpacing(int plantCount)
+static double PlantSpacing(const int plantCount)
 {
 	const double density = std::clamp((plantCount - 80) / 100., 0., 1.);
 	return 8. + 6. * density;
 }
 
-static bool CanPlacePlant(const Grid& plants, Position point, Entity ignored, const std::vector<Position>& reserved, double spacing)
-{
-	for (auto other : reserved)
+static bool CanPlacePlant(
+	const Registry& registry,
+	const Grid& plants,
+	const Position point,
+	const Entity ignored,
+	const std::vector<Position>& reserved,
+	const double spacing
+) {
+	for (const auto other : reserved)
 	{
 		if (Distance(point, other) < spacing)
 		{
@@ -58,8 +104,9 @@ static bool CanPlacePlant(const Grid& plants, Position point, Entity ignored, co
 		}
 	}
 	bool free = true;
-	plants.Visit(point, spacing, [&](Entity other, Position, double distance) {
-		if (other != ignored && distance < spacing)
+	plants.Visit(point, spacing, [&](const Entity other, Position, const double distance) {
+		const auto food = registry.FindComponent<FoodSource>(other);
+		if (food && food->kind == Food::Plant && other != ignored && distance < spacing)
 		{
 			free = false;
 		}
@@ -67,10 +114,10 @@ static bool CanPlacePlant(const Grid& plants, Position point, Entity ignored, co
 	return free;
 }
 
-void UpdateReproduction(Registry& registry, std::mt19937& random, double mutationChance)
+void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, const double mutationChance)
 {
 	std::vector<Entity> parents;
-	registry.Each<Reproduction, Energy, Position>([&](Entity entity, Reproduction& reproduction, const Energy& energy, const Position&) {
+	registry.Each<Reproduction, Energy, const Position>([&](Entity entity, Reproduction& reproduction, const Energy& energy, const Position&) {
 		reproduction.elapsed += DT;
 		if (reproduction.elapsed + 1e-9 >= reproduction.interval && energy.current > reproduction.threshold && !registry.HasComponent<Poisoning>(entity))
 		{
@@ -81,21 +128,19 @@ void UpdateReproduction(Registry& registry, std::mt19937& random, double mutatio
 	{
 		return;
 	}
-	Grid plants;
 	int plantCount = 0;
-	registry.Each<Position, FoodSource>([&](Entity entity, Position position, const FoodSource& food) {
+	registry.Each<FoodSource>([&](Entity, const FoodSource& food) {
 		if (food.kind == Food::Plant)
 		{
-			plants.Insert(entity, position);
 			++plantCount;
 		}
 	});
 
-	for (auto entity : parents)
+	for (const auto entity : parents)
 	{
 		auto& reproduction = registry.GetComponent<Reproduction>(entity);
 		auto& energy = registry.GetComponent<Energy>(entity);
-		auto p = registry.GetComponent<Position>(entity);
+		auto p = std::as_const(registry).GetComponent<Position>(entity);
 		bool division = reproduction.method == Method::Division;
 		auto food = registry.FindComponent<FoodSource>(entity);
 		bool plant = food && food->kind == Food::Plant;
@@ -112,7 +157,7 @@ void UpdateReproduction(Registry& registry, std::mt19937& random, double mutatio
 			{
 				continue;
 			}
-			if (plant && !CanPlacePlant(plants, next, division ? entity : Entity{}, positions, spacing))
+			if (plant && !CanPlacePlant(registry, grid, next, division ? entity : Entity{}, positions, spacing))
 			{
 				continue;
 			}
@@ -128,21 +173,14 @@ void UpdateReproduction(Registry& registry, std::mt19937& random, double mutatio
 		}
 		energy.current /= 2;
 		reproduction.elapsed = 0;
-		for (auto next : positions)
+		for (const auto next : positions)
 		{
-			auto child = CreateChild(registry, random, mutationChance, entity, next, energy.current);
-			if (plant)
-			{
-				plants.Insert(child, next);
-			}
+			CreateChild(registry, random, mutationChance, entity, next, energy.current);
 		}
 		if (division)
 		{
-			if (plant)
-			{
-				plants.Remove(entity, p);
-			}
 			registry.DestroyEntity(entity);
 		}
+		grid.Update(registry);
 	}
 }

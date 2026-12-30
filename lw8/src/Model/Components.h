@@ -19,9 +19,11 @@
 #include "Components/Orientation.h"
 #include "Components/PendingPoisoning.h"
 #include "Components/Photosynthesis.h"
+#include "Components/PoisonResistance.h"
 #include "Components/Poisoning.h"
 #include "Components/Position.h"
 #include "Components/Reproduction.h"
+#include "Components/Toxicity.h"
 #include "Components/Trail.h"
 #include "Components/Velocity.h"
 

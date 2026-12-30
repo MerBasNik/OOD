@@ -54,7 +54,7 @@ TEST_F(LifeTest, FacingSurvivesStopAndTracksFade)
 	}
 	auto stopped = Point(wolf);
 	auto& trail = registry.GetComponent<Trail>(wolf);
-	EXPECT_GT(trail.prints.front().remaining, 0);
+	EXPECT_GT(trail.prints.front().time, 0);
 	for (int i = 0; i < 30; ++i)
 	{
 		world.Update();
@@ -63,7 +63,7 @@ TEST_F(LifeTest, FacingSurvivesStopAndTracksFade)
 	EXPECT_TRUE(registry.GetComponent<Orientation>(wolf).facingLeft);
 	for (auto& print : trail.prints)
 	{
-		EXPECT_EQ(print.remaining, 0);
+		EXPECT_EQ(print.time, 0);
 	}
 }
 

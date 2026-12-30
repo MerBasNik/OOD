@@ -5,13 +5,14 @@
 #include "World.h"
 #include "Systems/Systems.h"
 
-World::World(unsigned seed, double mutationChance)
+World::World(const unsigned seed, const double mutationChance)
 	: m_random(seed)
 	, m_mutationChance(mutationChance)
 {
+	m_registry.TrackChanges<Position>();
 }
 
-double World::Random(double limit)
+double World::Random(const double limit)
 {
 	return std::uniform_real_distribution<double>(0, limit)(m_random);
 }
@@ -34,24 +35,24 @@ Entity World::CreateOrganism(Preset preset, Position position)
 	registry.AddComponent(entity, Trail{});
 	registry.AddComponent(entity, FoodSource{ Food::Animal });
 	registry.AddComponent(entity, Metabolism{ 3 });
-	registry.AddComponent(entity, Motion{ predator ? 15. : 10., 0.2 });
+	registry.AddComponent(entity, Motion{ predator ? 16. : 8., 0.2 });
 	registry.AddComponent(entity, Velocity{});
-	registry.AddComponent(entity, Reproduction{ Method::Birth, 90, 20 });
+	registry.AddComponent(entity, Reproduction{ Method::Birth, predator ? 50. : 70., predator ? 12. : 20. });
 	if (predator)
 	{
-		registry.AddComponent(entity, Diet{ Food::Animal, 24, 2.5, 35 });
+		registry.AddComponent(entity, Diet{ Food::Animal, 24, 4, 35 });
 	}
 	else
 	{
 		registry.AddComponent(entity, Diet{ Food::Plant, 18, 2, 18 });
-		registry.AddComponent(entity, Flee{ 12, 13 });
+		registry.AddComponent(entity, Flee{ 12, 12 });
 	}
 	return entity;
 }
 
-void World::Populate(int plants, int herbivores, int predators)
+void World::Populate(const int plants, const int herbivores, const int predators)
 {
-	auto add = [&](Preset preset, int count) {
+	auto add = [&](const Preset preset, const int count) {
 		for (int i = 0; i < count; ++i)
 		{
 			CreateOrganism(preset, { Random(WIDTH), Random(HEIGHT) });
@@ -65,7 +66,7 @@ void World::Populate(int plants, int herbivores, int predators)
 PopulationStats World::GetPopulationStats() const
 {
 	PopulationStats stats;
-	m_registry.Each<Energy>([&](Entity entity, const Energy& energy) {
+	m_registry.Each<Energy>([&](const Entity entity, const Energy& energy) {
 		if (energy.current <= 0)
 		{
 			return;
@@ -73,7 +74,7 @@ PopulationStats World::GetPopulationStats() const
 		++stats.total;
 		const auto* source = m_registry.FindComponent<FoodSource>(entity);
 		stats.plants += source && source->kind == Food::Plant;
-		if (auto diet = m_registry.FindComponent<Diet>(entity))
+		if (const auto diet = m_registry.FindComponent<Diet>(entity))
 		{
 			stats.herbivores += diet->kind == Food::Plant;
 			stats.predators += diet->kind == Food::Animal;
@@ -90,13 +91,14 @@ void World::Update()
 	UpdateLifetime(m_registry);
 	UpdateEnergy(m_registry);
 	UpdateLifetime(m_registry);
-	m_grid.Rebuild(m_registry);
+	m_grid.Update(m_registry);
 	UpdateVelocity(m_registry, m_grid, m_random);
 	UpdateMovement(m_registry);
 	UpdateLifetime(m_registry);
-	m_grid.Rebuild(m_registry);
+	m_grid.Update(m_registry);
 	UpdateFeeding(m_registry, m_grid);
 	UpdateLifetime(m_registry);
-	UpdateReproduction(m_registry, m_random, m_mutationChance);
+	m_grid.Update(m_registry);
+	UpdateReproduction(m_registry, m_grid, m_random, m_mutationChance);
 	++m_steps;
 }

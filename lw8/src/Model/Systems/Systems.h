@@ -13,6 +13,6 @@ void UpdateLifetime(Registry& registry);
 void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random);
 void UpdateMovement(Registry& registry);
 void UpdateFeeding(Registry& registry, const Grid& grid);
-void UpdateReproduction(Registry& registry, std::mt19937& random, double mutationChance);
+void UpdateReproduction(Registry& registry, Grid& grid, std::mt19937& random, double mutationChance);
 
 #endif

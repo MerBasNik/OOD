@@ -8,9 +8,9 @@
 #include "Components/Velocity.h"
 #include <cmath>
 
-inline Velocity Direction(double x, double y, double speed)
+inline Velocity Direction(const double x, const double y, const double speed)
 {
-	double length = std::hypot(x, y);
+	const double length = std::hypot(x, y);
 	if (length == 0)
 	{
 		return { speed, 0 };

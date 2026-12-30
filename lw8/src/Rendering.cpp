@@ -66,7 +66,7 @@ void Application::DrawTrails(const Registry& registry)
 	registry.Each<Trail>([&](Entity, const Trail& trail) {
 		for (const auto& print : trail.prints)
 		{
-			if (print.remaining <= 0)
+			if (print.time <= 0)
 			{
 				continue;
 			}
@@ -74,8 +74,59 @@ void Application::DrawTrails(const Registry& registry)
 			paw.setOrigin({ 3, 3 });
 			paw.setPosition(ORIGIN + sf::Vector2f(print.position.x, print.position.y) * SCALE);
 			paw.setRotation(sf::radians(float(print.angle)));
-			paw.setColor({ 255, 255, 255, static_cast<std::uint8_t>(180 * print.remaining / Trail::lifetime) });
+			paw.setColor({ 255, 255, 255, static_cast<std::uint8_t>(180 * print.time / Trail::lifetime) });
 			m_window.draw(paw);
+		}
+	});
+}
+
+void Application::SetFieldView()
+{
+	const sf::Vector2f field{ WIDTH * SCALE, HEIGHT * SCALE };
+	const sf::Vector2f window(m_window.getDefaultView().getSize());
+	auto origin = m_camera.Origin();
+	sf::View view(sf::FloatRect(ORIGIN + sf::Vector2f(origin.x, origin.y) * SCALE, field / float(m_camera.Zoom())));
+	view.setViewport({ ORIGIN.componentWiseDiv(window), field.componentWiseDiv(window) });
+	m_window.setView(view);
+}
+
+void Application::DrawDebug(const Registry& registry)
+{
+	const float line = 1.f / float(m_camera.Zoom());
+	if (m_debug.grid)
+	{
+		const sf::Color color{ 240, 255, 247, 140 };
+		for (int x = 0; x <= Grid::COLUMNS; ++x)
+		{
+			DrawBox(ORIGIN + sf::Vector2f(x * Grid::CELL_SIZE * SCALE, 0), { line, HEIGHT * SCALE }, color);
+		}
+		for (int y = 0; y <= Grid::ROWS; ++y)
+		{
+			DrawBox(ORIGIN + sf::Vector2f(0, y * Grid::CELL_SIZE * SCALE), { WIDTH * SCALE, line }, color);
+		}
+	}
+	auto circle = [&](Position p, double radius, sf::Color color) {
+		const float r = float(radius) * SCALE;
+		sf::CircleShape shape(r, 64);
+		shape.setOrigin({ r, r });
+		shape.setPosition(ORIGIN + sf::Vector2f(p.x, p.y) * SCALE);
+		shape.setFillColor(sf::Color::Transparent);
+		shape.setOutlineColor(color);
+		shape.setOutlineThickness(line * 1.5f);
+		m_window.draw(shape);
+	};
+	m_debug.VisitRadii(registry, [&](Position p, double radius, DebugLayers::Radius type) {
+		switch (type)
+		{
+		case DebugLayers::Radius::Sight:
+			circle(p, radius, { 100, 220, 255, 180 });
+			break;
+		case DebugLayers::Radius::Reach:
+			circle(p, radius, { 255, 225, 85 });
+			break;
+		case DebugLayers::Radius::Danger:
+			circle(p, radius, RED);
+			break;
 		}
 	});
 }
@@ -84,6 +135,7 @@ void Application::RenderSystem()
 {
 	m_window.clear({ 21, 40, 34 });
 	DrawBox({ 992, 0 }, { 288, 680 }, { 30, 52, 45 });
+	SetFieldView();
 	sf::Sprite meadow(m_meadow);
 	meadow.setPosition(ORIGIN);
 	m_window.draw(meadow);
@@ -95,6 +147,8 @@ void Application::RenderSystem()
 		int index = food.kind == Food::Plant ? 0 : (diet && diet->kind == Food::Animal ? 2 : 1);
 		DrawOrganism(registry, entity, position, energy, index);
 	});
+	DrawDebug(registry);
+	m_window.setView(m_window.getDefaultView());
 	Label(18, U"Искусственная жизнь", WHITE, 22);
 	std::ostringstream status;
 	status << std::fixed << std::setprecision(2) << m_world.GetTime() << " s    " << m_clock.speed << "x";
@@ -119,6 +173,10 @@ void Application::RenderSystem()
 		DrawSprite(i, { 1246, y + 10 });
 		Label(y, sf::String(names[i]) + "     " + std::to_string(m_counts[i]), COLORS[i]);
 	}
-	Label(458, U"1-3     Выбрать шаблон\nКлик   Добавить на поле\nUP DOWN       Изменить число\nR         Перезапустить\n\nПробел    Старт / пауза\nN             Один шаг\nLEFT RIGHT        Скорость");
+	Label(448, U"1–3   Шаблон     Клик   Добавить\n↑ ↓   Численность     R   Заново\nПробел   Пауза    N   Шаг\n← →   Скорость\nКолесо   Масштаб    0   Сброс\nW A S D   Перемещение", WHITE, 15);
+	Label(568, U"G    Сетка", m_debug.grid ? GREEN : WHITE, 15);
+	Label(592, U"F    Поиск пищи", m_debug.sight ? sf::Color(100, 220, 255) : WHITE, 15);
+	Label(616, U"E    Питание", m_debug.reach ? sf::Color(255, 225, 85) : WHITE, 15);
+	Label(640, U"T    Опасность", m_debug.danger ? RED : WHITE, 15);
 	m_window.display();
 }

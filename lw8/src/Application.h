@@ -5,6 +5,8 @@
 #ifndef OOD_LIFE_APPLICATION_H
 #define OOD_LIFE_APPLICATION_H
 
+#include "Camera.h"
+#include "DebugLayers.h"
 #include "Landscape.h"
 #include "SimulationClock.h"
 #include <SFML/Graphics.hpp>
@@ -28,6 +30,8 @@ private:
 	void Restart();
 	void HandleKey(sf::Keyboard::Key key);
 	void RenderSystem();
+	void DrawDebug(const Registry& registry);
+	void SetFieldView();
 	void DrawTrails(const Registry& registry);
 	void Label(float y, const sf::String& value, sf::Color color = WHITE, unsigned size = 16);
 	void DrawBox(sf::Vector2f p, sf::Vector2f size, sf::Color color);
@@ -38,9 +42,11 @@ private:
 	sf::Texture m_meadow{ CreateMeadow({ static_cast<unsigned>(WIDTH * SCALE), static_cast<unsigned>(HEIGHT* SCALE) }) };
 	sf::Texture m_atlas{ CreateOrganismAtlas() };
 	sf::Font m_font{ "/System/Library/Fonts/Helvetica.ttc" };
+	Camera m_camera;
+	DebugLayers m_debug;
 	World m_world;
 	SimulationClock m_clock;
-	std::array<int, 3> m_counts{ 40, 65, 10 };
+	std::array<int, 3> m_counts{ 160, 40, 10 };
 	int m_selected = 0;
 };
 #endif

@@ -21,7 +21,7 @@ target_link_libraries(life PRIVATE life_model SFML::Graphics)
 add_executable(life_benchmark tests/Benchmark.cpp)
 target_link_libraries(life_benchmark PRIVATE life_model)
 
-add_executable(life_tests tests/LifeTests.cpp tests/RegistryTests.cpp)
+add_executable(life_tests tests/LifeTests.cpp tests/RegistryTests.cpp tests/BonusTests.cpp)
 target_link_libraries(life_tests PRIVATE life_model GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(life_tests)

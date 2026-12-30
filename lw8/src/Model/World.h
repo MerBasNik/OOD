@@ -15,6 +15,7 @@ enum class Preset
 	Herbivore,
 	Predator
 };
+
 struct PopulationStats
 {
 	int total = 0;

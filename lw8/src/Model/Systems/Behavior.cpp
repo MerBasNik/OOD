@@ -13,49 +13,70 @@
 #include "../Components/PendingPoisoning.h"
 #include "../Components/Poisoning.h"
 #include "../Components/Position.h"
+#include "../Components/Toxicity.h"
 #include "../Components/Velocity.h"
 #include "../Direction.h"
+#include "Poison.h"
 #include "Systems.h"
 #include <numbers>
 #include <optional>
 
-static bool CanEat(const Registry& registry, Food diet, Entity target)
+constexpr double HUNGRY_THRESHOLD = 0.45;
+
+struct FeedData
+{
+	Entity source;
+	Entity consumer;
+};
+
+static const Energy* EdibleEnergy(const Registry& registry, const Food diet, const Entity target)
 {
 	const auto* source = registry.FindComponent<FoodSource>(target);
 	if (!source || source->kind != diet)
 	{
-		return false;
+		return nullptr;
 	}
 	const auto* energy = registry.FindComponent<Energy>(target);
 	if (!energy || energy->current <= 0)
 	{
-		return false;
+		return nullptr;
 	}
 	if (diet == Food::Animal)
 	{
 		const auto* targetDiet = registry.FindComponent<Diet>(target);
 		if (targetDiet && targetDiet->kind == Food::Animal)
 		{
-			return false;
+			return nullptr;
 		}
 	}
-	return true;
+	return energy;
 }
 
-static std::optional<Entity> FindFood(const Registry& registry, const Grid& grid, Entity entity, Position center, Food diet, double radius)
-{
+static std::optional<Entity> FindFood(
+	const Registry& registry,
+	const Grid& grid,
+	const Entity entity,
+	const Position center,
+	const Food diet,
+	const double radius
+) {
 	std::optional<Entity> result;
-	grid.Visit(center, radius, [&](Entity other, Position, double distance) {
-		if (other != entity && distance <= radius && CanEat(registry, diet, other))
+	double best = 0;
+	grid.Visit(center, radius, [&](Entity other, Position, const double distance) {
+		if (auto energy = EdibleEnergy(registry, diet, other); other != entity && energy)
 		{
-			result = other;
-			radius = distance;
+			const double score = energy->current / (1 + distance);
+			if (!result || score > best || (score == best && other < *result))
+			{
+				result = other;
+				best = score;
+			}
 		}
 	});
 	return result;
 }
 
-static bool Escape(const Registry& registry, const Grid& grid, Entity entity, Position p, Velocity& velocity)
+static bool Escape(const Registry& registry, const Grid& grid, const Entity entity, const Position p, Velocity& velocity)
 {
 	const auto* flee = registry.FindComponent<Flee>(entity);
 	if (!flee)
@@ -65,13 +86,14 @@ static bool Escape(const Registry& registry, const Grid& grid, Entity entity, Po
 
 	Position away{};
 	bool danger = false;
-	grid.Visit(p, flee->radius, [&](Entity other, Position threat, double) {
+	grid.Visit(p, flee->radius, [&](Entity other, Position threat, double distance) {
 		const auto* diet = registry.FindComponent<Diet>(other);
-		if (other != entity && diet && CanEat(registry, diet->kind, entity))
+		if (other != entity && diet && EdibleEnergy(registry, diet->kind, entity))
 		{
 			danger = true;
-			away.x += p.x - threat.x;
-			away.y += p.y - threat.y;
+			const double weight = 1 / std::max(1e-6, distance * distance);
+			away.x += (p.x - threat.x) * weight;
+			away.y += (p.y - threat.y) * weight;
 		}
 	});
 	if (danger)
@@ -81,10 +103,15 @@ static bool Escape(const Registry& registry, const Grid& grid, Entity entity, Po
 	return danger;
 }
 
-static std::optional<Position> FindDistantFood(const Registry& registry, const Grid& grid, Entity entity, Position center, const Diet& diet)
-{
+static std::optional<Position> FindDistantFood(
+	const Registry& registry,
+	const Grid& grid,
+	const Entity entity,
+	const Position center,
+	const Diet& diet
+) {
 	const double diagonal = std::hypot(WIDTH, HEIGHT);
-	double radius = std::max(diet.sight, double(Grid::CELL_SIZE));
+	double radius = std::max(diet.radius, double(Grid::CELL_SIZE));
 	while (radius < diagonal)
 	{
 		radius = std::min(diagonal, radius * 2);
@@ -98,26 +125,25 @@ static std::optional<Position> FindDistantFood(const Registry& registry, const G
 
 void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 {
-	registry.Each<Position, Energy, Motion, Velocity>([&](Entity entity, Position p, const Energy& energy, const Motion& movement, Velocity& velocity) {
+	registry.Each<const Position, Energy, Motion, Velocity>([&](Entity entity, Position p, const Energy& energy, const Motion& movement, Velocity& velocity) {
 		if (Escape(registry, grid, entity, p, velocity))
 		{
 			return;
 		}
-		constexpr double HUNGER_THRESHOLD = 0.45;
 		auto speed = movement.speed;
 		const auto* diet = registry.FindComponent<Diet>(entity);
 		if (diet && energy.current < energy.maximum)
 		{
-			if (auto target = FindFood(registry, grid, entity, p, diet->kind, diet->sight))
+			if (auto target = FindFood(registry, grid, entity, p, diet->kind, diet->radius))
 			{
-				auto food = registry.GetComponent<Position>(*target);
-				velocity = Distance(p, food) <= diet->reach ? Velocity{} : Direction(food.x - p.x, food.y - p.y, speed);
+				auto food = std::as_const(registry).GetComponent<Position>(*target);
+				velocity = Distance(p, food) <= diet->radiusEat ? Velocity{} : Direction(food.x - p.x, food.y - p.y, speed);
 				return;
 			}
 		}
 		if (velocity.secondsRemaining <= 0)
 		{
-			if (diet && energy.current < energy.maximum * HUNGER_THRESHOLD)
+			if (diet && energy.current < energy.maximum * HUNGRY_THRESHOLD)
 			{
 				if (auto food = FindDistantFood(registry, grid, entity, p, *diet))
 				{
@@ -133,15 +159,9 @@ void UpdateVelocity(Registry& registry, const Grid& grid, std::mt19937& random)
 	});
 }
 
-struct Bite
+static void ApplyFeedingEffects(Registry& registry, const std::vector<FeedData>& feedData, const std::vector<Entity>& consumed)
 {
-	Entity source;
-	Entity consumer;
-};
-
-static void ApplyFeedingEffects(Registry& registry, const std::vector<Bite>& bites, const std::vector<Entity>& consumed)
-{
-	for (auto [source, consumer] : bites)
+	for (auto [source, consumer] : feedData)
 	{
 		auto history = registry.FindComponent<FeedingHistory>(source);
 		if (!history)
@@ -150,12 +170,12 @@ static void ApplyFeedingEffects(Registry& registry, const std::vector<Bite>& bit
 		}
 		history->consumers.insert(consumer);
 	}
-	for (auto source : consumed)
+	for (const auto source : consumed)
 	{
-		auto food = registry.GetComponent<FoodSource>(source).kind;
-		for (auto consumer : registry.GetComponent<FeedingHistory>(source).consumers)
+		const auto food = registry.GetComponent<FoodSource>(source).kind;
+		for (const auto consumer : registry.GetComponent<FeedingHistory>(source).consumers)
 		{
-			auto energy = registry.FindComponent<Energy>(consumer);
+			const auto energy = registry.FindComponent<Energy>(consumer);
 			if (!energy || energy->current <= 0)
 			{
 				continue;
@@ -169,7 +189,7 @@ static void ApplyFeedingEffects(Registry& registry, const std::vector<Bite>& bit
 				registry.RemoveComponent<Poisoning>(consumer);
 				registry.RemoveComponent<PendingPoisoning>(consumer);
 			}
-			else if (!registry.HasComponent<PendingPoisoning>(consumer))
+			else if (!registry.HasComponent<PendingPoisoning>(consumer) && PoisonVulnerability(registry, consumer) > 0)
 			{
 				registry.AddComponent(consumer, PendingPoisoning{});
 			}
@@ -179,22 +199,24 @@ static void ApplyFeedingEffects(Registry& registry, const std::vector<Bite>& bit
 
 void UpdateFeeding(Registry& registry, const Grid& grid)
 {
-	std::vector<Bite> bites;
+	std::vector<FeedData> feedData;
 	std::vector<Entity> consumed;
-	registry.Each<Position, Diet, Energy>([&](Entity entity, const Position& position, const Diet& diet, Energy& energy) {
+	registry.Each<const Position, Diet, Energy>([&](Entity entity, const Position& position, const Diet& diet, Energy& energy) {
 		if (energy.current <= 0 || energy.current >= energy.maximum)
 		{
 			return;
 		}
-		if (auto target = FindFood(registry, grid, entity, position, diet.kind, diet.reach))
+		if (auto target = FindFood(registry, grid, entity, position, diet.kind, diet.radiusEat))
 		{
 			auto& source = registry.GetComponent<Energy>(*target);
 			double amount = std::min({ source.current, energy.maximum - energy.current, diet.rate * DT });
 			source.current -= amount;
-			energy.current += amount;
+			const auto* toxin = registry.FindComponent<Toxicity>(*target);
+			const double dose = toxin ? std::clamp(toxin->strength, 0., 1.) * PoisonVulnerability(registry, entity) : 0;
+			energy.current = std::max(0., energy.current + amount * (1 - 2 * dose));
 			if (amount > 0 && (diet.kind == Food::Animal || registry.HasComponent<Mutated>(*target)))
 			{
-				bites.push_back({ *target, entity });
+				feedData.push_back({ *target, entity });
 				if (source.current <= 0)
 				{
 					consumed.push_back(*target);
@@ -202,5 +224,5 @@ void UpdateFeeding(Registry& registry, const Grid& grid)
 			}
 		}
 	});
-	ApplyFeedingEffects(registry, bites, consumed);
+	ApplyFeedingEffects(registry, feedData, consumed);
 }

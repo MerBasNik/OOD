@@ -10,8 +10,8 @@
 struct Diet
 {
 	Food kind;
-	double sight;
-	double reach;
+	double radius;
+	double radiusEat;
 	double rate;
 };
 

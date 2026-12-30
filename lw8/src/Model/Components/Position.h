@@ -15,12 +15,12 @@ struct Position
 	bool operator==(const Position&) const = default;
 };
 
-inline Position Clamp(Position p)
+inline Position Clamp(const Position p)
 {
 	return { std::clamp(p.x, 0., WIDTH), std::clamp(p.y, 0., HEIGHT) };
 }
 
-inline double Distance(Position a, Position b)
+inline double Distance(const Position a, const Position b)
 {
 	return std::hypot(a.x - b.x, a.y - b.y);
 }
